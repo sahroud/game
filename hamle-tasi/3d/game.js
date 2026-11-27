@@ -126,11 +126,21 @@ const roleGuide={
  guard:'سپر‌دار: نگهبان خط؛ زره و سپر او نماد دفاع است. جای‌گذاری هوشمندانه‌اش می‌تواند نتیجه نبرد را عوض کند.',
  mage:'جادوگر: استاد نیروهای اسرارآمیز؛ قدرت عدد تاس او در محاسبه خط‌ها منظور می‌شود.'
 };
-let voiceEnabled=true;
+let voiceEnabled=false;
 let pendingWebSpeech='';
+let audioContext=null;
+function unlockAudio(){
+ try{
+   const C=window.AudioContext||window.webkitAudioContext;
+   if(C){if(!audioContext)audioContext=new C();if(audioContext.state==='suspended')audioContext.resume();
+     const o=audioContext.createOscillator(),g=audioContext.createGain();g.gain.value=.0001;o.connect(g);g.connect(audioContext.destination);o.start();o.stop(audioContext.currentTime+.015);
+   }
+   if('speechSynthesis' in window&&window.speechSynthesis.paused)window.speechSynthesis.resume();
+ }catch(e){}
+}
 function speakWebFa(message){
  if(!('speechSynthesis' in window)||!('SpeechSynthesisUtterance' in window)){
-   guide('موتور گفتار فارسی در دسترس نیست؛ زیرنویس فارسی فعال است.',false);return;
+   guide('گفتار خودکار این مرورگر پشتیبانی نمی‌شود؛ زیرنویس فارسی فعال است.',false);return;
  }
  try{
    const synth=window.speechSynthesis;
@@ -140,9 +150,10 @@ function speakWebFa(message){
    const voices=synth.getVoices();
    const fa=voices.find(v=>(v.lang||'').toLowerCase()==='fa-ir')||voices.find(v=>(v.lang||'').toLowerCase().startsWith('fa'));
    if(fa)utterance.voice=fa;
-   utterance.onerror=()=>guide('صدای فارسی روی این مرورگر آماده نیست؛ زیرنویس را دنبال کنید.',false);
+   utterance.onerror=()=>guide('صدای فارسی در تنظیمات گفتار گوشی فعال نیست؛ موتور گفتار فارسی را نصب یا انتخاب کنید.',false);
    synth.speak(utterance);
- }catch(e){guide('پخش صدای فارسی ممکن نشد؛ زیرنویس فارسی فعال است.',false);}
+   if(synth.paused)synth.resume();
+ }catch(e){guide('پخش گفتار ممکن نشد؛ زیرنویس فارسی فعال است.',false);}
 }
 function sayFa(message){
  if(!voiceEnabled)return;
@@ -157,9 +168,11 @@ function sayFa(message){
 }
 function guide(text,spoken=true){const el=document.getElementById('subtitle');if(el)el.textContent=text;if(spoken)sayFa(text);}
 if('speechSynthesis' in window){window.speechSynthesis.getVoices();window.speechSynthesis.onvoiceschanged=()=>{if(pendingWebSpeech){const p=pendingWebSpeech;pendingWebSpeech='';speakWebFa(p);}};}
+window.addEventListener('pointerdown',unlockAudio,{once:true,passive:true});
 function updateHud(msg){document.getElementById('message').textContent=msg;document.getElementById('turn').textContent=state.owner===0?'نوبت شما':'نوبت ربات';document.getElementById('score').textContent=state.score.join(' - ');guide(msg);}
 function updateButtons(){document.querySelectorAll('.unit').forEach(b=>b.classList.toggle('active',b.dataset.kind===state.selected));document.getElementById('roll').disabled=state.rolled!==null;}
-document.getElementById('voice').onclick=()=>{voiceEnabled=!voiceEnabled;document.getElementById('voice').textContent=voiceEnabled?'🔊 راهنمای صوتی: روشن':'🔇 راهنمای صوتی: خاموش';if(voiceEnabled){guide('آزمایش صدا: اگر صدای فارسی شنیده نمی‌شود، دادهٔ گفتار فارسی را در تنظیمات موتور تبدیل متن به گفتار گوشی نصب کنید.');}else{if(window.AndroidTTS&&window.AndroidTTS.stop)window.AndroidTTS.stop();if('speechSynthesis' in window)window.speechSynthesis.cancel();}};
+document.getElementById('voice').textContent='🔇 راهنمای صوتی: خاموش';
+document.getElementById('voice').onclick=()=>{unlockAudio();voiceEnabled=!voiceEnabled;document.getElementById('voice').textContent=voiceEnabled?'🔊 راهنمای صوتی: روشن':'🔇 راهنمای صوتی: خاموش';if(voiceEnabled){guide('آزمایش صدا. اگر این جمله شنیده نمی‌شود، موتور تبدیل متن به گفتار فارسی گوشی را فعال کنید.');}else{if(window.AndroidTTS&&window.AndroidTTS.stop)window.AndroidTTS.stop();if('speechSynthesis' in window)window.speechSynthesis.cancel();}};
 document.querySelectorAll('.unit').forEach(b=>b.onclick=()=>{if(state.owner!==0)return;state.selected=b.dataset.kind;updateButtons();const detail=roleGuide[state.selected]||'';updateHud('نیروی '+b.textContent+' انتخاب شد؛ تاس بیندازید.');guide(detail);});
 
 let diceFx=null;
@@ -181,9 +194,8 @@ function pipTexture(value){
  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;
 }
 function diceSound(){
- try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const ctx=new C();if(ctx.state==='suspended')ctx.resume();
- for(let i=0;i<5;i++){const start=ctx.currentTime+i*.095;const osc=ctx.createOscillator(),gain=ctx.createGain();osc.type='triangle';osc.frequency.setValueAtTime(420+Math.random()*380,start);osc.frequency.exponentialRampToValueAtTime(95,start+.065);gain.gain.setValueAtTime(.0001,start);gain.gain.exponentialRampToValueAtTime(.12,start+.008);gain.gain.exponentialRampToValueAtTime(.0001,start+.075);osc.connect(gain);gain.connect(ctx.destination);osc.start(start);osc.stop(start+.08);}
- setTimeout(()=>ctx.close(),850);
+ try{unlockAudio();if(!audioContext)return;const ctx=audioContext;
+ for(let i=0;i<6;i++){const start=ctx.currentTime+i*.085;const osc=ctx.createOscillator(),gain=ctx.createGain();osc.type='triangle';osc.frequency.setValueAtTime(460+Math.random()*420,start);osc.frequency.exponentialRampToValueAtTime(105,start+.07);gain.gain.setValueAtTime(.0001,start);gain.gain.exponentialRampToValueAtTime(.14,start+.009);gain.gain.exponentialRampToValueAtTime(.0001,start+.08);osc.connect(gain);gain.connect(ctx.destination);osc.start(start);osc.stop(start+.085);}
  }catch(e){}
 }
 function showDice(value,done){
