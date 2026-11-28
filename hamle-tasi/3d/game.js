@@ -175,6 +175,45 @@ document.getElementById('voice').textContent='🔇 راهنمای صوتی: خا
 document.getElementById('voice').onclick=()=>{unlockAudio();voiceEnabled=!voiceEnabled;document.getElementById('voice').textContent=voiceEnabled?'🔊 راهنمای صوتی: روشن':'🔇 راهنمای صوتی: خاموش';if(voiceEnabled){guide('آزمایش صدا. اگر این جمله شنیده نمی‌شود، موتور تبدیل متن به گفتار فارسی گوشی را فعال کنید.');}else{if(window.AndroidTTS&&window.AndroidTTS.stop)window.AndroidTTS.stop();if('speechSynthesis' in window)window.speechSynthesis.cancel();}};
 document.querySelectorAll('.unit').forEach(b=>b.onclick=()=>{if(state.owner!==0)return;state.selected=b.dataset.kind;updateButtons();const detail=roleGuide[state.selected]||'';updateHud('نیروی '+b.textContent+' انتخاب شد؛ تاس بیندازید.');guide(detail);});
 
+
+let battleFx=[];
+function battleSound(){
+ try{
+  const C=window.AudioContext||window.webkitAudioContext;if(!C)return;
+  if(!audioContext)audioContext=new C();const c=audioContext;if(c.state==='suspended')c.resume();
+  const t=c.currentTime;
+  [[95,.0,.22,'sawtooth'],[165,.10,.18,'triangle'],[72,.22,.28,'sawtooth']].forEach(([hz,delay,dur,type])=>{
+   const o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(hz,t+delay);o.frequency.exponentialRampToValueAtTime(hz*1.8,t+delay+dur*.45);g.gain.setValueAtTime(.0001,t+delay);g.gain.exponentialRampToValueAtTime(.12,t+delay+.025);g.gain.exponentialRampToValueAtTime(.0001,t+delay+dur);o.connect(g);g.connect(c.destination);o.start(t+delay);o.stop(t+delay+dur);
+  });
+ }catch(e){}
+}
+function moveSound(){
+ try{
+  const C=window.AudioContext||window.webkitAudioContext;if(!C)return;
+  if(!audioContext)audioContext=new C();const c=audioContext;if(c.state==='suspended')c.resume();
+  const t=c.currentTime,o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.setValueAtTime(520,t);o.frequency.exponentialRampToValueAtTime(210,t+.22);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.055,t+.025);g.gain.exponentialRampToValueAtTime(.0001,t+.24);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+.25);
+ }catch(e){}
+}
+function animateBattle(line){
+ const meshes=line.map(i=>state.board[i]?.mesh).filter(Boolean);if(!meshes.length)return Promise.resolve();
+ battleSound();const starts=meshes.map(m=>m.position.clone());
+ const direction=meshes.reduce((n,m)=>n+(m.userData.owner===0?1:-1),0)>=0?1:-1;
+ const duration=520,start=performance.now();
+ return new Promise(resolve=>{
+  function frame(now){
+   const p=Math.min(1,(now-start)/duration),wave=Math.sin(p*Math.PI);
+   meshes.forEach((m,j)=>{const home=starts[j];m.position.z=home.z+direction*.48*wave;m.position.y=home.y+.18*wave;m.rotation.y=Math.sin(p*Math.PI*2)*.12;});
+   if(p<1)requestAnimationFrame(frame);else{meshes.forEach((m,j)=>{m.position.copy(starts[j]);m.rotation.y=0;});resolve();}
+  }requestAnimationFrame(frame);
+ });
+}
+function showBotThinking(){
+ let el=document.getElementById('bot-thinking');
+ if(!el){el=document.createElement('div');el.id='bot-thinking';el.innerHTML='<span class="thinking-orb"></span><span>ربات هوشمند در حال بررسی حرکت بعدی است…</span>';document.body.appendChild(el);}
+ el.classList.add('on');guide('ربات هوشمند در حال بررسی حرکت بعدی است.');return el;
+}
+function hideBotThinking(){const el=document.getElementById('bot-thinking');if(el)el.classList.remove('on');}
+
 let diceFx=null;
 let plannedBot=null;
 let placementReady=false;
@@ -262,12 +301,13 @@ function tickDice(now){
 }
 
 document.getElementById('roll').onclick=()=>{if(state.owner!==0||state.rolled!==null||diceFx||!document.getElementById('action-page').classList.contains('visible')&&placementReady)return;const value=1+Math.floor(Math.random()*6);state.rolled=value;updateButtons();updateHud('تاس در حال چرخش است…');showDice(value,()=>{updateButtons();updateHud('عدد تاس: '+value+' — خانه‌ای خالی را انتخاب کنید.');});};
-function lineCheck(){
+async function lineCheck(){
  const lines=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8]];
  const reports=[];
  for(const line of lines){
   const pieces=line.map(i=>state.board[i]);
   if(!pieces.every(Boolean))continue;
+  await animateBattle(line);
   const sums=[0,0];pieces.forEach(p=>sums[p.owner]+=p.hp);
   const names=['شما','حریف'];
   if(sums[0]===sums[1]){
@@ -285,22 +325,23 @@ function announceResult(text,after){
  if(!text){after();return;}
  showActionPage(state.selected,state.owner,state.rolled||0,after,text);
 }
-function chooseTile(i){
+async function chooseTile(i){
  if(document.getElementById('action-page').classList.contains('visible')||!placementReady||state.owner!==0||state.rolled===null||state.board[i])return;
  const kind=state.selected,power=state.rolled;
  placePiece(i,0,kind,power);state.rolled=null;placementReady=false;updateButtons();
- const report=lineCheck();
+ const report=await lineCheck();
  const result='شما خانهٔ '+(i+1)+' را با '+actionNames[kind]+' و قدرت '+power+' گرفتید. '+(report||'این حرکت خط کامل نساخت؛ هنوز امتیازی ردوبدل نشد.');
  state.owner=1;state.turns++;updateHud(result);
  announceResult(result,()=>{updateHud('حریف در حال انتخاب مهره است…');setTimeout(botMove,350);});
 }
-function botMove(){
+async function botMove(){
+ showBotThinking();await new Promise(resolve=>setTimeout(resolve,5000));hideBotThinking();
  const free=state.board.map((p,i)=>p?null:i).filter(i=>i!==null);
  if(!free.length){state.owner=0;updateHud('خانهٔ خالی نمانده است؛ دور تازه را با «شروع دوباره» آغاز کنید.');return;}
  const i=free[Math.floor(Math.random()*free.length)],kind=['king','die','guard','mage'][Math.floor(Math.random()*4)],hp=1+Math.floor(Math.random()*6);
  const text='حریف خانهٔ '+(i+1)+' را با '+actionNames[kind]+' و قدرت '+hp+' انتخاب می‌کند. '+(roleGuide[kind]||'')+' پس از این حرکت، قدرت خط‌های کامل مقایسه می‌شود.';
  showActionPage(kind,1,hp,()=>{
-  placePiece(i,1,kind,hp);const report=lineCheck();state.owner=0;
+  placePiece(i,1,kind,hp);moveSound();moveSound();const report=await lineCheck();state.owner=0;
   const result='حریف مهره را در خانهٔ '+(i+1)+' گذاشت. '+(report||'هنوز خط کامل نشده و امتیازی تغییر نکرده است.');
   updateHud(result);
   showActionPage(kind,1,hp,()=>{updateHud('نوبت شماست؛ مهره را انتخاب کنید.');},result);
