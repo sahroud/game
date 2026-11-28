@@ -3,6 +3,8 @@ on:
   push:
     branches: [ali]
     paths:
+      - 'index.html'
+      - 'pro/**'
       - 'hamle-tasi/**'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
