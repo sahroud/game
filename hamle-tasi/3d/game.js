@@ -328,7 +328,7 @@ function announceResult(text,after){
 async function chooseTile(i){
  if(document.getElementById('action-page').classList.contains('visible')||!placementReady||state.owner!==0||state.rolled===null||state.board[i])return;
  const kind=state.selected,power=state.rolled;
- placePiece(i,0,kind,power);state.rolled=null;placementReady=false;updateButtons();
+ placePiece(i,0,kind,power);moveSound();state.rolled=null;placementReady=false;updateButtons();
  const report=await lineCheck();
  const result='شما خانهٔ '+(i+1)+' را با '+actionNames[kind]+' و قدرت '+power+' گرفتید. '+(report||'این حرکت خط کامل نساخت؛ هنوز امتیازی ردوبدل نشد.');
  state.owner=1;state.turns++;updateHud(result);
@@ -340,8 +340,8 @@ async function botMove(){
  if(!free.length){state.owner=0;updateHud('خانهٔ خالی نمانده است؛ دور تازه را با «شروع دوباره» آغاز کنید.');return;}
  const i=free[Math.floor(Math.random()*free.length)],kind=['king','die','guard','mage'][Math.floor(Math.random()*4)],hp=1+Math.floor(Math.random()*6);
  const text='حریف خانهٔ '+(i+1)+' را با '+actionNames[kind]+' و قدرت '+hp+' انتخاب می‌کند. '+(roleGuide[kind]||'')+' پس از این حرکت، قدرت خط‌های کامل مقایسه می‌شود.';
- showActionPage(kind,1,hp,()=>{
-  placePiece(i,1,kind,hp);moveSound();moveSound();const report=await lineCheck();state.owner=0;
+ showActionPage(kind,1,hp,async()=>{
+  placePiece(i,1,kind,hp);moveSound();const report=await lineCheck();state.owner=0;
   const result='حریف مهره را در خانهٔ '+(i+1)+' گذاشت. '+(report||'هنوز خط کامل نشده و امتیازی تغییر نکرده است.');
   updateHud(result);
   showActionPage(kind,1,hp,()=>{updateHud('نوبت شماست؛ مهره را انتخاب کنید.');},result);
