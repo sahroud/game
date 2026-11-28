@@ -195,14 +195,14 @@ function keyClick(){
  }catch(e){}
 }
 function clearActionTimers(){actionTimers.forEach(clearTimeout);actionTimers=[];}
-function showActionPage(kind,owner,power,after){
+function showActionPage(kind,owner,power,after,customText=''){
  clearActionTimers();
  const page=document.getElementById('action-page'),heading=page.querySelector('h2');
  const player=document.getElementById('action-player'),opponent=document.getElementById('action-opponent');
  heading.textContent=owner===0?'گزارش انتخاب شما':'گزارش انتخاب حریف';
  player.textContent=(owner===0?'شما انتخاب کردید: ':'حریف انتخاب کرد: ')+(actionNames[kind]||kind)+' — قدرت تاس '+power;
  opponent.textContent='';
- const desc=(roleGuide[kind]||'این مهره در میدان بازی می‌کند.')+' قدرت این نوبت '+power+' است. پس از پایان توضیح، صفحه محو می‌شود و مهره را در یک خانهٔ خالی قرار دهید.';
+ const desc=customText||(roleGuide[kind]||'این مهره در میدان بازی می‌کند.')+' قدرت این نوبت '+power+' است. پس از پایان توضیح، صفحه محو می‌شود و مهره را در یک خانهٔ خالی قرار دهید.';
  page.classList.remove('fading');page.classList.add('visible');
  let i=0;const output=document.getElementById('action-description');output.textContent='';
  const typeNext=()=>{
@@ -261,9 +261,50 @@ function tickDice(now){
 }
 
 document.getElementById('roll').onclick=()=>{if(state.owner!==0||state.rolled!==null||diceFx||!document.getElementById('action-page').classList.contains('visible')&&placementReady)return;const value=1+Math.floor(Math.random()*6);state.rolled=value;updateButtons();updateHud('تاس در حال چرخش است…');showDice(value,()=>{updateButtons();updateHud('عدد تاس: '+value+' — خانه‌ای خالی را انتخاب کنید.');});};
-function lineCheck(){const lines=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8]];for(const line of lines){const a=line.map(i=>state.board[i]);if(a.every(Boolean)){const sums=[0,0];a.forEach(p=>sums[p.owner]+=p.hp);if(sums[0]!==sums[1]){const win=sums[0]>sums[1]?0:1;state.score[win]++;line.forEach(i=>{const p=state.board[i];arena.remove(p.mesh);state.pieces=state.pieces.filter(x=>x!==p.mesh);state.board[i]=null;});updateHud(win===0?'خط به سود شما تمام شد.':'خط به سود ربات تمام شد.');return true;}}}return false;}
-function chooseTile(i){if(document.getElementById('action-page').classList.contains('visible')||!placementReady||state.owner!==0||state.rolled===null||state.board[i])return;placePiece(i,0,state.selected,state.rolled);state.rolled=null;placementReady=false;updateButtons();lineCheck();state.owner=1;state.turns++;updateHud('حریف در حال انتخاب مهره است…');setTimeout(botMove,450);}
-function botMove(){const free=state.board.map((p,i)=>p?null:i).filter(i=>i!==null);if(!free.length){state.owner=0;updateHud('زمین پر شد؛ شروع دور تازه.');return;}const i=free[Math.floor(Math.random()*free.length)],kind=['king','die','guard','mage'][Math.floor(Math.random()*4)],hp=1+Math.floor(Math.random()*6);showActionPage(kind,1,hp,()=>{placePiece(i,1,kind,hp);lineCheck();state.owner=0;updateHud('نوبت شماست؛ نیروی بعدی را انتخاب کنید.');});}
+function lineCheck(){
+ const lines=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8]];
+ const reports=[];
+ for(const line of lines){
+  const pieces=line.map(i=>state.board[i]);
+  if(!pieces.every(Boolean))continue;
+  const sums=[0,0];pieces.forEach(p=>sums[p.owner]+=p.hp);
+  const names=['شما','حریف'];
+  if(sums[0]===sums[1]){
+   reports.push('خط '+line.map(i=>i+1).join('، ')+' مساوی شد: قدرت شما '+sums[0]+' و قدرت حریف '+sums[1]+' است؛ امتیازی تغییر نمی‌کند.');
+  }else{
+   const win=sums[0]>sums[1]?0:1,lose=1-win;
+   state.score[win]++;if(state.score[lose]>0)state.score[lose]--;
+   reports.push('نتیجهٔ حمله و دفاع در خط '+line.map(i=>i+1).join('، ')+': '+names[win]+' با قدرت '+sums[win]+' بر قدرت '+sums[lose]+' غلبه کرد. '+names[win]+' یک امتیاز می‌گیرد'+(state.score[lose]<0?' و '+names[lose]+' یک امتیاز از دست می‌دهد.':'.'));
+  }
+  line.forEach(i=>{const p=state.board[i];arena.remove(p.mesh);state.pieces=state.pieces.filter(x=>x!==p.mesh);state.board[i]=null;});
+ }
+ return reports.join(' ');
+}
+function announceResult(text,after){
+ if(!text){after();return;}
+ showActionPage(state.selected,state.owner,state.rolled||0,after,text);
+}
+function chooseTile(i){
+ if(document.getElementById('action-page').classList.contains('visible')||!placementReady||state.owner!==0||state.rolled===null||state.board[i])return;
+ const kind=state.selected,power=state.rolled;
+ placePiece(i,0,kind,power);state.rolled=null;placementReady=false;updateButtons();
+ const report=lineCheck();
+ const result='شما خانهٔ '+(i+1)+' را با '+actionNames[kind]+' و قدرت '+power+' گرفتید. '+(report||'این حرکت خط کامل نساخت؛ هنوز امتیازی ردوبدل نشد.');
+ state.owner=1;state.turns++;updateHud(result);
+ announceResult(result,()=>{updateHud('حریف در حال انتخاب مهره است…');setTimeout(botMove,350);});
+}
+function botMove(){
+ const free=state.board.map((p,i)=>p?null:i).filter(i=>i!==null);
+ if(!free.length){state.owner=0;updateHud('خانهٔ خالی نمانده است؛ دور تازه را با «شروع دوباره» آغاز کنید.');return;}
+ const i=free[Math.floor(Math.random()*free.length)],kind=['king','die','guard','mage'][Math.floor(Math.random()*4)],hp=1+Math.floor(Math.random()*6);
+ const text='حریف خانهٔ '+(i+1)+' را با '+actionNames[kind]+' و قدرت '+hp+' انتخاب می‌کند. '+(roleGuide[kind]||'')+' پس از این حرکت، قدرت خط‌های کامل مقایسه می‌شود.';
+ showActionPage(kind,1,hp,()=>{
+  placePiece(i,1,kind,hp);const report=lineCheck();state.owner=0;
+  const result='حریف مهره را در خانهٔ '+(i+1)+' گذاشت. '+(report||'هنوز خط کامل نشده و امتیازی تغییر نکرده است.');
+  updateHud(result);
+  showActionPage(kind,1,hp,()=>{updateHud('نوبت شماست؛ مهره را انتخاب کنید.');},result);
+ });
+}
 const ray=new THREE.Raycaster(),pointer=new THREE.Vector2();renderer.domElement.addEventListener('pointerup',e=>{pointer.x=e.clientX/innerWidth*2-1;pointer.y=-(e.clientY/innerHeight)*2+1;ray.setFromCamera(pointer,camera);const hits=ray.intersectObjects(tileMeshes,true);if(hits.length){let o=hits[0].object;while(o.parent&&!tileMeshes.includes(o))o=o.parent;const i=tileMeshes.indexOf(o);if(i>=0)chooseTile(i);}});
 document.getElementById('reset').onclick=()=>{clearActionTimers();document.getElementById('action-page').classList.remove('visible','fading');placementReady=false;state.pieces.forEach(p=>arena.remove(p));state.pieces=[];state.board=Array(9).fill(null);state.owner=0;state.rolled=null;state.score=[0,0];state.turns=0;updateButtons();updateHud('میدان تازه آماده است؛ نیرو انتخاب کنید.');};
 function animate(t){requestAnimationFrame(animate);tickDice(t);controls.update();renderer.render(scene,camera);}animate(0);
