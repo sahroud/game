@@ -199,11 +199,12 @@ function showActionPage(kind,owner,power,after,customText=''){
  clearActionTimers();
  const page=document.getElementById('action-page'),heading=page.querySelector('h2');
  const player=document.getElementById('action-player'),opponent=document.getElementById('action-opponent');
- heading.textContent=owner===0?'گزارش انتخاب شما':'گزارش انتخاب حریف';
- player.textContent=(owner===0?'شما انتخاب کردید: ':'حریف انتخاب کرد: ')+(actionNames[kind]||kind)+' — قدرت تاس '+power;
+ heading.textContent=customText?'گزارش نتیجهٔ حرکت':(owner===0?'گزارش انتخاب شما':'گزارش انتخاب حریف');
+ player.textContent=customText?'شرح نتیجهٔ حرکت':(owner===0?'شما انتخاب کردید: ':'حریف انتخاب کرد: ')+(customText?'':(actionNames[kind]||kind)+' — قدرت تاس '+power);
  opponent.textContent='';
  const desc=customText||(roleGuide[kind]||'این مهره در میدان بازی می‌کند.')+' قدرت این نوبت '+power+' است. پس از پایان توضیح، صفحه محو می‌شود و مهره را در یک خانهٔ خالی قرار دهید.';
  page.classList.remove('fading');page.classList.add('visible');
+ if(voiceEnabled)sayFa(desc);
  let i=0;const output=document.getElementById('action-description');output.textContent='';
  const typeNext=()=>{
   if(i<desc.length){
@@ -273,8 +274,8 @@ function lineCheck(){
    reports.push('خط '+line.map(i=>i+1).join('، ')+' مساوی شد: قدرت شما '+sums[0]+' و قدرت حریف '+sums[1]+' است؛ امتیازی تغییر نمی‌کند.');
   }else{
    const win=sums[0]>sums[1]?0:1,lose=1-win;
-   state.score[win]++;if(state.score[lose]>0)state.score[lose]--;
-   reports.push('نتیجهٔ حمله و دفاع در خط '+line.map(i=>i+1).join('، ')+': '+names[win]+' با قدرت '+sums[win]+' بر قدرت '+sums[lose]+' غلبه کرد. '+names[win]+' یک امتیاز می‌گیرد'+(state.score[lose]<0?' و '+names[lose]+' یک امتیاز از دست می‌دهد.':'.'));
+   state.score[win]++;const lostPoint=state.score[lose]>0;if(lostPoint)state.score[lose]--;
+   reports.push('نتیجهٔ حمله و دفاع در خط '+line.map(i=>i+1).join('، ')+': '+names[win]+' با قدرت '+sums[win]+' بر قدرت '+sums[lose]+' غلبه کرد. '+names[win]+' یک امتیاز می‌گیرد'+(lostPoint?' و '+names[lose]+' یک امتیاز از دست می‌دهد.':'; چون امتیاز '+names[lose]+' صفر بود، از امتیاز او چیزی کم نمی‌شود.'));
   }
   line.forEach(i=>{const p=state.board[i];arena.remove(p.mesh);state.pieces=state.pieces.filter(x=>x!==p.mesh);state.board[i]=null;});
  }
