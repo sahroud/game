@@ -60,7 +60,7 @@ canvas{display:block;background:white;max-width:100%;height:auto;box-shadow:0 2p
    <option value="8">فصل ۸ ـ رفتارهای جانوران</option>
   </select>
   <label for="page">صفحهٔ چاپی:</label>
-  <input id="page" type="number" min="1" max="128" value="1" style="width:88px">
+  <input id="page" type="number" min="1" max="127" value="1" style="width:88px">
   <button id="go" class="primary">نمایش صفحه</button>
  </div>
  <div class="controls" style="margin-top:10px">
@@ -83,7 +83,7 @@ canvas{display:block;background:white;max-width:100%;height:auto;box-shadow:0 2p
 <script>
 (()=>{
 'use strict';
-const ranges={1:[1,20],2:[21,36],3:[37,46],4:[47,62],5:[63,76],6:[77,90],7:[91,106],8:[107,128]};
+const ranges={1:[1,20],2:[21,36],3:[37,46],4:[47,62],5:[63,76],6:[77,90],7:[91,106],8:[107,125]};
 const offset=9;
 const $=id=>document.getElementById(id);
 const file=$('file'),status=$('status'),chapter=$('chapter'),pageInput=$('page'),wrap=$('pageWrap');
@@ -93,7 +93,7 @@ function say(t){status.textContent=t;}
 function setChapter(n){const r=ranges[n];chapter.value=String(n);pageInput.min=r[0];pageInput.max=r[1];pageInput.value=r[0];current=r[0];if(pdf)render(current);}
 function showPage(n){
  if(!pdf)return;
- const max=Math.min(128,pdf.numPages-offset);
+ const max=Math.min(127,pdf.numPages-offset);
  current=Math.max(1,Math.min(max,Math.round(n)));
  pageInput.value=current;
  const ch=Object.keys(ranges).find(k=>current>=ranges[k][0]&&current<=ranges[k][1]);
