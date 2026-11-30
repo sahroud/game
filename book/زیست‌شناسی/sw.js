@@ -1,5 +1,5 @@
 'use strict';
-const CACHE='sahroud-biology-reader-v4';
+const CACHE='sahroud-biology-reader-v5';
 const CORE=['./reader.html','./index.html'];
 const CDN=[
  'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',
@@ -38,6 +38,6 @@ self.addEventListener('fetch',event=>{
    catch(e){return (await cache.match('./reader.html'))||Response.error();}
   })());
  }else if(ASSET_PREFIXES.some(prefix=>url.href.startsWith(prefix))){
-  event.respondWith((async()=>{const cache=await caches.open(CACHE);return (await cache.match(event.request))||fetch(event.request);})());
+  event.respondWith((async()=>{const cache=await caches.open(CACHE);const cached=await cache.match(event.request);if(cached)return cached;try{const response=await fetch(event.request);if(response.ok)await cache.put(event.request,response.clone());return response;}catch(e){return Response.error();}})());
  }
 });
