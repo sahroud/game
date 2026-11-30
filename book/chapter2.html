@@ -81,7 +81,8 @@
 <article class="card"><h3>۵) دو تفاوت مهم تنظیم بیان ژن در یوکاریوت‌ها با پروکاریوت‌ها را بر اساس متن کتاب بنویسید.</h3><details><summary>نمایش پاسخ و منبع</summary><p>تنظیم در یوکاریوت‌ها پیچیده‌تر است و می‌تواند در مراحل بیشتری رخ دهد؛ همچنین رنابسپاراز برای شناسایی راه‌انداز به عوامل رونویسی نیاز دارد. عوامل متصل به توالی افزاینده نیز می‌توانند با خمیدگی دنا کنار هم قرار گیرند و سرعت رونویسی را افزایش دهند.</p><p class="ref">منبع: صفحهٔ چاپی ۳۵، PDF صفحهٔ ۴۴، شکل‌های ۱۸ و ۱۹.</p></details></article>
 <article class="card"><h3>۶) اتصال رناهای کوچک مکمل به رنای پیک، تغییر فشردگی فام‌تن و افزایش طول عمر رنای پیک، هرکدام در چه سطحی از تنظیم اثر می‌گذارند؟</h3><details><summary>نمایش پاسخ و منبع</summary><p>اتصال رناهای کوچک مکمل، پس از رونویسی و با جلوگیری از فعالیت رناتن، ترجمه را متوقف می‌کند؛ تغییر فشردگی فام‌تن پیش از رونویسی بر دسترسی رنابسپاراز اثر می‌گذارد؛ افزایش طول عمر رنای پیک می‌تواند مقدار محصول را افزایش دهد.</p><p class="ref">منبع: صفحهٔ چاپی ۳۶، PDF صفحهٔ ۴۵.</p></details></article>
 </section>
-\n
+
+
 <section class="card" id="mcq-expression">
 <h2>آزمون چهارگزینه‌ای گفتار ۳: تنظیم بیان ژن</h2>
 <p>هر پرسش را انتخاب کنید. پس از انتخاب، نوار تأیید دو ثانیه‌ای اجرا می‌شود؛ سپس نتیجه با صدای متفاوت اعلام خواهد شد. برای شنیدن صدا، صدای دستگاه باید فعال باشد.</p>
@@ -157,13 +158,17 @@
   reveal.addEventListener('click',()=>{
    const answer=Number(box.dataset.answer),letter=['الف','ب','ج','د'][answer];
    source.textContent='پاسخ صحیح: گزینهٔ '+letter+' — '+box.dataset.explain+' منبع: '+box.dataset.ref;
+   const page=(box.dataset.ref.match(/چاپی\s+(\d+)/)||[])[1];
+   const lesson=page?(page<=26?Math.max(1,Math.min(6,Math.ceil((page-21)/1))):page<=32?Math.max(7,Math.min(11,page-20)):Math.max(12,Math.min(17,page-21)):null;
+   if(lesson){const link=document.createElement('a');link.href='#lesson-'+lesson;link.textContent='رفتن به درس‌نامهٔ مرتبط';link.style.display='inline-block';link.style.marginTop='8px';link.style.fontWeight='bold';source.appendChild(document.createElement('br'));source.appendChild(link);}
    source.classList.add('show');
   });
  });
 })();
 </script>
 </section>
-\n
+
+
 <section class="card" id="mcq-transcribe-translate">
 <h2>آزمون چهارگزینه‌ای گفتارهای ۱ و ۲: رونویسی و ترجمه</h2>
 <p>این پرسش‌ها تألیفی و بر پایهٔ متن کتاب هستند، نه سؤال‌های پرتکرارِ تأییدشده. از طرح سؤال مستقیم دربارهٔ تطبیق توالی رمزه، پادرمزه و آمینواسید خودداری شده است.</p>
@@ -228,7 +233,7 @@
  function tone(ok){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const c=new C(),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.type='sine';o.frequency.value=ok?880:220;g.gain.setValueAtTime(.0001,c.currentTime);g.gain.exponentialRampToValueAtTime(.15,c.currentTime+.025);g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+.24);o.start();o.stop(c.currentTime+.25);o.onended=()=>c.close()}catch(e){}}
  boxes.forEach(box=>{const opts=[...box.querySelectorAll('.opt')],bar=box.querySelector('.confirm span'),result=box.querySelector('.result'),reveal=box.querySelector('.reveal'),source=box.querySelector('.source');let locked=false;
  opts.forEach((btn,index)=>btn.addEventListener('click',()=>{if(locked)return;locked=true;opts.forEach((b,i)=>{b.disabled=true;if(i===index)b.classList.add('selected')});result.textContent='مطمئنی؟ پاسخ در حال ثبت است…';bar.style.transition='width 2s linear';requestAnimationFrame(()=>bar.style.width='100%');setTimeout(()=>{const ok=index===Number(box.dataset.answer);if(ok)score++;done++;tone(ok);result.textContent=ok?'پاسخ درست است.':'پاسخ درست نیست؛ پاسخ صحیح را از بخش منبع ببینید.';root.querySelector('#mcq-transcribe-score').textContent='پاسخ‌های درست: '+score+' از '+done+' پاسخ داده‌شده'},2000)}));
- reveal.addEventListener('click',()=>{const n=Number(box.dataset.answer);source.textContent='پاسخ صحیح: گزینهٔ '+['الف','ب','ج','د'][n]+' — '+box.dataset.explain+' منبع: '+box.dataset.ref;source.classList.add('show')});
+ reveal.addEventListener('click',()=>{const n=Number(box.dataset.answer);source.textContent='پاسخ صحیح: گزینهٔ '+['الف','ب','ج','د'][n]+' — '+box.dataset.explain+' منبع: '+box.dataset.ref;const page=(box.dataset.ref.match(/چاپی\s+(\d+)/)||[])[1];const lesson=page?(page<=26?Math.max(1,Math.min(6,Math.ceil((page-21)/1))):page<=32?Math.max(7,Math.min(11,page-20)):Math.max(12,Math.min(17,page-21)):null);if(lesson){const link=document.createElement('a');link.href='#lesson-'+lesson;link.textContent='رفتن به درس‌نامهٔ مرتبط';link.style.display='inline-block';link.style.marginTop='8px';link.style.fontWeight='bold';source.appendChild(document.createElement('br'));source.appendChild(link)}source.classList.add('show')});
  });
 })();
 </script>
