@@ -21,7 +21,7 @@ input[type=number],select{border:1px solid #bdcbd2;border-radius:9px;background:
 <section class="panel">
  <div class="row"><a class="official-link" href="https://chap.sch.ir/" target="_blank" rel="noopener">منبع اول: پایگاه رسمی کتاب‌های درسی</a><a class="official-link" style="background:#286b85" href="https://konkurstudy.ir/school/books/C112216" target="_blank" rel="noopener">منبع دوم: مطالعه آنلاین فصل‌ها</a><label class="file-label" for="file">مطالعهٔ آفلاین؛ انتخاب PDF از گوشی</label><input id="file" type="file" accept="application/pdf,.pdf"><button id="back">بازگشت به منوی کتاب</button></div>
  <p class="hint"><b>حالت آنلاین:</b> ابتدا پایگاه رسمی کتاب‌های درسی را برای دریافت نسخه معتبر بررسی کنید. اگر در دسترس نبود، منبع دوم امکان مطالعه آنلاین فصل‌ها را فراهم می‌کند؛ این منبع جایگزین رسمی ناشر نیست. <b>حالت آفلاین:</b> هنگام اتصال، PDF رسمی را در گوشی ذخیره کنید و همین نمایشگر را یک‌بار با اینترنت باز کنید تا کتابخانه نمایش PDF بارگیری شود. سپس هنگام قطع اینترنت، فایل ذخیره‌شده را از گزینه انتخاب PDF باز کنید. فایل انتخاب‌شده فقط در مرورگر خوانده می‌شود و به سرور ارسال نمی‌شود.</p>
- <div id="status" class="status">برای مطالعهٔ آنلاین از پایگاه رسمی استفاده کنید یا برای حالت آفلاین PDF ذخیره‌شده را انتخاب کنید.</div>
+ <div id="status" class="status">برای مطالعهٔ آنلاین از منابع بالا استفاده کنید. برای آمادگی آفلاین، نمایشگر را هنگام اتصال باز کنید تا فایل‌های لازم ذخیره شوند؛ سپس PDF ذخیره‌شده را انتخاب کنید.</div>
 </section>
 <section class="panel">
  <div class="row">
@@ -52,6 +52,13 @@ input[type=number],select{border:1px solid #bdcbd2;border-radius:9px;background:
 <script>
 (()=>{
 'use strict';
+// Cache the reader and PDF.js assets for later offline use on supported HTTPS hosting.
+if('serviceWorker' in navigator && location.protocol==='https:'){
+ navigator.serviceWorker.register('./sw.js').then(()=>{
+  const note='حافظهٔ آفلاین در حال آماده‌سازی است؛ برای استفاده بدون اینترنت، این صفحه را یک‌بار تا پایان بارگیری باز نگه دارید.';
+  const el=document.getElementById('status'); if(el) el.textContent=note;
+ }).catch(()=>{});
+}
 const $=id=>document.getElementById(id),file=$('file'),status=$('status'),chapter=$('chapter'),pageInput=$('page'),wrap=$('pageWrap');
 let pdf=null,current=1,scale=1,renderTask=null,loading=false,pdfBase='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174';
 function say(t){status.textContent=t;}
