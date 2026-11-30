@@ -1,0 +1,48 @@
+name: Publish SAHROUD Site with Book
+on:
+  push:
+    branches: [ali, book]
+    paths:
+      - 'index.html'
+      - 'pro/**'
+      - 'hamle-tasi/**'
+      - 'book/**'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: github-pages
+  cancel-in-progress: true
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main site (ali branch)
+        uses: actions/checkout@v4
+        with:
+          ref: ali
+          path: site
+      - name: Checkout e-books (book branch)
+        uses: actions/checkout@v4
+        with:
+          ref: book
+          path: book-source
+      - name: Merge book branch content into site
+        run: |
+          mkdir -p site/book
+          cp -a book-source/book/. site/book/
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+      - name: Upload combined site
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
