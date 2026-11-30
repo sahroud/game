@@ -291,7 +291,8 @@ es.forEach((q,i)=>{const d=document.createElement('div');d.className='quiz-quest
  back.addEventListener('click',()=>{if(history.length>1)history.back();else location.href=menuUrl});
  const home=document.createElement('button');home.type='button';home.className='primary';home.textContent='بازگشت به منوی اصلی';
  home.addEventListener('click',()=>location.href=menuUrl);
- nav.append(back,home);main.insertBefore(nav,main.firstChild);
+ const original=document.createElement('button');original.type='button';original.textContent='نمایش متن اصلی کتاب';original.addEventListener('click',()=>location.href='reader.html?chapter=1');
+ nav.append(back,home,original);main.insertBefore(nav,main.firstChild);
  window.addEventListener('hashchange',reveal);
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',reveal);else reveal();
 })();
