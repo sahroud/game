@@ -9,7 +9,7 @@
 header{background:#123e59;color:#fff;padding:14px 16px}header h1{font-size:1.15rem;margin:0 0 4px}header p{font-size:.82rem;margin:0;color:#d9e8ed}
 main{max-width:1050px;margin:auto;padding:12px}.panel{background:#fff;border:1px solid #d7e0e5;border-radius:14px;padding:13px;margin:10px 0;box-shadow:0 3px 12px #102f4510}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}button,select,input{font:inherit}button{border:1px solid #b9cbd4;background:#f8fbfc;color:#16465e;border-radius:10px;padding:8px 12px;cursor:pointer}button.primary{background:#164e63;color:white;border-color:#164e63}button:disabled{opacity:.45;cursor:not-allowed}
-input[type=number],select{border:1px solid #bdcbd2;border-radius:9px;background:white;padding:8px;min-width:0}#file{display:none}.file-label{display:inline-block;background:#164e63;color:white;padding:9px 14px;border-radius:10px;cursor:pointer}
+input[type=number],select{border:1px solid #bdcbd2;border-radius:9px;background:white;padding:8px;min-width:0}#file{display:none}.file-label,.official-link{display:inline-block;background:#164e63;color:white;padding:9px 14px;border-radius:10px;cursor:pointer;text-decoration:none;text-align:center}.official-link{background:#14734d}
 .hint{font-size:.83rem;color:#5a6b75;margin:9px 0 0}.status{font-size:.88rem;color:#31566a;margin-top:8px;min-height:1.6em}.controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.controls button{width:100%}
 .page-wrap{background:#dfe6e9;border-radius:12px;padding:8px;min-height:300px;display:flex;justify-content:center;align-items:flex-start;overflow:auto}canvas{display:block;background:white;max-width:100%;height:auto;box-shadow:0 2px 12px #132b3b25}.empty{padding:50px 18px;text-align:center;color:#647782}.small{font-size:.78rem;color:#647782}
 @media(min-width:700px){.controls{grid-template-columns:repeat(4,minmax(0,1fr))}}@media(max-width:420px){main{padding:8px}.panel{padding:10px}.row>*{flex:1}.file-label{text-align:center}}
@@ -19,9 +19,9 @@ input[type=number],select{border:1px solid #bdcbd2;border-radius:9px;background:
 <header><h1>متن اصلی کتاب زیست‌شناسی (۳)</h1><p>پایه دوازدهم تجربی · چاپ نهم ۱۴۰۵ · نمایش دقیق صفحات PDF</p></header>
 <main>
 <section class="panel">
- <div class="row"><label class="file-label" for="file">انتخاب PDF کتاب از گوشی یا رایانه</label><input id="file" type="file" accept="application/pdf,.pdf"><button id="back">بازگشت به منوی کتاب</button></div>
- <p class="hint">فایل PDF اصلی را از حافظهٔ دستگاه انتخاب کنید. متن، شکل‌ها، عکس‌ها، نمودارها، جدول‌ها و شمارهٔ صفحه دقیقاً از همان صفحهٔ کتاب نمایش داده می‌شوند. فایل فقط در همین مرورگر باز می‌شود و به مخزن یا سرور بارگذاری نمی‌شود.</p>
- <div id="status" class="status">ابتدا فایل PDF کتاب را انتخاب کنید.</div>
+ <div class="row"><a class="official-link" href="https://chap.sch.ir/" target="_blank" rel="noopener">مطالعه و دریافت آنلاین از پایگاه رسمی</a><label class="file-label" for="file">مطالعهٔ آفلاین؛ انتخاب PDF از گوشی</label><input id="file" type="file" accept="application/pdf,.pdf"><button id="back">بازگشت به منوی کتاب</button></div>
+ <p class="hint"><b>حالت آنلاین:</b> با دکمهٔ سبز وارد پایگاه رسمی کتاب‌های درسی شوید و کتاب «زیست‌شناسی (۳)» با کد ۱۱۲۲۱۶ و سال تحصیلی ۱۴۰۵–۱۴۰۶ را جست‌وجو و مطالعه یا دریافت کنید. <b>حالت آفلاین:</b> یک‌بار PDF رسمی را هنگام اتصال به اینترنت دریافت و در گوشی نگه دارید؛ هنگام قطعی اینترنت از گزینهٔ انتخاب PDF استفاده کنید. فایل انتخاب‌شده فقط در همین مرورگر خوانده می‌شود و به سرور ارسال نمی‌شود.</p>
+ <div id="status" class="status">برای مطالعهٔ آنلاین از پایگاه رسمی استفاده کنید یا برای حالت آفلاین PDF ذخیره‌شده را انتخاب کنید.</div>
 </section>
 <section class="panel">
  <div class="row">
