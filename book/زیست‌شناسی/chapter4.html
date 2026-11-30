@@ -170,4 +170,42 @@ function tone(ok){try{const C=window.AudioContext||window.webkitAudioContext;if(
  window.addEventListener('hashchange',reveal);
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',reveal);else reveal();
 })();
-</script><script>window.sahroudTick=window.sahroudTick||function(){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const c=new C(),o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=760;g.gain.setValueAtTime(.0001,c.currentTime);g.gain.exponentialRampToValueAtTime(.045,c.currentTime+.008);g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+.055);o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+.06);o.onended=()=>c.close()}catch(e){}};</script></body></html>
+</script><script>window.sahroudTick=window.sahroudTick||function(){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const c=new C(),o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=760;g.gain.setValueAtTime(.0001,c.currentTime);g.gain.exponentialRampToValueAtTime(.045,c.currentTime+.008);g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+.055);o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+.06);o.onended=()=>c.close()}catch(e){}};</script>
+<script id="sahroud-mcq-live-counter">
+(()=> {
+ const nav=document.getElementById('sahroud-reader-nav');
+ const quiz=document.getElementById('quizList');
+ if(!nav || !quiz) return;
+ if(document.getElementById('sahroud-mcq-counter')) return;
+ const style=document.createElement('style');
+ style.textContent=`
+ #sahroud-mcq-counter{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:7px 10px;border:1px solid #b9c9d3;border-radius:10px;background:#fff;color:#164e63;font-size:13px;line-height:1.7;font-weight:700}
+ #sahroud-mcq-counter span{white-space:nowrap}
+ #sahroud-mcq-counter .good{color:#15803d}
+ #sahroud-mcq-counter .bad{color:#b91c1c}
+ @media(max-width:600px){#sahroud-mcq-counter{width:100%;justify-content:center;font-size:12px;padding:6px}}
+ `;
+ document.head.appendChild(style);
+ const counter=document.createElement('div');
+ counter.id='sahroud-mcq-counter';
+ counter.setAttribute('role','status');
+ counter.setAttribute('aria-live','polite');
+ counter.innerHTML='<span class="good" data-good>درست: ۰</span><span aria-hidden="true">|</span><span class="bad" data-bad>اشتباه: ۰</span><span aria-hidden="true">|</span><span data-done>پاسخ‌داده‌شده: ۰</span><span data-total>از ۰ سؤال</span>';
+ nav.appendChild(counter);
+ const fa=n=>Number(n).toLocaleString('fa-IR');
+ function refresh(){
+   const cards=[...quiz.querySelectorAll('.question')];
+   const good=cards.filter(card=>card.querySelector('.feedback.show.correct')).length;
+   const bad=cards.filter(card=>card.querySelector('.feedback.show.wrong')).length;
+   const total=cards.length,done=good+bad;
+   counter.querySelector('[data-good]').textContent='درست: '+fa(good);
+   counter.querySelector('[data-bad]').textContent='اشتباه: '+fa(bad);
+   counter.querySelector('[data-done]').textContent='پاسخ‌داده‌شده: '+fa(done);
+   counter.querySelector('[data-total]').textContent='از '+fa(total)+' سؤال';
+ }
+ const observer=new MutationObserver(refresh);
+ observer.observe(quiz,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});
+ refresh();
+})();
+</script>
+</body></html>
