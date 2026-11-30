@@ -53,7 +53,7 @@ const chapters=[
 const panel=document.getElementById('panel'),list=document.getElementById('chapters'),reader=document.getElementById('reader'),pdf=document.getElementById('pdf-panel');
 let current='text';
 const cfg={text:['۱. متن اصلی و آموزش','درس‌نامه، نکته‌ها و مثال‌های آموزشی هر فصل. برای متن کامل چاپ رسمی، PDF را از دستگاه انتخاب کنید.'],essay:['۲. آزمون تشریحی','تمرین‌های تشریحی برای سنجش فهم و مهارت حل مسئله.'],mcq:['۳. آزمون چهارگزینه‌ای','پس از انتخاب پاسخ، نتیجه و توضیح را مشاهده کنید.']};
-function openPart(p){current=p;document.getElementById('panel-title').textContent=cfg[p][0];document.getElementById('panel-desc').textContent=cfg[p][1];list.replaceChildren();chapters.forEach(c=>{let b=document.createElement('button');b.className='chapter';b.innerHTML='<b>'+c.t+'</b><small>'+c.sub+'</small>';b.onclick=()=>openChapter(c);list.append(b)});panel.classList.add('active');reader.classList.remove('active');panel.scrollIntoView({behavior:'smooth'});if(p==='text'){pdf.classList.add('active')}else{pdf.classList.remove('active')}}
+function openPart(p){current=p;document.getElementById('panel-title').textContent=cfg[p][0];document.getElementById('panel-desc').textContent=cfg[p][1];list.replaceChildren();chapters.forEach(c=>{let b=document.createElement('button');b.className='chapter';b.innerHTML='<b>'+c.t+'</b><small>'+c.sub+'</small>';b.onclick=()=>openChapter(c);list.append(b)});if(p==='mcq'){let exam=document.createElement('button');exam.className='chapter';exam.innerHTML='<b>آزمون جامع پایان کتاب</b><small>۲۱ تست از هفت فصل · ۴۲ دقیقه · کارنامه و پاسخ تشریحی</small>';exam.onclick=()=>startComprehensive();list.prepend(exam)}panel.classList.add('active');reader.classList.remove('active');panel.scrollIntoView({behavior:'smooth'});if(p==='text'){pdf.classList.add('active')}else{pdf.classList.remove('active')}}
 
 function persianWords(n){
  const u=['صفر','یک','دو','سه','چهار','پنج','شش','هفت','هشت','نه'];
@@ -164,6 +164,26 @@ const mcqBank={
 ['اگر P(A)=0.3 باشد، احتمال متمم A چقدر است؟',['0.3','0.7','1.3','1'],1,'P(A متمم)=1−P(A)=0.7.'],
 ['دو خط تولید با سهم 0.5 و 0.5، نرخ خرابی 0.01 و 0.03 دارند. احتمال خرابی کل چقدر است؟',['0.01','0.02','0.03','0.04'],1,'0.5×0.01+0.5×0.03=0.02.']
 ]};
+let comprehensiveInterval=null;
+function startComprehensive(){
+ if(comprehensiveInterval)clearInterval(comprehensiveInterval);
+ const questions=[];for(let n=1;n<=7;n++){mcqBank[n].slice(0,3).forEach(q=>questions.push({q,n}))}
+ let seconds=questions.length*120,submitted=false;
+ const reader=document.getElementById('reader'),content=document.getElementById('reader-content');
+ document.getElementById('reader-title').textContent='آزمون جامع پایان کتاب';
+ function clock(){const m=String(Math.floor(seconds/60)).padStart(2,'0'),s=String(seconds%60).padStart(2,'0');const el=document.getElementById('comprehensive-clock');if(el)el.textContent=m+':'+s}
+ let html='<div class="question"><b>زمان باقی‌مانده: <span id="comprehensive-clock">42:00</span></b><p>به هر سؤال یک پاسخ بدهید. پس از ثبت نهایی، کارنامه و توضیح پاسخ‌ها نمایش داده می‌شود.</p></div>';
+ questions.forEach((item,i)=>{const q=item.q;html+='<div class="question" data-exam-question="'+i+'"><b>سؤال '+(i+1)+' · فصل '+item.n+' — '+q[0]+'</b><div class="options">'+q[1].map((v,j)=>'<label><input type="radio" name="comprehensive_'+i+'" value="'+j+'"> '+(j+1)+') '+v+'</label>').join('')+'</div><div class="answer" data-result></div></div>'});
+ html+='<button class="show-answer" id="submit-comprehensive">ثبت نهایی و دریافت کارنامه</button><div id="comprehensive-report"></div>';
+ content.innerHTML=html;reader.classList.add('active');reader.scrollIntoView({behavior:'smooth'});clock();
+ function finish(){if(submitted)return;submitted=true;clearInterval(comprehensiveInterval);comprehensiveInterval=null;let correct=0,wrong=0,blank=0;
+ questions.forEach((item,i)=>{const q=item.q,box=content.querySelector('[data-exam-question="'+i+'"]'),sel=box.querySelector('input:checked'),result=box.querySelector('[data-result]');if(!sel)blank++;else if(Number(sel.value)===q[2])correct++;else wrong++;result.style.display='block';result.textContent=(sel&&Number(sel.value)===q[2]?'درست. ':'پاسخ صحیح: '+q[1][q[2]]+'؛ ')+q[3];box.querySelectorAll('input').forEach(x=>x.disabled=true)});
+ const percent=Math.round(correct/questions.length*100);document.getElementById('comprehensive-report').innerHTML='<div class="question"><h3>کارنامه آزمون جامع</h3><p>تعداد سؤال: '+questions.length+'</p><p>پاسخ درست: '+correct+'　|　غلط: '+wrong+'　|　بی‌پاسخ: '+blank+'</p><h3>درصد: '+percent+'٪</h3><p>زمان آزمون: ۴۲ دقیقه</p><button class="show-answer" onclick="window.print()">چاپ یا ذخیره کارنامه</button> <button class="show-answer" id="restart-comprehensive">آزمون مجدد</button></div>';
+ document.getElementById('submit-comprehensive').disabled=true;document.getElementById('restart-comprehensive').onclick=()=>startComprehensive();
+ }
+ document.getElementById('submit-comprehensive').onclick=finish;
+ comprehensiveInterval=setInterval(()=>{if(submitted)return;seconds--;clock();if(seconds<=0)finish()},1000);
+}
 function essayQuestions(c){return essayBank[c.n].map((q,i)=>'<div class="question"><b>'+(i+1)+') '+q[0]+'</b>'+timerMarkup()+'<br><button class="show-answer" data-reveal>نمایش پاسخ تشریحی</button><div class="answer">'+q[1]+'</div></div>').join('')}
 function mcqQuestions(c){return mcqBank[c.n].map((q,i)=>'<div class="question"><b>'+(i+1)+') '+q[0]+'</b>'+timerMarkup()+'<div class="options">'+q[1].map((v,j)=>'<label><input type="radio" name="q'+c.n+'_'+i+'" value="'+j+'"> '+(j+1)+') '+v+'</label>').join('')+'</div><button class="show-answer" onclick="checkQ(this,'+q[2]+')">ثبت پاسخ</button><div class="answer" data-explain="'+q[3]+'"></div></div>').join('')}
 window.checkQ=(btn,correct)=>{let box=btn.nextElementSibling,sel=btn.parentElement.querySelector('input:checked');if(!sel){box.style.display='block';box.textContent='ابتدا یک گزینه انتخاب کنید.';return;}let timer=btn.parentElement.querySelector('.timer-box');if(timer)timer.querySelector('[data-pause]').click();box.style.display='block';box.textContent=(Number(sel.value)===correct?'آفرین؛ پاسخ درست است. ':'این گزینه درست نیست. ')+box.dataset.explain;};
