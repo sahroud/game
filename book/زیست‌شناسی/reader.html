@@ -1,161 +1,110 @@
 <!doctype html>
 <html lang="fa" dir="rtl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#123e59">
 <title>متن اصلی کتاب زیست‌شناسی دوازدهم | SAHROUD</title>
 <style>
-:root{font-family:Tahoma,Arial,sans-serif;color:#172b3a;background:#eef2f4}
-*{box-sizing:border-box}
-body{margin:0;line-height:1.8}
-header{background:#123e59;color:#fff;padding:14px 16px}
-header h1{font-size:1.15rem;margin:0 0 4px}
-header p{font-size:.82rem;margin:0;color:#d9e8ed}
-main{max-width:1050px;margin:auto;padding:12px}
-.panel{background:#fff;border:1px solid #d7e0e5;border-radius:14px;padding:13px;margin:10px 0;box-shadow:0 3px 12px #102f4510}
-.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-button,select,input{font:inherit}
-button{border:1px solid #b9cbd4;background:#f8fbfc;color:#16465e;border-radius:10px;padding:8px 12px;cursor:pointer}
-button.primary{background:#164e63;color:white;border-color:#164e63}
-button:disabled{opacity:.45;cursor:not-allowed}
-input[type=number],select{border:1px solid #bdcbd2;border-radius:9px;background:white;padding:8px;min-width:0}
-#file{display:none}
-.file-label{display:inline-block;background:#164e63;color:white;padding:9px 14px;border-radius:10px;cursor:pointer}
-.hint{font-size:.83rem;color:#5a6b75;margin:9px 0 0}
-.status{font-size:.88rem;color:#31566a;margin-top:8px;min-height:1.6em}
-.controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.controls button{width:100%}
-.page-wrap{background:#dfe6e9;border-radius:12px;padding:8px;min-height:300px;display:flex;justify-content:center;align-items:flex-start;overflow:auto}
-canvas{display:block;background:white;max-width:100%;height:auto;box-shadow:0 2px 12px #132b3b25}
-.empty{padding:50px 18px;text-align:center;color:#647782}
-.small{font-size:.78rem;color:#647782}
-@media(min-width:700px){.controls{grid-template-columns:repeat(4,minmax(0,1fr))}}
-@media(max-width:420px){main{padding:8px}.panel{padding:10px}.row>*{flex:1}.file-label{text-align:center}}
+:root{font-family:Tahoma,Arial,sans-serif;color:#172b3a;background:#eef2f4}*{box-sizing:border-box}body{margin:0;line-height:1.8}
+header{background:#123e59;color:#fff;padding:14px 16px}header h1{font-size:1.15rem;margin:0 0 4px}header p{font-size:.82rem;margin:0;color:#d9e8ed}
+main{max-width:1050px;margin:auto;padding:12px}.panel{background:#fff;border:1px solid #d7e0e5;border-radius:14px;padding:13px;margin:10px 0;box-shadow:0 3px 12px #102f4510}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}button,select,input{font:inherit}button{border:1px solid #b9cbd4;background:#f8fbfc;color:#16465e;border-radius:10px;padding:8px 12px;cursor:pointer}button.primary{background:#164e63;color:white;border-color:#164e63}button:disabled{opacity:.45;cursor:not-allowed}
+input[type=number],select{border:1px solid #bdcbd2;border-radius:9px;background:white;padding:8px;min-width:0}#file{display:none}.file-label{display:inline-block;background:#164e63;color:white;padding:9px 14px;border-radius:10px;cursor:pointer}
+.hint{font-size:.83rem;color:#5a6b75;margin:9px 0 0}.status{font-size:.88rem;color:#31566a;margin-top:8px;min-height:1.6em}.controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.controls button{width:100%}
+.page-wrap{background:#dfe6e9;border-radius:12px;padding:8px;min-height:300px;display:flex;justify-content:center;align-items:flex-start;overflow:auto}canvas{display:block;background:white;max-width:100%;height:auto;box-shadow:0 2px 12px #132b3b25}.empty{padding:50px 18px;text-align:center;color:#647782}.small{font-size:.78rem;color:#647782}
+@media(min-width:700px){.controls{grid-template-columns:repeat(4,minmax(0,1fr))}}@media(max-width:420px){main{padding:8px}.panel{padding:10px}.row>*{flex:1}.file-label{text-align:center}}
 </style>
 </head>
 <body>
-<header><h1>متن اصلی کتاب زیست‌شناسی (۳)</h1><p>پایه دوازدهم تجربی · چاپ نهم ۱۴۰۵ · نمایش صفحهٔ اصلی کتاب</p></header>
+<header><h1>متن اصلی کتاب زیست‌شناسی (۳)</h1><p>پایه دوازدهم تجربی · چاپ نهم ۱۴۰۵ · نمایش دقیق صفحات PDF</p></header>
 <main>
 <section class="panel">
- <div class="row">
-  <label class="file-label" for="file">انتخاب PDF کتاب از گوشی یا رایانه</label>
-  <input id="file" type="file" accept="application/pdf,.pdf">
-  <button id="back">بازگشت به منوی کتاب</button>
- </div>
- <p class="hint">برای نمایش دقیق متن، شکل‌ها، نمودارها، جدول‌ها و شمارهٔ صفحه، فایل PDF اصلی را از حافظهٔ دستگاه انتخاب کنید. فایل فقط در همین مرورگر باز می‌شود و به مخزن یا سرور بارگذاری نمی‌شود.</p>
+ <div class="row"><label class="file-label" for="file">انتخاب PDF کتاب از گوشی یا رایانه</label><input id="file" type="file" accept="application/pdf,.pdf"><button id="back">بازگشت به منوی کتاب</button></div>
+ <p class="hint">فایل PDF اصلی را از حافظهٔ دستگاه انتخاب کنید. متن، شکل‌ها، عکس‌ها، نمودارها، جدول‌ها و شمارهٔ صفحه دقیقاً از همان صفحهٔ کتاب نمایش داده می‌شوند. فایل فقط در همین مرورگر باز می‌شود و به مخزن یا سرور بارگذاری نمی‌شود.</p>
  <div id="status" class="status">ابتدا فایل PDF کتاب را انتخاب کنید.</div>
 </section>
 <section class="panel">
  <div class="row">
-  <label for="chapter">انتخاب فصل:</label>
+  <label for="chapter">رفتن به بخش:</label>
   <select id="chapter">
-   <option value="1">فصل ۱ ـ مولکول‌های اطلاعاتی</option>
-   <option value="2">فصل ۲ ـ جریان اطلاعات در یاخته</option>
-   <option value="3">فصل ۳ ـ انتقال اطلاعات در نسل‌ها</option>
-   <option value="4">فصل ۴ ـ تغییر در اطلاعات وراثتی</option>
-   <option value="5">فصل ۵ ـ از ماده به انرژی</option>
-   <option value="6">فصل ۶ ـ از انرژی به ماده</option>
-   <option value="7">فصل ۷ ـ فناوری‌های نوین زیستی</option>
-   <option value="8">فصل ۸ ـ رفتارهای جانوران</option>
+   <option value="1">جلد، شناسنامه، مقدمه و فهرست</option>
+   <option value="10">فصل ۱ ـ مولکول‌های اطلاعاتی</option>
+   <option value="30">فصل ۲ ـ جریان اطلاعات در یاخته</option>
+   <option value="46">فصل ۳ ـ انتقال اطلاعات در نسل‌ها</option>
+   <option value="56">فصل ۴ ـ تغییر در اطلاعات وراثتی</option>
+   <option value="72">فصل ۵ ـ از ماده به انرژی</option>
+   <option value="86">فصل ۶ ـ از انرژی به ماده</option>
+   <option value="100">فصل ۷ ـ فناوری‌های نوین زیستی</option>
+   <option value="116">فصل ۸ ـ رفتارهای جانوران</option>
+   <option value="135">واژه‌نامه و صفحات پایانی</option>
+   <option value="137">صفحهٔ پایانی فایل</option>
   </select>
-  <label for="page">صفحهٔ چاپی:</label>
-  <input id="page" type="number" min="1" max="127" value="1" style="width:88px">
+  <label for="page">شمارهٔ صفحه در PDF:</label><input id="page" type="number" min="1" max="137" value="1" style="width:90px">
   <button id="go" class="primary">نمایش صفحه</button>
  </div>
- <div class="controls" style="margin-top:10px">
-  <button id="prev">صفحهٔ قبل</button>
-  <button id="next">صفحهٔ بعد</button>
-  <button id="minus">کوچک‌نمایی</button>
-  <button id="plus">بزرگ‌نمایی</button>
- </div>
- <p class="small">شمارهٔ واردشده، شمارهٔ چاپی کتاب است؛ شمارهٔ صفحهٔ فایل PDF به‌صورت خودکار محاسبه می‌شود.</p>
+ <div class="controls" style="margin-top:10px"><button id="prev">صفحهٔ قبل</button><button id="next">صفحهٔ بعد</button><button id="minus">کوچک‌نمایی</button><button id="plus">بزرگ‌نمایی</button></div>
+ <p class="small">شمارهٔ چاپی کتاب داخل خود صفحه دیده می‌شود؛ شمارهٔ بالا برای انتخاب صفحه در فایل PDF است.</p>
 </section>
-<section class="panel">
- <div class="page-wrap" id="pageWrap"><div class="empty">پس از انتخاب فایل، صفحهٔ اصلی کتاب در این قسمت نمایش داده می‌شود.</div></div>
- <div class="row" style="justify-content:space-between;margin-top:9px">
-  <span id="pageLabel" class="small">صفحه‌ای انتخاب نشده است</span>
-  <span id="zoomLabel" class="small">بزرگ‌نمایی: ۱۰۰٪</span>
- </div>
+<section class="panel"><div class="page-wrap" id="pageWrap"><div class="empty">پس از انتخاب فایل، صفحهٔ اصلی کتاب در این قسمت نمایش داده می‌شود.</div></div>
+ <div class="row" style="justify-content:space-between;margin-top:9px"><span id="pageLabel" class="small">صفحه‌ای انتخاب نشده است</span><span id="zoomLabel" class="small">بزرگ‌نمایی: ۱۰۰٪</span></div>
 </section>
 </main>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script>
 (()=>{
 'use strict';
-const ranges={1:[1,20],2:[21,36],3:[37,46],4:[47,62],5:[63,76],6:[77,90],7:[91,106],8:[107,125]};
-const offset=9;
-const $=id=>document.getElementById(id);
-const file=$('file'),status=$('status'),chapter=$('chapter'),pageInput=$('page'),wrap=$('pageWrap');
-let pdf=null,current=1,scale=1,renderTask=null,loading=false;
-if(window.pdfjsLib){pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';}
+const $=id=>document.getElementById(id),file=$('file'),status=$('status'),chapter=$('chapter'),pageInput=$('page'),wrap=$('pageWrap');
+let pdf=null,current=1,scale=1,renderTask=null,loading=false,pdfBase='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174';
 function say(t){status.textContent=t;}
-function setChapter(n){const r=ranges[n];chapter.value=String(n);pageInput.min=r[0];pageInput.max=r[1];pageInput.value=r[0];current=r[0];if(pdf)render(current);}
-function showPage(n){
+function loadPdfJs(){
+ if(window.pdfjsLib)return Promise.resolve();
+ const bases=['https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174','https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build'];
+ return new Promise((resolve,reject)=>{
+  let i=0;const attempt=()=>{if(i>=bases.length){reject(new Error('PDF.js unavailable'));return;}
+   const base=bases[i++],sc=document.createElement('script');sc.src=base+'/pdf.min.js';
+   sc.onload=()=>{pdfBase=base;window.pdfjsLib.GlobalWorkerOptions.workerSrc=base+'/pdf.worker.min.js';resolve();};
+   sc.onerror=attempt;document.head.appendChild(sc);
+  };attempt();
+ });
+}
+function goChapter(){const n=Number(chapter.value);pageInput.value=n;showPage(n);}
+async function showPage(n){
  if(!pdf)return;
- const max=Math.min(127,pdf.numPages-offset);
- current=Math.max(1,Math.min(max,Math.round(n)));
- pageInput.value=current;
- const ch=Object.keys(ranges).find(k=>current>=ranges[k][0]&&current<=ranges[k][1]);
- if(ch)chapter.value=ch;
- render(current);
+ const max=pdf.numPages;current=Math.max(1,Math.min(max,Math.round(n)||1));pageInput.value=current;
+ const start=Number(chapter.value),nextStarts=[1,10,30,46,56,72,86,100,116,135,137];
+ const closest=nextStarts.filter(x=>x<=current).pop()||1;chapter.value=String(closest);
+ await render(current);
 }
 async function render(n){
- if(!pdf||loading)return;
- loading=true;
+ if(!pdf||loading)return;loading=true;
  try{
   say('در حال آماده‌سازی صفحهٔ '+n+'…');
-  if(renderTask){try{renderTask.cancel();}catch(e){}}
-  const pdfPage=await pdf.getPage(n+offset);
-  const base=pdfPage.getViewport({scale:1});
-  const available=Math.max(260,wrap.clientWidth-16);
-  const fit=available/base.width;
-  const viewport=pdfPage.getViewport({scale:fit*scale});
-  const ratio=Math.min(window.devicePixelRatio||1,2);
-  const canvas=document.createElement('canvas');
-  const ctx=canvas.getContext('2d',{alpha:false});
-  canvas.width=Math.floor(viewport.width*ratio);
-  canvas.height=Math.floor(viewport.height*ratio);
-  canvas.style.width=Math.floor(viewport.width)+'px';
-  canvas.style.height=Math.floor(viewport.height)+'px';
-  ctx.setTransform(ratio,0,0,ratio,0,0);
-  wrap.replaceChildren(canvas);
-  renderTask=pdfPage.render({canvasContext:ctx,viewport});
-  await renderTask.promise;
-  $('pageLabel').textContent='صفحهٔ چاپی '+n+' · صفحهٔ '+(n+offset)+' فایل PDF';
-  $('zoomLabel').textContent='بزرگ‌نمایی: '+Math.round(scale*100)+'٪';
-  $('prev').disabled=n<=1;$('next').disabled=n>=Math.min(128,pdf.numPages-offset);
-  say('صفحه با موفقیت نمایش داده شد.');
+  if(renderTask){try{renderTask.cancel();}catch(e){}renderTask=null;}
+  const p=await pdf.getPage(n),base=p.getViewport({scale:1}),available=Math.max(260,wrap.clientWidth-16),fit=available/base.width,viewport=p.getViewport({scale:fit*scale}),ratio=Math.min(window.devicePixelRatio||1,2);
+  const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d',{alpha:false});
+  canvas.width=Math.floor(viewport.width*ratio);canvas.height=Math.floor(viewport.height*ratio);canvas.style.width=Math.floor(viewport.width)+'px';canvas.style.height=Math.floor(viewport.height)+'px';
+  ctx.setTransform(ratio,0,0,ratio,0,0);wrap.replaceChildren(canvas);
+  renderTask=p.render({canvasContext:ctx,viewport});await renderTask.promise;renderTask=null;
+  $('pageLabel').textContent='صفحهٔ '+n+' از '+pdf.numPages+' فایل PDF · شمارهٔ چاپی در تصویر صفحه';
+  $('zoomLabel').textContent='بزرگ‌نمایی: '+Math.round(scale*100)+'٪';$('prev').disabled=n<=1;$('next').disabled=n>=pdf.numPages;say('صفحه با موفقیت نمایش داده شد.');
  }catch(err){if(err?.name!=='RenderingCancelledException')say('نمایش صفحه با خطا روبه‌رو شد. فایل PDF را بررسی کنید.');}
  finally{loading=false;}
 }
 file.addEventListener('change',async()=>{
  const f=file.files&&file.files[0];if(!f)return;
  if(!/pdf/i.test(f.type)&&!f.name.toLowerCase().endsWith('.pdf')){say('لطفاً فایل PDF انتخاب کنید.');return;}
- if(!window.pdfjsLib){say('کتابخانهٔ نمایش PDF بارگذاری نشد؛ اتصال اینترنت را بررسی کنید.');return;}
- try{
-  say('در حال بازکردن فایل PDF…');
-  const bytes=new Uint8Array(await f.arrayBuffer());
-  pdf=await pdfjsLib.getDocument({data:bytes}).promise;
-  const max=pdf.numPages-offset;
-  if(max<1)throw new Error('صفحات PDF کافی نیست.');
-  say('فایل باز شد؛ '+pdf.numPages+' صفحهٔ PDF شناسایی شد.');
-  const requested=new URLSearchParams(location.search).get('chapter');
-  setChapter(ranges[requested]?Number(requested):1);
- }catch(e){pdf=null;say('فایل باز نشد. مطمئن شوید نسخهٔ کامل PDF انتخاب شده است.');}
+ try{say('در حال آماده‌سازی نمایشگر PDF…');await loadPdfJs();say('در حال بازکردن فایل PDF…');
+  const bytes=new Uint8Array(await f.arrayBuffer());pdf=await window.pdfjsLib.getDocument({data:bytes}).promise;
+  pageInput.max=pdf.numPages;const requested=new URLSearchParams(location.search).get('chapter');const start=Number(requested);
+  if([10,30,46,56,72,86,100,116,135,137].includes(start))chapter.value=String(start);else chapter.value='1';
+  say('فایل باز شد؛ '+pdf.numPages+' صفحه شناسایی شد.');showPage(Number(chapter.value));
+ }catch(e){pdf=null;say('فایل باز نشد. نسخهٔ کامل PDF را انتخاب و اتصال اینترنت را بررسی کنید.');}
 });
-chapter.addEventListener('change',()=>setChapter(Number(chapter.value)));
-$('go').addEventListener('click',()=>showPage(Number(pageInput.value)));
+chapter.addEventListener('change',goChapter);$('go').addEventListener('click',()=>showPage(Number(pageInput.value)));
 pageInput.addEventListener('keydown',e=>{if(e.key==='Enter')showPage(Number(pageInput.value));});
-$('prev').addEventListener('click',()=>showPage(current-1));
-$('next').addEventListener('click',()=>showPage(current+1));
-$('plus').addEventListener('click',()=>{scale=Math.min(2.5,scale+.15);render(current);});
-$('minus').addEventListener('click',()=>{scale=Math.max(.55,scale-.15);render(current);});
-$('back').addEventListener('click',()=>location.href='index.html');
-window.addEventListener('resize',()=>{if(pdf)render(current);});
-const requested=new URLSearchParams(location.search).get('chapter');
-if(ranges[requested])setChapter(Number(requested));
+$('prev').addEventListener('click',()=>showPage(current-1));$('next').addEventListener('click',()=>showPage(current+1));
+$('plus').addEventListener('click',()=>{scale=Math.min(2.5,scale+.15);render(current);});$('minus').addEventListener('click',()=>{scale=Math.max(.55,scale-.15);render(current);});
+$('back').addEventListener('click',()=>location.href='index.html');window.addEventListener('resize',()=>{if(pdf)render(current);});
+const requested=new URLSearchParams(location.search).get('chapter');if([10,30,46,56,72,86,100,116,135,137].includes(Number(requested)))chapter.value=String(requested);
 })();
 </script>
-</body>
-</html>
+</body></html>
