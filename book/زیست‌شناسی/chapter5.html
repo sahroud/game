@@ -3,6 +3,11 @@
 <title>زیست‌شناسی دوازدهم | فصل پنجم: از ماده به انرژی</title>
 <style>
 :root{font-family:Tahoma,Arial,sans-serif;color:#182333;background:#f3f6fa}*{box-sizing:border-box}body{margin:0;line-height:2}header{background:#173b5e;color:#fff;padding:22px 16px}main{max-width:940px;margin:auto;padding:14px}.card{background:#fff;border:1px solid #dfe6ee;border-radius:14px;padding:16px;margin:13px 0}h1{font-size:1.35rem;margin:5px 0}h2{font-size:1.12rem;color:#174c77;margin:0 0 10px}h3{font-size:1rem}.ref{font-size:.88rem;color:#536579;border-top:1px dashed #d7dfe8;padding-top:8px;margin-top:10px}.note{background:#fff8e8;border-right:4px solid #d49a26;padding:10px 12px;border-radius:8px}.nav{display:flex;gap:8px;flex-wrap:wrap}.nav a{background:#eef4f8;color:#174c77;padding:5px 10px;border-radius:8px;text-decoration:none}.action,.options button{font:inherit;border:1px solid #cbd5e1;border-radius:9px;background:#f8fafc;padding:8px 11px;text-align:right;cursor:pointer}.options{display:grid;gap:8px;margin:10px 0}.options button:disabled{opacity:.8}.options button.chosen{border-color:#2563eb;background:#eff6ff}.feedback{padding:9px;border-radius:8px;margin-top:8px;display:none}.feedback.show{display:block}.correct{background:#ecfdf5;color:#166534}.wrong{background:#fef2f2;color:#991b1b}.source{display:none;background:#f1f5f9;border-right:3px solid #64748b;padding:10px;margin-top:8px}.source.show{display:block}.confirmbar{height:7px;background:#e2e8f0;border-radius:8px;overflow:hidden;margin:8px 0;display:none}.confirmbar span{display:block;height:100%;width:0;background:#2563eb;transition:width 2s linear}textarea{width:100%;min-height:75px;font:inherit;border:1px solid #cbd5e1;border-radius:8px;padding:8px}.answer{display:none;background:#f1f5f9;padding:10px;border-radius:8px;margin-top:8px}.answer.show{display:block}.timer{font-weight:bold;color:#174c77}footer{text-align:center;color:#64748b;padding:20px}
+</style><style>
+#sahroud-reader-nav{position:sticky;top:0;z-index:9999;display:flex;gap:10px;flex-wrap:wrap;background:#f3f6f8;padding:10px 12px;border-bottom:1px solid #cbd5df}
+#sahroud-reader-nav button{border:1px solid #b9c9d3;border-radius:10px;background:#fff;color:#164e63;padding:9px 14px;font:inherit;cursor:pointer}
+#sahroud-reader-nav button.primary{background:#164e63;color:#fff;border-color:#164e63}
+[hidden]{display:none!important}
 </style></head><body>
 <header><div>SAHROUD • کتاب الکترونیکی</div><h1>زیست‌شناسی (۳) پایه دوازدهم تجربی</h1><div>فصل پنجم: از ماده به انرژی</div><small>تهیه‌شده توسط SAHROUD | منبع: کتاب رسمی زیست‌شناسی (۳)، چاپ ۱۴۰۵ | نسخه الکترونیکی: ۳۰ نوامبر ۲۰۲۶</small></header>
 <main>
@@ -59,4 +64,34 @@ const questions=[
 let score=0,answered=0;const quiz=document.getElementById('quizList'),progress=document.getElementById('progress'),scoreEl=document.getElementById('score');
 questions.forEach((x,i)=>{const d=document.createElement('div');d.className='question';const h=document.createElement('h3');h.textContent=(i+1)+') '+x.q;d.appendChild(h);const opts=document.createElement('div');opts.className='options';let selected=-1,pending=null;const fb=document.createElement('div');fb.className='feedback';const bar=document.createElement('div');bar.className='confirmbar';bar.innerHTML='<span></span>';const fill=bar.firstElementChild;const src=document.createElement('div');src.className='source';x.o.forEach((op,j)=>{const b=document.createElement('button');b.type='button';b.textContent=String.fromCharCode(1575+j)+') '+op;b.addEventListener('click',()=>{if(selected!==-1||pending!==null)return;pending=j;[...opts.children].forEach((v,k)=>{v.disabled=true;if(k===j)v.classList.add('chosen')});bar.style.display='block';requestAnimationFrame(()=>fill.style.width='100%');setTimeout(()=>{selected=j;pending=null;answered++;if(j===x.c){score++;fb.textContent='پاسخ درست است. '+x.a;fb.className='feedback show correct';tone(true)}else{fb.textContent='پاسخ درست نیست. '+x.a;fb.className='feedback show wrong';tone(false)}progress.textContent='پاسخ داده‌شده: '+answered+' از '+questions.length;scoreEl.textContent='امتیاز: '+score},2000)});opts.appendChild(b)});d.appendChild(opts);d.appendChild(bar);d.appendChild(fb);const s=document.createElement('button');s.className='action';s.type='button';s.textContent='نمایش پاسخ صحیح و منبع';s.addEventListener('click',()=>{src.textContent='پاسخ صحیح: '+x.o[x.c]+' | توضیح: '+x.a+' | منبع: '+x.s+' (برای مطالعه به بخش مرتبط درس‌نامه مراجعه کنید)';src.classList.toggle('show')});d.appendChild(s);d.appendChild(src);quiz.appendChild(d)});
 function tone(ok){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const c=new C(),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=ok?880:220;g.gain.setValueAtTime(.0001,c.currentTime);g.gain.exponentialRampToValueAtTime(.1,c.currentTime+.015);g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+.15);o.start();o.stop(c.currentTime+.16);o.onended=()=>c.close()}catch(e){}}
+</script><script>
+(()=> {
+ const main=document.querySelector('main')||document.body;
+ const menuUrl='index.html';
+ function reveal(){
+   const id=decodeURIComponent(location.hash.slice(1));
+   let target=id?document.getElementById(id):null;
+   if(!target) target=main.querySelector('[id^="lesson-"]')||main.querySelector('section[id],article[id]');
+   if(!target)return;
+   main.querySelectorAll('[data-sahroud-hidden="1"]').forEach(el=>{el.hidden=false;el.removeAttribute('data-sahroud-hidden')});
+   let node=target;
+   while(node && node!==main){
+     const parent=node.parentElement;if(!parent)break;
+     [...parent.children].forEach(sibling=>{
+       if(sibling!==node && !sibling.contains(target)){sibling.hidden=true;sibling.setAttribute('data-sahroud-hidden','1')}
+     });
+     node=parent;
+   }
+   target.hidden=false;target.scrollIntoView({block:'start'});
+   document.title='SAHROUD | '+(target.querySelector('h1,h2,h3')?.textContent||target.id);
+ }
+ const nav=document.createElement('nav');nav.id='sahroud-reader-nav';nav.setAttribute('aria-label','ناوبری کتاب');
+ const back=document.createElement('button');back.type='button';back.textContent='بازگشت به قبل';
+ back.addEventListener('click',()=>{if(history.length>1)history.back();else location.href=menuUrl});
+ const home=document.createElement('button');home.type='button';home.className='primary';home.textContent='بازگشت به منوی اصلی';
+ home.addEventListener('click',()=>location.href=menuUrl);
+ nav.append(back,home);main.insertBefore(nav,main.firstChild);
+ window.addEventListener('hashchange',reveal);
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',reveal);else reveal();
+})();
 </script></body></html>
