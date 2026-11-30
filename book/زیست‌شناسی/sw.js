@@ -1,6 +1,6 @@
 'use strict';
-const CACHE='sahroud-biology-reader-v3';
-const CORE=['./reader.html','./index.html','./summary.html'];
+const CACHE='sahroud-biology-reader-v4';
+const CORE=['./reader.html','./index.html'];
 const CDN=[
  'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',
  'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js',
