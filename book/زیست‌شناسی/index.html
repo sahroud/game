@@ -78,14 +78,17 @@ footer{text-align:center;color:#687782;font-size:.86rem;padding:16px}
 <script>
 (()=>{
 const chapters=[
- {n:1,title:"فصل اول: مولکول‌های اطلاعاتی",text:"chapter1.html#lesson-1",essay:"chapter1.html#chapter1-essay",mcq:"chapter1.html#chapter1-quiz",frequent:null},
- {n:2,title:"فصل دوم: جریان اطلاعات در یاخته",text:"chapter2.html#lesson-1",essay:"chapter2.html#written-transcribe-translate",mcq:"chapter2.html#mcq-expression",frequent:null},
- {n:3,title:"فصل سوم: انتقال اطلاعات در نسل‌ها",text:"chapter3.html#lesson-1",essay:"chapter3.html#essay",mcq:"chapter3.html#mcq",frequent:"chapter3.html#frequent"},
- {n:4,title:"فصل چهارم: تغییر در اطلاعات وراثتی",text:"chapter4.html#lesson-1",essay:"chapter4.html#essay",mcq:"chapter4.html#mcq",frequent:"chapter4.html#frequent"},
- {n:5,title:"فصل پنجم: از ماده به انرژی",text:"chapter5.html#lesson-1",essay:"chapter5.html#essay",mcq:"chapter5.html#quiz",frequent:"chapter5.html#frequent"}
+ {n:1,title:"فصل اول: مولکول‌های اطلاعاتی",text:"reader.html?chapter=1",essay:"chapter1.html#chapter1-essay",mcq:"chapter1.html#chapter1-quiz",frequent:null},
+ {n:2,title:"فصل دوم: جریان اطلاعات در یاخته",text:"reader.html?chapter=2",essay:"chapter2.html#written-transcribe-translate",mcq:"chapter2.html#mcq-expression",frequent:null},
+ {n:3,title:"فصل سوم: انتقال اطلاعات در نسل‌ها",text:"reader.html?chapter=3",essay:"chapter3.html#essay",mcq:"chapter3.html#mcq",frequent:"chapter3.html#frequent"},
+ {n:4,title:"فصل چهارم: تغییر در اطلاعات وراثتی",text:"reader.html?chapter=4",essay:"chapter4.html#essay",mcq:"chapter4.html#mcq",frequent:"chapter4.html#frequent"},
+ {n:5,title:"فصل پنجم: از ماده به انرژی",text:"reader.html?chapter=5",essay:"chapter5.html#essay",mcq:"chapter5.html#quiz",frequent:"chapter5.html#frequent"},
+ {n:6,title:"فصل ششم: از انرژی به ماده",text:"reader.html?chapter=6",essay:null,mcq:null,frequent:null},
+ {n:7,title:"فصل هفتم: فناوری‌های نوین زیستی",text:"reader.html?chapter=7",essay:null,mcq:null,frequent:null},
+ {n:8,title:"فصل هشتم: رفتارهای جانوران",text:"reader.html?chapter=8",essay:null,mcq:null,frequent:null}
 ];
 const cfg={
- text:{title:"۱. متن اصلی کتاب",desc:"درس‌نامهٔ فصل موردنظر را باز کنید.",key:"text",note:""},
+ text:{title:"۱. متن اصلی کتاب",desc:"نمایش صفحه‌های اصلی همان فصل از PDF کتاب، با متن، شکل‌ها و شماره‌صفحهٔ چاپی.",key:"text",note:"برای نمایش نسخهٔ دقیق و کامل، فایل PDF اصلی چاپ ۱۴۰۵ را از دستگاه انتخاب کنید. فایل در مرورگر شما باز می‌شود و به سرور بارگذاری نمی‌شود."},
  frequent:{title:"۲. پرسش‌های پرتکرار مستند",desc:"فقط فصل‌هایی نمایش داده می‌شوند که بخش مستندات پرسش‌های پرتکرار برای آن‌ها در کتاب درج شده است.",key:"frequent",note:"برای فصل‌های اول و دوم هنوز مجموعهٔ مستندِ تکرار بیش از دو بار ثبت نشده است؛ بنابراین آن‌ها به‌عنوان پرسش پرتکرار معرفی نمی‌شوند."},
  essay:{title:"۳. آزمون تشریحی",desc:"آزمون تشریحی فصل موردنظر را باز کنید.",key:"essay",note:""},
  mcq:{title:"۴. آزمون چهارگزینه‌ای",desc:"آزمون چهارگزینه‌ای فصل موردنظر را باز کنید.",key:"mcq",note:""}
@@ -97,7 +100,7 @@ function showPart(key){
  available.forEach(ch=>{
   const a=document.createElement("a");a.className="chapter-link";a.href=ch[c.key];
   const b=document.createElement("b");b.textContent=ch.title;
-  const small=document.createElement("small");small.textContent=key==="text"?"ورود به درس‌نامه و متن فصل":key==="frequent"?"ورود به بخش پرسش‌های مستند":key==="essay"?"ورود به تمرین تشریحی فصل":"ورود به آزمون و پاسخ‌نامه";
+  const small=document.createElement("small");small.textContent=key==="text"?"نمایش متن و تصاویر اصلی کتاب":key==="frequent"?"ورود به بخش پرسش‌های مستند":key==="essay"?"ورود به تمرین تشریحی فصل":"ورود به آزمون و پاسخ‌نامه";
   a.append(b,small);list.append(a);
  });
  note.hidden=!c.note;note.textContent=c.note;
