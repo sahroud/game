@@ -94,8 +94,8 @@ file.addEventListener('change',async()=>{
  if(!/pdf/i.test(f.type)&&!f.name.toLowerCase().endsWith('.pdf')){say('لطفاً فایل PDF انتخاب کنید.');return;}
  try{say('در حال آماده‌سازی نمایشگر PDF…');await loadPdfJs();say('در حال بازکردن فایل PDF…');
   const bytes=new Uint8Array(await f.arrayBuffer());pdf=await window.pdfjsLib.getDocument({data:bytes}).promise;
-  pageInput.max=pdf.numPages;const requested=new URLSearchParams(location.search).get('chapter');const start=Number(requested);
-  if([10,30,46,56,72,86,100,116,135,137].includes(start))chapter.value=String(start);else chapter.value='1';
+  pageInput.max=pdf.numPages;const requested=new URLSearchParams(location.search).get('chapter');const chapterStarts={'1':10,'2':30,'3':46,'4':56,'5':72,'6':86,'7':100,'8':116};
+  chapter.value=String(chapterStarts[requested]||1);
   say('فایل باز شد؛ '+pdf.numPages+' صفحه شناسایی شد.');showPage(Number(chapter.value));
  }catch(e){pdf=null;say('فایل باز نشد. نسخهٔ کامل PDF را انتخاب و اتصال اینترنت را بررسی کنید.');}
 });
@@ -104,7 +104,7 @@ pageInput.addEventListener('keydown',e=>{if(e.key==='Enter')showPage(Number(page
 $('prev').addEventListener('click',()=>showPage(current-1));$('next').addEventListener('click',()=>showPage(current+1));
 $('plus').addEventListener('click',()=>{scale=Math.min(2.5,scale+.15);render(current);});$('minus').addEventListener('click',()=>{scale=Math.max(.55,scale-.15);render(current);});
 $('back').addEventListener('click',()=>location.href='index.html');window.addEventListener('resize',()=>{if(pdf)render(current);});
-const requested=new URLSearchParams(location.search).get('chapter');if([10,30,46,56,72,86,100,116,135,137].includes(Number(requested)))chapter.value=String(requested);
+const requested=new URLSearchParams(location.search).get('chapter');const chapterStarts={'1':10,'2':30,'3':46,'4':56,'5':72,'6':86,'7':100,'8':116};if(chapterStarts[requested])chapter.value=String(chapterStarts[requested]);
 })();
 </script>
 </body></html>
