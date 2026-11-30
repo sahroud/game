@@ -97,12 +97,6 @@ const panel=document.getElementById("panel"),list=document.getElementById("chapt
 function showPart(key){
  const c=cfg[key];title.textContent=c.title;desc.textContent=c.desc;list.replaceChildren();
  const available=chapters.filter(ch=>ch[c.key]);
- if(key==="text"){
-  const summary=document.createElement("a");summary.className="chapter-link";summary.href="summary.html";
-  const sb=document.createElement("b");sb.textContent="چکیده جامع کل کتاب + نمودارهای آموزشی";
-  const ss=document.createElement("small");ss.textContent="مرور هر ۸ فصل، مفاهیم کلیدی، نمودارهای مستقل و منابع صفحه‌به‌صفحه؛ قابل استفاده آفلاین";
-  summary.append(sb,ss);list.append(summary);
- }
  available.forEach(ch=>{
   const a=document.createElement("a");a.className="chapter-link";a.href=ch[c.key];
   const b=document.createElement("b");b.textContent=ch.title;
