@@ -60,7 +60,7 @@ if('serviceWorker' in navigator && location.protocol==='https:'){
  }).catch(()=>{});
 }
 const $=id=>document.getElementById(id),file=$('file'),status=$('status'),chapter=$('chapter'),pageInput=$('page'),wrap=$('pageWrap');
-let pdf=null,current=1,scale=1,renderTask=null,loading=false,nativePdfUrl=null,pdfBase='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174';
+let pdf=null,current=1,scale=1,renderTask=null,loading=false,pdfBase='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174';
 function say(t){status.textContent=t;}
 function loadPdfJs(){
  if(window.pdfjsLib)return Promise.resolve();
@@ -82,19 +82,36 @@ async function showPage(n){
  await render(current);
 }
 async function render(n){
- if(!pdf||!nativePdfUrl)return;
+ if(!pdf)return;
  current=Math.max(1,Math.min(pdf.numPages,Math.round(n)||1));
- const frame=document.createElement('iframe');
- frame.title='نمایش مستقیم فایل PDF';
- frame.src=nativePdfUrl+'#page='+current+'&zoom='+Math.round(scale*100);
- frame.style.cssText='display:block;width:100%;height:78vh;min-height:520px;border:0;background:white';
- frame.setAttribute('allowfullscreen','');
- wrap.replaceChildren(frame);
- $('pageLabel').textContent='صفحهٔ '+current+' از '+pdf.numPages+' فایل PDF · نمایشگر مستقیم مرورگر';
- $('zoomLabel').textContent='بزرگ‌نمایی: '+Math.round(scale*100)+'٪';
- $('prev').disabled=current<=1;$('next').disabled=current>=pdf.numPages;
- pageInput.value=current;
- say('صفحه در نمایشگر مستقیم PDF مرورگر بارگذاری شد.');
+ if(renderTask){try{renderTask.cancel();}catch(e){}renderTask=null;}
+ try{
+  const pdfPage=await pdf.getPage(current);
+  const baseViewport=pdfPage.getViewport({scale:1});
+  const available=Math.max(260,wrap.clientWidth-16);
+  const fitScale=available/baseViewport.width;
+  const viewport=pdfPage.getViewport({scale:fitScale*scale});
+  const dpr=Math.min(window.devicePixelRatio||1,2);
+  const canvas=document.createElement('canvas');
+  canvas.setAttribute('aria-label','صفحه '+current+' از کتاب');
+  canvas.width=Math.ceil(viewport.width*dpr);
+  canvas.height=Math.ceil(viewport.height*dpr);
+  canvas.style.cssText='display:block;width:'+viewport.width+'px;height:'+viewport.height+'px;max-width:100%;background:#fff;box-shadow:0 2px 12px #132b3b25';
+  const ctx=canvas.getContext('2d',{alpha:false});
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  wrap.replaceChildren(canvas);
+  renderTask=pdfPage.render({canvasContext:ctx,viewport});
+  await renderTask.promise;
+  renderTask=null;
+  $('pageLabel').textContent='صفحهٔ '+current+' از '+pdf.numPages+' فایل PDF · رسم گرافیکی PDF.js';
+  $('zoomLabel').textContent='بزرگ‌نمایی: '+Math.round(scale*100)+'٪';
+  $('prev').disabled=current<=1;$('next').disabled=current>=pdf.numPages;
+  pageInput.value=current;
+  say('صفحه با موتور PDF.js رسم شد؛ متن فارسی به‌صورت گرافیکی نمایش داده می‌شود.');
+ }catch(e){
+  if(e&&e.name==='RenderingCancelledException')return;
+  say('خطا در رسم صفحه. فایل PDF را دوباره انتخاب کنید.');
+ }
 }
 file.addEventListener('change',async()=>{
  const f=file.files&&file.files[0];if(!f)return;
@@ -106,11 +123,9 @@ file.addEventListener('change',async()=>{
    data:bytes,cMapUrl:assetRoot+'/cmaps/',cMapPacked:true,
    standardFontDataUrl:assetRoot+'/standard_fonts/',useSystemFonts:true
   }).promise;
-  if(nativePdfUrl)URL.revokeObjectURL(nativePdfUrl);
-  nativePdfUrl=URL.createObjectURL(f);
   pageInput.max=pdf.numPages;const requested=new URLSearchParams(location.search).get('chapter');const chapterStarts={'1':10,'2':30,'3':46,'4':56,'5':72,'6':86,'7':100,'8':116};
   chapter.value=String(chapterStarts[requested]||1);
-  say('فایل باز شد؛ برای حفظ دقیق فونت‌ها از نمایشگر مستقیم PDF مرورگر استفاده می‌شود.');showPage(Number(chapter.value));
+  say('فایل باز شد؛ صفحات با PDF.js و رسم گرافیکی برای نمایش خوانای فارسی آماده‌اند.');showPage(Number(chapter.value));
  }catch(e){pdf=null;say('فایل باز نشد. نسخهٔ کامل PDF را انتخاب و اتصال اینترنت را بررسی کنید.');}
 });
 chapter.addEventListener('change',goChapter);$('go').addEventListener('click',()=>showPage(Number(pageInput.value)));
