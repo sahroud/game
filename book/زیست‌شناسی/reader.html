@@ -118,7 +118,7 @@ file.addEventListener('change',async()=>{
  if(!/pdf/i.test(f.type)&&!f.name.toLowerCase().endsWith('.pdf')){say('لطفاً فایل PDF انتخاب کنید.');return;}
  try{say('در حال شناسایی تعداد صفحات PDF…');await loadPdfJs();
   const bytes=new Uint8Array(await f.arrayBuffer());
-  const assetRoot=pdfBase.replace(/\\/build$/,'');
+  const assetRoot=pdfBase.replace(/\/build$/,'');
   pdf=await window.pdfjsLib.getDocument({
    data:bytes,cMapUrl:assetRoot+'/cmaps/',cMapPacked:true,
    standardFontDataUrl:assetRoot+'/standard_fonts/',useSystemFonts:true
