@@ -3,6 +3,11 @@
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SAHROUD | فصل اول ـ مولکول‌های اطلاعاتی</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f3f6f8;color:#172033;font:17px/2 Tahoma,system-ui}header{background:#164e63;color:#fff;padding:20px}main{max-width:900px;margin:auto;padding:16px}.card{background:#fff;border:1px solid #dce4ea;border-radius:12px;padding:16px;margin:14px 0}h1,h2{line-height:1.6}h2{font-size:1.25rem}a{color:#075985}.source{background:#e8f6f8;border-right:4px solid #0e7490;padding:10px}small{color:#526174}
+</style><style>
+#sahroud-reader-nav{position:sticky;top:0;z-index:9999;display:flex;gap:10px;flex-wrap:wrap;background:#f3f6f8;padding:10px 12px;border-bottom:1px solid #cbd5df}
+#sahroud-reader-nav button{border:1px solid #b9c9d3;border-radius:10px;background:#fff;color:#164e63;padding:9px 14px;font:inherit;cursor:pointer}
+#sahroud-reader-nav button.primary{background:#164e63;color:#fff;border-color:#164e63}
+[hidden]{display:none!important}
 </style></head>
 <body><header><h1>فصل اول: مولکول‌های اطلاعاتی</h1><div>SAHROUD | کتاب الکترونیکی زیست‌شناسی (۳)، چاپ ۱۴۰۵</div><small>خلاصهٔ آموزشیِ بازنویسی‌شده؛ جایگزین متن کامل کتاب نیست.</small></header>
 <main>
@@ -174,4 +179,34 @@ const el=document.getElementById('essay-list');
 es.forEach((q,i)=>{const d=document.createElement('div');d.className='quiz-question';d.innerHTML='<b>'+(i+1)+'. '+q.q+'</b><textarea rows="3" placeholder="پاسخ خود را اینجا بنویس (اختیاری)" aria-label="پاسخ شخصی"></textarea><p class="timer">زمان باقی‌مانده: ۶۰ ثانیه</p><button type="button">شروع زمان‌سنج</button><button type="button">نمایش پاسخ و منبع</button><div class="essay-answer"><p>'+q.a+'</p><small>منبع: '+q.p+'</small><p><button type="button" class="essay-source">رفتن به درس‌نامهٔ مرتبط</button></p></div>';const [start,show]=d.querySelectorAll('button'),timer=d.querySelector('.timer'),answer=d.querySelector('.essay-answer');let interval=null,remaining=60;start.onclick=()=>{if(interval)return;start.disabled=true;interval=setInterval(()=>{remaining--;timer.textContent='زمان باقی‌مانده: '+remaining+' ثانیه';if(remaining<=0){clearInterval(interval);interval=null;answer.style.display='block';start.textContent='زمان تمام شد'}},1000)};show.onclick=()=>{if(interval)clearInterval(interval);interval=null;answer.style.display='block';show.disabled=true};answer.querySelector('.essay-source').onclick=()=>{const target=document.getElementById(q.l);if(target)target.scrollIntoView({behavior:'smooth',block:'start'})};el.appendChild(d)});
 })();
 </script>
-</main></body></html>
+</main><script>
+(()=> {
+ const main=document.querySelector('main')||document.body;
+ const menuUrl='index.html';
+ function reveal(){
+   const id=decodeURIComponent(location.hash.slice(1));
+   let target=id?document.getElementById(id):null;
+   if(!target) target=main.querySelector('[id^="lesson-"]')||main.querySelector('section[id],article[id]');
+   if(!target)return;
+   main.querySelectorAll('[data-sahroud-hidden="1"]').forEach(el=>{el.hidden=false;el.removeAttribute('data-sahroud-hidden')});
+   let node=target;
+   while(node && node!==main){
+     const parent=node.parentElement;if(!parent)break;
+     [...parent.children].forEach(sibling=>{
+       if(sibling!==node && !sibling.contains(target)){sibling.hidden=true;sibling.setAttribute('data-sahroud-hidden','1')}
+     });
+     node=parent;
+   }
+   target.hidden=false;target.scrollIntoView({block:'start'});
+   document.title='SAHROUD | '+(target.querySelector('h1,h2,h3')?.textContent||target.id);
+ }
+ const nav=document.createElement('nav');nav.id='sahroud-reader-nav';nav.setAttribute('aria-label','ناوبری کتاب');
+ const back=document.createElement('button');back.type='button';back.textContent='بازگشت به قبل';
+ back.addEventListener('click',()=>{if(history.length>1)history.back();else location.href=menuUrl});
+ const home=document.createElement('button');home.type='button';home.className='primary';home.textContent='بازگشت به منوی اصلی';
+ home.addEventListener('click',()=>location.href=menuUrl);
+ nav.append(back,home);main.insertBefore(nav,main.firstChild);
+ window.addEventListener('hashchange',reveal);
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',reveal);else reveal();
+})();
+</script></body></html>
