@@ -9,7 +9,7 @@
 header{background:#123e59;color:#fff;padding:14px 16px}header h1{font-size:1.15rem;margin:0 0 4px}header p{font-size:.82rem;margin:0;color:#d9e8ed}
 main{max-width:1050px;margin:auto;padding:12px}.panel{background:#fff;border:1px solid #d7e0e5;border-radius:14px;padding:13px;margin:10px 0;box-shadow:0 3px 12px #102f4510}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}button,select,input{font:inherit}button{border:1px solid #b9cbd4;background:#f8fbfc;color:#16465e;border-radius:10px;padding:8px 12px;cursor:pointer}button.primary{background:#164e63;color:white;border-color:#164e63}button:disabled{opacity:.45;cursor:not-allowed}
-input[type=number],select{border:1px solid #bdcbd2;border-radius:9px;background:white;padding:8px;min-width:0}#file{display:none}.file-label,.official-link{display:inline-block;background:#164e63;color:white;padding:9px 14px;border-radius:10px;cursor:pointer;text-decoration:none;text-align:center}.official-link{background:#14734d}
+input[type=number],select{border:1px solid #bdcbd2;border-radius:9px;background:white;padding:8px;min-width:0}#file{display:none}.file-label{display:inline-block;background:#164e63;color:white;padding:9px 14px;border-radius:10px;cursor:pointer;text-decoration:none;text-align:center}
 .hint{font-size:.83rem;color:#5a6b75;margin:9px 0 0}.status{font-size:.88rem;color:#31566a;margin-top:8px;min-height:1.6em}.controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.controls button{width:100%}
 .page-wrap{background:#dfe6e9;border-radius:12px;padding:8px;min-height:300px;display:flex;justify-content:center;align-items:flex-start;overflow:auto}canvas{display:block;background:white;max-width:100%;height:auto;box-shadow:0 2px 12px #132b3b25}.empty{padding:50px 18px;text-align:center;color:#647782}.small{font-size:.78rem;color:#647782}
 @media(min-width:700px){.controls{grid-template-columns:repeat(4,minmax(0,1fr))}}@media(max-width:420px){main{padding:8px}.panel{padding:10px}.row>*{flex:1}.file-label{text-align:center}}
@@ -19,9 +19,9 @@ input[type=number],select{border:1px solid #bdcbd2;border-radius:9px;background:
 <header><h1>متن اصلی کتاب زیست‌شناسی (۳)</h1><p>پایه دوازدهم تجربی · چاپ نهم ۱۴۰۵ · نمایش دقیق صفحات PDF</p></header>
 <main>
 <section class="panel">
- <div class="row"><a class="official-link" href="https://chap.sch.ir/" target="_blank" rel="noopener">منبع اول: پایگاه رسمی کتاب‌های درسی</a><a class="official-link" style="background:#286b85" href="https://konkurstudy.ir/school/books/C112216" target="_blank" rel="noopener">منبع دوم: مطالعه آنلاین فصل‌ها</a><label class="file-label" for="file">مطالعهٔ آفلاین؛ انتخاب PDF از گوشی</label><input id="file" type="file" accept="application/pdf,.pdf"><button id="back">بازگشت به منوی کتاب</button></div>
- <p class="hint"><b>حالت آنلاین:</b> ابتدا پایگاه رسمی کتاب‌های درسی را برای دریافت نسخه معتبر بررسی کنید. اگر در دسترس نبود، منبع دوم امکان مطالعه آنلاین فصل‌ها را فراهم می‌کند؛ این منبع جایگزین رسمی ناشر نیست. <b>حالت آفلاین:</b> هنگام اتصال، PDF رسمی را در گوشی ذخیره کنید و همین نمایشگر را یک‌بار با اینترنت باز کنید تا کتابخانه نمایش PDF بارگیری شود. سپس هنگام قطع اینترنت، فایل ذخیره‌شده را از گزینه انتخاب PDF باز کنید. فایل انتخاب‌شده فقط در مرورگر خوانده می‌شود و به سرور ارسال نمی‌شود.</p>
- <div id="status" class="status">برای مطالعهٔ آنلاین از منابع بالا استفاده کنید. برای آمادگی آفلاین، نمایشگر را هنگام اتصال باز کنید تا فایل‌های لازم ذخیره شوند؛ سپس PDF ذخیره‌شده را انتخاب کنید.</div>
+ <div class="row"><label class="file-label" for="file">انتخاب فایل PDF از حافظهٔ گوشی</label><input id="file" type="file" accept="application/pdf,.pdf"><button id="nativeOpen" disabled>بازکردن با برنامهٔ PDF گوشی</button><button id="back">بازگشت به منوی کتاب</button></div>
+ <p class="hint">این نمایشگر فقط فایل PDF انتخاب‌شده از حافظهٔ گوشی را می‌خواند؛ هیچ پیوند اینترنتی برای دریافت کتاب یا نمایش فصل‌ها وجود ندارد. فایل شما به سرور ارسال نمی‌شود. اگر حروف در نمایش داخل صفحه ناخوانا بود، پس از انتخاب فایل از دکمهٔ «بازکردن با برنامهٔ PDF گوشی» استفاده کنید و برنامهٔ PDF نصب‌شده را انتخاب کنید تا فایل اصلی بدون تبدیل باز شود. برای استفاده کاملاً آفلاین، فایل PDF و فایل HTML را از قبل در گوشی ذخیره کنید.</p>
+ <div id="status" class="status">ابتدا فایل PDF را از حافظهٔ گوشی انتخاب کنید.</div>
 </section>
 <section class="panel">
  <div class="row">
@@ -59,9 +59,20 @@ if('serviceWorker' in navigator && location.protocol==='https:'){
   const el=document.getElementById('status'); if(el) el.textContent=note;
  }).catch(()=>{});
 }
-const $=id=>document.getElementById(id),file=$('file'),status=$('status'),chapter=$('chapter'),pageInput=$('page'),wrap=$('pageWrap');
+const $=id=>document.getElementById(id),file=$('file'),status=$('status'),nativeOpen=$('nativeOpen'),chapter=$('chapter'),pageInput=$('page'),wrap=$('pageWrap');
 let pdf=null,current=1,scale=1,renderTask=null,loading=false,pdfBase='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174';
 function say(t){status.textContent=t;}
+let selectedPdfFile=null;
+async function openWithPhonePdfApp(){
+ if(!selectedPdfFile)return;
+ try{
+  if(navigator.canShare&&navigator.share&&navigator.canShare({files:[selectedPdfFile]})){
+   await navigator.share({files:[selectedPdfFile],title:'کتاب زیست‌شناسی دوازدهم',text:'بازکردن فایل PDF با برنامهٔ مطالعهٔ PDF'});
+  }else{
+   say('اشتراک‌گذاری فایل در این مرورگر پشتیبانی نمی‌شود. برنامهٔ «فایل‌های من» گوشی را باز کنید، PDF را پیدا کنید و گزینهٔ بازکردن با برنامهٔ PDF را بزنید.');
+  }
+ }catch(e){if(e&&e.name!=='AbortError')say('ارسال به برنامهٔ PDF انجام نشد؛ فایل اصلی در پوشهٔ ذخیره‌شده گوشی باقی می‌ماند.');}
+}
 function loadPdfJs(){
  if(window.pdfjsLib)return Promise.resolve();
  const bases=['https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174','https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build'];
@@ -115,6 +126,7 @@ async function render(n){
 }
 file.addEventListener('change',async()=>{
  const f=file.files&&file.files[0];if(!f)return;
+ selectedPdfFile=f;nativeOpen.disabled=false;
  if(!/pdf/i.test(f.type)&&!f.name.toLowerCase().endsWith('.pdf')){say('لطفاً فایل PDF انتخاب کنید.');return;}
  try{
   say('۱) در حال بارگیری موتور نمایش PDF…');await loadPdfJs();
@@ -139,6 +151,7 @@ file.addEventListener('change',async()=>{
   say('بازکردن PDF ناموفق بود: '+detail+' | اگر فایل از انتخاب‌گر باز نمی‌شود، مرورگر Chrome را انتخاب و دوباره امتحان کنید.');
  }
 });
+nativeOpen.addEventListener('click',openWithPhonePdfApp);
 chapter.addEventListener('change',goChapter);$('go').addEventListener('click',()=>showPage(Number(pageInput.value)));
 pageInput.addEventListener('keydown',e=>{if(e.key==='Enter')showPage(Number(pageInput.value));});
 $('prev').addEventListener('click',()=>showPage(current-1));$('next').addEventListener('click',()=>showPage(current+1));
