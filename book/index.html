@@ -1,30 +1,26 @@
 <!doctype html>
-<html lang="fa" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SAHROUD | زیست‌شناسی دوازدهم</title>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SAHROUD | کتاب الکترونیکی زیست‌شناسی دوازدهم</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f3f6f8;color:#172033;font:17px/1.9 Tahoma,system-ui}header{background:#164e63;color:white;padding:22px}main{max-width:900px;margin:auto;padding:16px}button{font:inherit;padding:10px 14px;border:1px solid #ccd7df;border-radius:10px;background:white;cursor:pointer;margin:4px}button:focus{outline:2px solid #0e7490}.nav{display:flex;flex-wrap:wrap;gap:6px}.card{background:white;padding:18px;border:1px solid #dce4ea;border-radius:14px;margin:14px 0}.hide{display:none}.src{background:#e8f6f8;border-right:4px solid #0e7490;padding:10px;margin-top:8px}.muted{color:#637083}.opt{display:block;width:100%;text-align:right;margin:7px 0}.sel{background:#e1f2f5;border-color:#0e7490}progress{width:100%;height:12px}summary{cursor:pointer}
+*{box-sizing:border-box}body{margin:0;background:#f3f6f8;color:#172033;font:17px/2 Tahoma,system-ui}header{background:#164e63;color:#fff;padding:24px 18px}main{max-width:920px;margin:auto;padding:16px}.card{background:#fff;border:1px solid #dce4ea;border-radius:14px;padding:18px;margin:14px 0}h1,h2{line-height:1.6}h2{font-size:1.25rem}a{color:#075985}.chapter{display:block;text-decoration:none;background:#f8fafc;border:1px solid #dce4ea;border-radius:12px;padding:14px;margin:10px 0}.chapter b{display:block;font-size:1.08rem}.muted{color:#5b6878;font-size:.92rem}.status{background:#fff7ed;border-right:4px solid #c2410c;padding:12px;border-radius:8px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.part{background:#f8fafc;border:1px solid #e2e8f0;padding:12px;border-radius:10px}footer{padding:18px;color:#64748b;text-align:center;font-size:.9rem}
 </style>
-<header><h1>SAHROUD | زیست‌شناسی دوازدهم</h1><div>تهیه‌شده توسط SAHROUD</div><div>منبع پایه: زیست‌شناسی (۳)، چاپ ۱۴۰۵ | تاریخ ساخت نسخه الکترونیکی: ۳۰ نوامبر ۲۰۲۶</div></header>
-<main><nav class="nav"><button onclick="go('book')">۱. متن کتاب</button><button onclick="go('faq')">۲. پرسش‌ها</button><button onclick="go('written')">۳. آزمون تشریحی</button><button onclick="go('mcq')">۴. آزمون چهارگزینه‌ای</button></nav>
-<section id="book" class="card"><h2>فهرست</h2><p>فصل اول ـ مولکول‌های اطلاعاتی</p><button onclick="part('intro')">معرفی فصل ـ ص ۱</button><button onclick="part('nuc')">نوکلئیک اسیدها ـ ص ۲ تا ۱۳</button><button onclick="part('protein')">پروتئین‌ها ـ ص ۱۶ تا ۲۰</button><div id="reading" class="src">برای مطالعه، یکی از عنوان‌ها را انتخاب کنید. شماره‌ها بر اساس صفحه چاپی است.</div></section>
-<section id="faq" class="card hide"><h2>پرسش‌های پرتکرار</h2><p class="muted">در این نسخه، سؤال‌ها تمرینی‌اند؛ ادعای پرتکرار بودن نیازمند شواهد امتحانی معتبر است.</p><div id="faqs"></div></section>
-<section id="written" class="card hide"><h2>آزمون تشریحی فصل اول</h2><p>زمان پیشنهادی هر سؤال: ۱ دقیقه. نمونهٔ این نسخه ۵ سؤال دارد.</p><div id="wt">زمان: ۰۵:۰۰</div><button onclick="timer('wt',300)">شروع زمان‌سنج</button><div id="ws"></div></section>
-<section id="mcq" class="card hide"><h2>آزمون چهارگزینه‌ای فصل اول</h2><p>پس از انتخاب گزینه، نوار تأیید دوثانیه‌ای نمایش داده می‌شود.</p><div id="mt">زمان: ۰۵:۰۰</div><button onclick="timer('mt',300)">شروع زمان‌سنج</button><div id="ms"></div></section>
-<p class="muted">نمونهٔ در حال توسعه؛ متن کامل فصل‌ها و بانک پرسش‌های مستند باید تکمیل و بازبینی شوند.</p></main>
-<script>
-const data=[
-['هر نوکلئوتید از چه اجزایی تشکیل شده است؟','قند پنج‌کربنه، باز آلی نیتروژن‌دار و یک تا سه گروه فسفات.','ص ۴ (PDF ص ۱۳)'],
-['قند دنا و رنا چه تفاوتی دارند؟','قند دنا دئوکسی‌ریبوز و قند رنا ریبوز است.','ص ۴ (PDF ص ۱۳)'],
-['در دنا و رنا کدام بازها جایگزین یکدیگرند؟','در دنا تیمین و در رنا یوراسیل وجود دارد.','ص ۴ (PDF ص ۱۳)'],
-['آزمایش گریفیت چه چیزی را نشان داد؟','ویژگی می‌تواند میان باکتری‌ها منتقل شود؛ ماهیت عامل در آن آزمایش مشخص نشد.','ص ۳ (PDF ص ۱۲)'],
-['آزمایش‌های ایوری از چه ماده‌ای به‌عنوان عامل انتقال صفت پشتیبانی کردند؟','دنا؛ تخریب دنا انتقال صفت را متوقف کرد.','ص ۳ (PDF ص ۱۲)']
-];
-function go(id){document.querySelectorAll('main section').forEach(s=>s.classList.add('hide'));document.getElementById(id).classList.remove('hide')}
-function part(k){let p={intro:['معرفی فصل','۱','این فصل ژن و مولکول‌های مرتبط با اطلاعات وراثتی، از جمله دنا، رنا و پروتئین را معرفی می‌کند.'],nuc:['نوکلئیک اسیدها','۲ تا ۱۳','نوکلئیک اسیدها شامل دنا و رنا هستند و از نوکلئوتیدهای تکرارشونده ساخته می‌شوند. هر نوکلئوتید قند پنج‌کربنه، باز نیتروژن‌دار و یک تا سه گروه فسفات دارد. در دنا تیمین و در رنا یوراسیل وجود دارد.'],protein:['پروتئین‌ها','۱۶ تا ۲۰','پروتئین‌ها زنجیره‌هایی از آمینواسیدها هستند و در نقش‌هایی مانند کاتالیز، انتقال مواد، گیرندگی و حرکت یاخته‌ای شرکت می‌کنند.']}[k];document.getElementById('reading').innerHTML='<h3>'+p[0]+' ـ صفحهٔ چاپی '+p[1]+'</h3><p>'+p[2]+'</p><b>منبع: کتاب رسمی زیست‌شناسی (۳)، فصل اول.</b>'}
-document.getElementById('faqs').innerHTML=data.map((q,i)=>'<details><summary>تمرینی '+(i+1)+' ـ '+q[0]+'</summary><p>'+q[1]+'</p><div class="src">منبع: '+q[2]+'</div></details>').join('');
-document.getElementById('ws').innerHTML=data.map((q,i)=>'<details><summary>'+(i+1)+'. '+q[0]+'</summary><p>'+q[1]+'</p><button onclick="part(\'nuc\')">نمایش بخش کتاب و منبع</button><div class="src">'+q[2]+'</div></details>').join('');
-const tests=[['یک نوکلئوتید شامل چیست؟',['قند، باز و فسفات','آمینواسید و چربی','فقط قند و باز','پروتئین و فسفات'],0],['قند رنا چیست؟',['دئوکسی‌ریبوز','ریبوز','گلوکز','فروکتوز'],1],['باز ویژهٔ رنا کدام است؟',['آدنین','گوانین','سیتوزین','یوراسیل'],3],['آزمایش گریفیت چه چیزی را نشان داد؟',['ساختار دنا','انتقال صفت میان باکتری‌ها','کشف ریبوز','ساخت پروتئین'],1],['در آزمایش ایوری تخریب کدام ماده انتقال صفت را متوقف کرد؟',['لیپید','پروتئین','دنا','کربوهیدرات'],2]];
-document.getElementById('ms').innerHTML=tests.map((q,i)=>'<div><b>'+(i+1)+'. '+q[0]+'</b>'+q[1].map((o,j)=>'<button class="opt" onclick="answer('+i+','+j+',this)">'+String.fromCharCode(1575+j)+') '+o+'</button>').join('')+'<progress id="pr'+i+'" max="2" value="0" hidden></progress><div id="fb'+i+'"></div><button onclick="document.getElementById(\'src'+i+'\').hidden=false">منبع سؤال</button><div class="src" id="src'+i+'" hidden>پاسخ: '+q[1][q[2]]+' | منبع: '+data[i][2]+'<br><mark>'+data[i][0]+'</mark></div></div><hr>').join('');
-function answer(i,j,b){let el=document.getElementById('pr'+i);if(el.dataset.done)return;el.dataset.done='1';el.hidden=false;let n=0;let iv=setInterval(()=>{el.value=++n;if(n===2){clearInterval(iv);let ok=j===tests[i][2];document.getElementById('fb'+i).textContent=ok?'درست است':'نادرست است';try{let c=new AudioContext(),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=ok?880:220;g.gain.value=.05;o.start();o.stop(c.currentTime+.18)}catch(e){}document.getElementById('src'+i).hidden=false}},1000)}
-function timer(id,s){let e=document.getElementById(id);clearInterval(e.t);function tick(){e.textContent='زمان: '+String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');if(s--<=0)clearInterval(e.t)}tick();e.t=setInterval(tick,1000)}
-</script>
+</head>
+<body>
+<header><h1>SAHROUD | زیست‌شناسی (۳)</h1><div>کتاب الکترونیکی پایه دوازدهم ـ رشته علوم تجربی</div><div>تهیه‌شده توسط SAHROUD</div><small>منبع اصلی: کتاب رسمی زیست‌شناسی (۳)، چاپ ۱۴۰۵ | تاریخ ساخت این نسخه: ۳۰ نوامبر ۲۰۲۶</small></header>
+<main>
+<section class="card"><h2>راهنمای کتاب</h2><p>این کتاب برای مطالعه و تمرین در تلفن همراه و رایانه طراحی شده است. متن آموزشی بازنویسی‌شده، آزمون‌ها و ارجاع به صفحه‌های کتاب رسمی در کنار یکدیگر قرار گرفته‌اند.</p><div class="grid">
+<div class="part"><b>۱. متن آموزشی</b><p class="muted">درس‌نامه‌ها به تفکیک فصل و گفتار، همراه با شماره صفحه منبع.</p></div>
+<div class="part"><b>۲. پرسش‌های پرتکرار</b><p class="muted">فقط پرسش‌هایی که تکرار آن‌ها در آزمون‌های مستند قابل اثبات باشد.</p></div>
+<div class="part"><b>۳. آزمون تشریحی</b><p class="muted">تمرین فصل‌به‌فصل با زمان پیشنهادی، پاسخ و منبع.</p></div>
+<div class="part"><b>۴. آزمون چهارگزینه‌ای</b><p class="muted">انتخاب گزینه، تأیید دوثانیه‌ای، بازخورد و منبع پاسخ.</p></div>
+</div></section>
+<section class="card"><h2>فهرست فصل‌ها</h2>
+<a class="chapter" href="chapter1.html"><b>فصل اول: مولکول‌های اطلاعاتی</b><span class="muted">درس‌نامهٔ بازنویسی‌شده و آزمون‌های تعاملی فصل اول</span></a>
+<a class="chapter" href="chapter2.html"><b>فصل دوم: جریان اطلاعات در یاخته</b><span class="muted">رونویسی، به‌سوی پروتئین و تنظیم بیان ژن؛ همراه با آزمون‌های تشریحی و چهارگزینه‌ای</span></a>
+<div class="status"><b>وضعیت تکمیل:</b> این نسخه در حال توسعه است. درس‌نامهٔ همهٔ فصل‌ها هنوز کامل نشده و شکل‌ها، فعالیت‌ها و منابع آزمونی نیز باید مرحله‌به‌مرحله بازبینی شوند. بخش پرسش‌های پرتکرار تا زمان گردآوری شواهد معتبر، ادعای پرتکرار بودن نمی‌کند.</div>
+</section>
+<section class="card"><h2>نکات استفاده</h2><ul><li>برای رفتن به متن هر فصل، عنوان آن را لمس کنید.</li><li>منبع هر مطلب با شماره صفحهٔ چاپی کتاب رسمی مشخص شده است.</li><li>سؤال‌های آزمون فعلی تمرینی و تألیفی‌اند، نه لزوماً سؤالات پرتکرار امتحانات.</li><li>برای استفاده از نسخهٔ به‌روز، صفحه را دوباره بارگذاری کنید.</li></ul></section>
+</main><footer>SAHROUD ـ نسخهٔ آموزشی در حال تکمیل</footer>
+</body></html>
