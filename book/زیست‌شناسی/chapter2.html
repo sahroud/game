@@ -315,7 +315,7 @@ btn.addEventListener('click',()=>{if(interval)return;btn.disabled=true;btn.textC
    while(node && node!==main){
      const parent=node.parentElement;if(!parent)break;
      [...parent.children].forEach(sibling=>{
-       if(sibling!==node && !sibling.contains(target)){sibling.hidden=true;sibling.setAttribute('data-sahroud-hidden','1')}
+       if(sibling!==node && sibling.id!=='sahroud-reader-nav' && !sibling.contains(target)){sibling.hidden=true;sibling.setAttribute('data-sahroud-hidden','1')}
      });
      node=parent;
    }
