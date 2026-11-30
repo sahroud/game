@@ -1,3 +1,4 @@
+# Combined deployment: preserve the ali site and publish books from book branch.
 name: Publish SAHROUD Site with Book
 on:
   push:
@@ -8,7 +9,7 @@ on:
       - 'hamle-tasi/**'
       - 'book/**'
       - '.github/workflows/pages.yml'
-  workflow_dispatch:
+  workflow_dispatch
 permissions:
   contents: read
   pages: write
