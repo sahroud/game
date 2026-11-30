@@ -55,4 +55,43 @@
 <div class="source">منبع: کتاب رسمی، فصل ۱، گفتار ۳، صفحه‌های چاپی ۱۸ تا ۲۰ (PDF صفحه‌های ۲۷ تا ۲۹).</div></section>
 <p><small>یادداشت: این نسخه اکنون گفتارهای بررسی‌شدهٔ فصل اول را با جزئیات بیشتری پوشش می‌دهد؛ تطبیق نهایی شکل‌ها، زیرنویس‌ها و فعالیت‌ها و افزودن آزمون‌های فصل هنوز باقی است.</small></p>
 <p><a href="index.html">بازگشت به صفحهٔ اصلی نمونه</a></p>
+
+<style>
+.quiz-question{border-top:1px solid #e2e8f0;padding:14px 0}.quiz-question button,.essay button{font:inherit;border:1px solid #cbd5e1;border-radius:9px;background:#f8fafc;padding:9px 12px;margin:5px;cursor:pointer;color:#172033}.quiz-question button:disabled{opacity:.75;cursor:default}.quiz-question button.correct{background:#dcfce7;border-color:#16a34a}.quiz-question button.wrong{background:#fee2e2;border-color:#dc2626}.feedback{padding:10px;background:#eff6ff;border-radius:8px;margin-top:8px}.progress{height:6px;background:#e2e8f0;border-radius:9px;overflow:hidden}.progress span{display:block;height:100%;width:0;background:#0e7490}.essay-answer{display:none;background:#eff6ff;padding:12px;border-radius:8px;margin-top:8px}.timer{font-weight:bold;color:#075985}
+</style>
+<section class="card" id="chapter1-quiz"><h2>۱۲) آزمون چهارگزینه‌ای فصل اول</h2>
+<p>برای هر پرسش یک گزینه را انتخاب کن. پس از انتخاب، دو ثانیه فرصت تأیید در نظر گرفته شده و سپس پاسخ و منبع نمایش داده می‌شود.</p>
+<div id="mcq-score">پاسخ‌های درست: ۰ از ۸</div>
+<div id="mcq-list"></div>
+</section>
+<section class="card essay" id="chapter1-essay"><h2>۱۳) آزمون تشریحی فصل اول</h2>
+<p>برای هر پرسش یک دقیقه فرصت پاسخ‌گویی داری. پس از پایان زمان یا فشردن دکمهٔ نمایش پاسخ، پاسخ پیشنهادی و منبع را ببین.</p>
+<div id="essay-list"></div>
+</section>
+<script>
+(()=>{
+const qs=[
+{q:"در آزمایش گریفیت، مشاهدهٔ کدام نتیجه نشان داد عاملی از باکتری پوشینه‌دار مرده به باکتری زندهٔ بدون پوشینه منتقل شده است؟",o:["موش با باکتری بدون پوشینه زنده ماند","از موش مرده باکتری پوشینه‌دار زنده به دست آمد","باکتری پوشینه‌دار با گرما زنده ماند","همهٔ باکتری‌ها بدون تغییر باقی ماندند"],a:1,s:"در مخلوط باکتری‌های پوشینه‌دار کشته‌شده با گرما و باکتری‌های زندهٔ بدون پوشینه، موش مرد و باکتری‌های پوشینه‌دار زنده مشاهده شدند.",p:"صفحهٔ چاپی ۳، گفتار ۱"},
+{q:"در آزمایش ایوری، تخریب کدام ماده انتقال صفت وراثتی را متوقف کرد؟",o:["پروتئین","چربی","دنا","کربوهیدرات"],a:2,s:"با تخریب دنا انتقال صفت متوقف شد؛ تخریب پروتئین چنین اثری نداشت.",p:"صفحهٔ چاپی ۳، گفتار ۱"},
+{q:"کدام باز در رنا وجود دارد و جایگزین تیمین شده است؟",o:["آدنین","گوانین","سیتوزین","یوراسیل"],a:3,s:"در رنا یوراسیل وجود دارد؛ در دنا تیمین دیده می‌شود.",p:"صفحه‌های چاپی ۴ و ۵، گفتار ۱"},
+{q:"طبق یافته‌های چارگاف در دنا، کدام رابطه برقرار است؟",o:["A=G","A=T و G=C","A=C و G=T","همهٔ بازها برابرند"],a:1,s:"مقدار آدنین با تیمین و مقدار گوانین با سیتوزین برابر است.",p:"صفحهٔ چاپی ۵، گفتار ۱"},
+{q:"پس از یک دور همانندسازی باکتری‌های نشاندار ¹⁵N در محیط ¹⁴N، دنا چه چگالی‌ای داشت؟",o:["فقط سنگین","فقط سبک","متوسط","نیمی سنگین و نیمی سبک"],a:2,s:"پس از دور اول، هر مولکول دنا یک رشتهٔ قدیمی سنگین و یک رشتهٔ جدید سبک دارد؛ بنابراین چگالی متوسط است.",p:"صفحه‌های چاپی ۹ و ۱۰، گفتار ۲"},
+{q:"کدام آنزیم دو رشتهٔ دنا را در محل همانندسازی از هم باز می‌کند؟",o:["دنابسپاراز","هلیکاز","آمیلاز","لیپاز"],a:1,s:"هلیکاز دو رشتهٔ دنا را از هم باز می‌کند.",p:"صفحهٔ چاپی ۱۱، گفتار ۲"},
+{q:"وظیفهٔ فعالیت نوکلئازی دنابسپاراز در ویرایش چیست؟",o:["ساخت پیوند هیدروژنی","افزودن آمینواسید","برداشتن نوکلئوتید نادرست","بازکردن فام‌تن"],a:2,s:"دنابسپاراز می‌تواند پیوند فسفودی‌استر را بشکند و نوکلئوتید نادرست را حذف کند.",p:"صفحهٔ چاپی ۱۲، گفتار ۲"},
+{q:"کدام گزینه دربارهٔ آنزیم‌ها درست است؟",o:["در پایان واکنش همیشه مصرف می‌شوند","با افزایش انرژی فعال‌سازی واکنش را کند می‌کنند","جایگاه فعال محل اتصال پیش‌ماده است","همهٔ آنزیم‌ها از جنس چربی‌اند"],a:2,s:"پیش‌ماده در جایگاه فعال آنزیم قرار می‌گیرد و آنزیم سرعت واکنش را افزایش می‌دهد؛ بیشتر آنزیم‌ها پروتئینی‌اند.",p:"صفحه‌های چاپی ۱۹ و ۲۰، گفتار ۳"}
+];
+const list=document.getElementById('mcq-list');let score=0,done=0;
+qs.forEach((q,i)=>{const d=document.createElement('div');d.className='quiz-question';d.innerHTML='<b>'+ (i+1)+'. '+q.q+'</b><div class="choices"></div><div class="progress"><span></span></div><div class="feedback" hidden></div>';const choices=d.querySelector('.choices'),bar=d.querySelector('.progress span'),fb=d.querySelector('.feedback');q.o.forEach((t,j)=>{const btn=document.createElement('button');btn.textContent=String.fromCharCode(1776+j)+') '+t;btn.onclick=()=>{if(d.dataset.locked)return;d.dataset.locked='1';let remain=2;bar.style.transition='width 2s linear';requestAnimationFrame(()=>bar.style.width='100%');const timer=setInterval(()=>{remain--;if(remain<=0){clearInterval(timer);[...choices.children].forEach((x,k)=>{x.disabled=true;if(k===q.a)x.classList.add('correct')});if(j===q.a)score++;else btn.classList.add('wrong');done++;document.getElementById('mcq-score').textContent='پاسخ‌های درست: '+score+' از ۸ | پاسخ‌داده‌شده: '+done;fb.hidden=false;fb.innerHTML='<b>'+(j===q.a?'آفرین، درست است.':'پاسخ درست: '+q.o[q.a])+'</b><p>'+q.s+'</p><small>منبع: '+q.p+'</small>'; }},1000)};choices.appendChild(btn)});list.appendChild(d)});
+const es=[
+{q:"آزمایش گریفیت چه چیزی را نشان داد و چه چیزی را مشخص نکرد؟",a:"این آزمایش نشان داد عاملی می‌تواند از باکتری پوشینه‌دار کشته‌شده به باکتری زندهٔ بدون پوشینه منتقل شود و ویژگی پوشینه‌دار بودن را ایجاد کند؛ اما ماهیت شیمیایی عامل انتقال‌دهنده را مشخص نکرد.",p:"صفحهٔ چاپی ۳، گفتار ۱"},
+{q:"تفاوت نوکلئوتید دنا و رنا را از نظر قند و یکی از بازها بنویس.",a:"قند دنا دئوکسی‌ریبوز و قند رنا ریبوز است. در دنا تیمین وجود دارد، درحالی‌که در رنا به‌جای آن یوراسیل دیده می‌شود.",p:"صفحه‌های چاپی ۴ و ۵، گفتار ۱"},
+{q:"نتیجهٔ آزمایش مزلسون و استال چگونه از همانندسازی نیمه‌حفاظتی پشتیبانی کرد؟",a:"پس از یک دور همانندسازی فقط دنا با چگالی متوسط دیده شد؛ پس از دور دوم دناهای متوسط و سبک مشاهده شدند. این الگو با باقی‌ماندن یک رشتهٔ قدیمی و ساخته‌شدن یک رشتهٔ جدید در هر مولکول سازگار است.",p:"صفحه‌های چاپی ۹ و ۱۰، گفتار ۲"},
+{q:"دو نقش هلیکاز و دنابسپاراز را در همانندسازی توضیح بده.",a:"هلیکاز دو رشتهٔ دنا را از هم باز می‌کند. دنابسپاراز نوکلئوتیدهای مکمل را روبه‌روی رشتهٔ الگو قرار می‌دهد و به رشتهٔ در حال ساخت اضافه می‌کند؛ همچنین در ویرایش خطاها نقش دارد.",p:"صفحه‌های چاپی ۱۱ و ۱۲، گفتار ۲"},
+{q:"چرا در یوکاریوت‌ها همانندسازی از چند جایگاه آغاز می‌شود؟",a:"زیرا مقدار دنا زیاد و در چندین فام‌تن سازمان یافته است؛ اگر همانندسازی فقط از یک نقطه آغاز می‌شد، تکمیل آن زمان بسیار زیادی می‌برد.",p:"صفحه‌های چاپی ۱۳ و ۱۴، گفتار ۲"},
+{q:"چهار عامل یا ویژگی مؤثر بر فعالیت آنزیم‌ها را نام ببر و یکی را توضیح بده.",a:"pH، دما، غلظت آنزیم و غلظت پیش‌ماده از عوامل مؤثرند. هر آنزیم pH بهینه دارد و دورشدن از آن می‌تواند شکل جایگاه فعال را تغییر دهد و فعالیت آنزیم را کاهش دهد.",p:"صفحهٔ چاپی ۲۰، گفتار ۳"}
+];
+const el=document.getElementById('essay-list');
+es.forEach((q,i)=>{const d=document.createElement('div');d.className='quiz-question';d.innerHTML='<b>'+(i+1)+'. '+q.q+'</b><p class="timer">زمان باقی‌مانده: ۶۰ ثانیه</p><button type="button">شروع زمان‌سنج</button><button type="button">نمایش پاسخ و منبع</button><div class="essay-answer"><p>'+q.a+'</p><small>منبع: '+q.p+'</small></div>';const [start,show]=d.querySelectorAll('button'),timer=d.querySelector('.timer'),answer=d.querySelector('.essay-answer');let interval=null,remaining=60;start.onclick=()=>{if(interval)return;start.disabled=true;interval=setInterval(()=>{remaining--;timer.textContent='زمان باقی‌مانده: '+remaining+' ثانیه';if(remaining<=0){clearInterval(interval);interval=null;answer.style.display='block';start.textContent='زمان تمام شد'}},1000)};show.onclick=()=>{if(interval)clearInterval(interval);interval=null;answer.style.display='block';show.disabled=true};el.appendChild(d)});
+})();
+</script>
 </main></body></html>
