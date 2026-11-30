@@ -5,6 +5,11 @@
 <title>زیست‌شناسی دوازدهم | فصل ۲ | گفتارهای ۱ تا ۳</title>
 <style>
 :root{font-family:Tahoma,Arial,sans-serif;color:#182333;background:#f4f6fa}*{box-sizing:border-box}body{margin:0;line-height:2}header{background:#173b5e;color:white;padding:24px 18px}main{max-width:900px;margin:auto;padding:16px}.tag{display:inline-block;background:#e4eef8;color:#173b5e;padding:2px 10px;border-radius:20px;font-size:.85rem}.card{background:white;border:1px solid #e0e6ed;border-radius:14px;padding:16px;margin:14px 0}h1{font-size:1.35rem;margin:4px 0}h2{font-size:1.12rem;color:#174c77;margin-top:0}h3{font-size:1rem;margin-bottom:4px}.ref{font-size:.88rem;color:#536579;border-top:1px dashed #d7dfe8;padding-top:8px;margin-top:10px}.note{background:#fff8e8;border-right:4px solid #d49a26;padding:10px 12px;border-radius:8px}.key{font-weight:bold;color:#174c77}ul{padding-right:22px}footer{text-align:center;color:#64748b;font-size:.85rem;padding:22px}
+</style><style>
+#sahroud-reader-nav{position:sticky;top:0;z-index:9999;display:flex;gap:10px;flex-wrap:wrap;background:#f3f6f8;padding:10px 12px;border-bottom:1px solid #cbd5df}
+#sahroud-reader-nav button{border:1px solid #b9c9d3;border-radius:10px;background:#fff;color:#164e63;padding:9px 14px;font:inherit;cursor:pointer}
+#sahroud-reader-nav button.primary{background:#164e63;color:#fff;border-color:#164e63}
+[hidden]{display:none!important}
 </style></head>
 <body>
 <header><div>SAHROUD • کتاب الکترونیکی</div><h1>زیست‌شناسی (۳) دوازدهم تجربی</h1><div>فصل ۲: جریان اطلاعات در یاخته</div><div>گفتارهای ۱ تا ۳: رونویسی، به‌سوی پروتئین و تنظیم بیان ژن</div></header>
@@ -296,4 +301,34 @@ btn.addEventListener('click',()=>{if(interval)return;btn.disabled=true;btn.textC
 </section>
 
 <footer>تهیه‌شده توسط SAHROUD • تاریخ تدوین: ۱۴۰۵/۰۹/۰۹</footer>
-</main></body></html>
+</main><script>
+(()=> {
+ const main=document.querySelector('main')||document.body;
+ const menuUrl='index.html';
+ function reveal(){
+   const id=decodeURIComponent(location.hash.slice(1));
+   let target=id?document.getElementById(id):null;
+   if(!target) target=main.querySelector('[id^="lesson-"]')||main.querySelector('section[id],article[id]');
+   if(!target)return;
+   main.querySelectorAll('[data-sahroud-hidden="1"]').forEach(el=>{el.hidden=false;el.removeAttribute('data-sahroud-hidden')});
+   let node=target;
+   while(node && node!==main){
+     const parent=node.parentElement;if(!parent)break;
+     [...parent.children].forEach(sibling=>{
+       if(sibling!==node && !sibling.contains(target)){sibling.hidden=true;sibling.setAttribute('data-sahroud-hidden','1')}
+     });
+     node=parent;
+   }
+   target.hidden=false;target.scrollIntoView({block:'start'});
+   document.title='SAHROUD | '+(target.querySelector('h1,h2,h3')?.textContent||target.id);
+ }
+ const nav=document.createElement('nav');nav.id='sahroud-reader-nav';nav.setAttribute('aria-label','ناوبری کتاب');
+ const back=document.createElement('button');back.type='button';back.textContent='بازگشت به قبل';
+ back.addEventListener('click',()=>{if(history.length>1)history.back();else location.href=menuUrl});
+ const home=document.createElement('button');home.type='button';home.className='primary';home.textContent='بازگشت به منوی اصلی';
+ home.addEventListener('click',()=>location.href=menuUrl);
+ nav.append(back,home);main.insertBefore(nav,main.firstChild);
+ window.addEventListener('hashchange',reveal);
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',reveal);else reveal();
+})();
+</script></body></html>
