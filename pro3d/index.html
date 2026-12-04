@@ -63,7 +63,26 @@ function campInfo(which){const own=which==='خودی';modal('اردوگاه '+(o
 function modal(title,text,cont=false){$('modalTitle').textContent=title;$('modalText').textContent=text;lastSpeech=title+'. '+text;$('continue').classList.toggle('hide',!cont);$('modal').classList.add('open')}
 function closeModal(){$('modal').classList.remove('open')}
 function showGuide(){modal('راهنمای نبرد','۱) با حمله، دو تاس برای قدرت حمله و دفاع انداخته می‌شود.\n۲) دفاع، نیروی شما را در برابر پاسخ دشمن تقویت می‌کند.\n۳) دشمن پس از هر فرمان شما ۵ ثانیه تصمیم می‌گیرد و سپس ضدحمله می‌زند.\n۴) اردوگاه‌ها را روی صحنه لمس کنید یا دکمه اردوگاه را بزنید تا اطلاعات آن را ببینید.\n۵) سه میدان با دشواری افزایشی وجود دارد.\n۶) پیشرفت نبرد در همین مرورگر ذخیره می‌شود.\n۷) برای نمایش سه‌بعدی و صدا، اتصال اینترنت و مرورگر به‌روز لازم است.')}
-function speak(){if(!('speechSynthesis'in window)){alert('گفتار فارسی در این مرورگر در دسترس نیست.');return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(lastSpeech);u.lang='fa-IR';u.rate=.9;speechSynthesis.speak(u)}
+async function speak(){
+ if(!('speechSynthesis' in window)||!('SpeechSynthesisUtterance' in window)){modal('پخش گفتار ممکن نیست','این مرورگر قابلیت گفتار را فعال نکرده است. بازی را با Chrome به‌روز باز کنید.');return}
+ const synth=window.speechSynthesis;
+ synth.cancel();
+ let voices=synth.getVoices();
+ if(!voices.length){
+   await new Promise(resolve=>{let done=false;const finish=()=>{if(done)return;done=true;synth.removeEventListener('voiceschanged',finish);resolve()};synth.addEventListener('voiceschanged',finish);setTimeout(finish,1400)});
+   voices=synth.getVoices();
+ }
+ const faVoice=voices.find(v=>/^fa([-_]|$)/i.test(v.lang))||voices.find(v=>/persian|فارسی/i.test(v.name+' '+v.lang));
+ if(!faVoice){
+   modal('صدای فارسی روی دستگاه فعال نیست','بازی متن فارسی را آماده کرده، اما موتور گفتار دستگاه صدای فارسی ندارد. در گوشی اندروید به تنظیمات ← مدیریت عمومی/زبان و ورودی ← تبدیل متن به گفتار بروید؛ موتور «Speech Recognition & Synthesis from Google» یا «تبدیل نوشتار به گفتار Google» را انتخاب کنید و در تنظیمات آن، داده صوتی زبان فارسی را نصب کنید. سپس بازی را ببندید و دوباره باز کنید. اگر فارسی در فهرست زبان‌ها نبود، این موتور روی دستگاه شما صدای فارسی ارائه نمی‌کند.');
+   return;
+ }
+ const u=new SpeechSynthesisUtterance(lastSpeech||'آزمایش صدای فارسی در بازی حمله تاسی.');
+ u.voice=faVoice;u.lang=faVoice.lang||'fa-IR';u.rate=.88;u.pitch=1;u.volume=1;
+ u.onerror=e=>{$('modalText').textContent='پخش گفتار با خطا متوقف شد: '+(e.error||'خطای نامشخص')+'. صدای رسانه گوشی و موتور تبدیل متن به گفتار را بررسی کنید.'};
+ synth.resume();
+ setTimeout(()=>{synth.speak(u)},80);
+}
 function stopSpeak(){if('speechSynthesis'in window)speechSynthesis.cancel()}
 $('attack').addEventListener('click',playerAttack);$('defend').addEventListener('click',defend);$('ownCamp').addEventListener('click',()=>campInfo('خودی'));$('enemyCamp').addEventListener('click',()=>campInfo('دشمن'));$('reset').addEventListener('click',resetStage);$('guideBtn').addEventListener('click',showGuide);$('menuBtn').addEventListener('click',()=>{$('menu').classList.remove('hide');$('hud').classList.add('hide');$('bottom').classList.add('hide')});$('newGame').addEventListener('click',startNew);$('resume').addEventListener('click',()=>{if(restore()){$('menu').classList.add('hide');$('hud').classList.remove('hide');$('bottom').classList.remove('hide')}else{startNew();$('log').textContent='ذخیره‌ای پیدا نشد؛ نبرد تازه آغاز شد.'}});$('close').addEventListener('click',closeModal);$('continue').addEventListener('click',nextStage);$('speak').addEventListener('click',speak);$('stopSpeak').addEventListener('click',stopSpeak);
 init3D();$('hud').classList.add('hide');$('bottom').classList.add('hide');
