@@ -1,4 +1,4 @@
-name: Publish SAHROUD Site with Book, PARDIS and Tank 2
+name: Publish SAHROUD Site with Book, PARDIS and Tank 2 (deployment retry)
 on:
   push:
     branches: [ali, book, tank2]
