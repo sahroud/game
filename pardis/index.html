@@ -200,6 +200,18 @@ input,select,textarea{border-radius:12px!important;border:1px solid #dce6dd!impo
 
 .app{position:relative;isolation:isolate;padding-inline:12px}
 .head{position:sticky;top:7px;z-index:50;min-height:88px;border:1px solid rgba(224,195,135,.68);background:linear-gradient(145deg,#092d23,#145b43 48%,#1d7456);box-shadow:inset 0 2px 1px rgba(255,255,255,.18),inset 0 -5px 12px rgba(0,0,0,.24),0 9px 0 #092d23,0 13px 22px rgba(7,42,30,.24)}
+/* Compact sticky header and keep the currently recited Quran verse clear of it */
+.head{min-height:0;padding:9px 18px;gap:12px;border-radius:18px;box-shadow:inset 0 1px 1px rgba(255,255,255,.16),inset 0 -3px 8px rgba(0,0,0,.2),0 4px 0 #092d23,0 8px 15px rgba(7,42,30,.2)}
+.head .brandName{font-size:clamp(20px,3vw,27px)!important;line-height:1.35}
+.head .brandLine{gap:8px}
+.head .festivalTitle{padding:3px 9px;font-size:10px;line-height:1.5}
+.head .brand small{margin-top:3px;font-size:11px;line-height:1.4}
+.head .seal{width:42px;height:42px;border-radius:13px;font-size:20px;box-shadow:inset 0 1px 3px rgba(255,255,255,.15),inset 0 -2px 5px rgba(0,0,0,.18)}
+:root{--pardis-head-offset:86px}
+.verse{scroll-margin-top:calc(var(--pardis-head-offset) + 14px)!important}
+#qcontent .verse{scroll-margin-top:calc(var(--pardis-head-offset) + 14px)!important}
+html{scroll-padding-top:calc(var(--pardis-head-offset) + 12px)}
+
 .head:before{content:"";position:absolute;inset:5px;border:1px solid rgba(226,195,133,.25);border-radius:20px;pointer-events:none}
 .head .brandName{text-shadow:0 2px 3px rgba(0,0,0,.35)}
 .head .festivalTitle{background:linear-gradient(180deg,rgba(255,255,255,.15),rgba(0,0,0,.12));border-color:rgba(236,211,162,.5);color:#ffe8b7;box-shadow:inset 0 1px rgba(255,255,255,.2),0 2px 4px rgba(0,0,0,.16);font-weight:900}
@@ -212,6 +224,17 @@ input,select,textarea{border-radius:12px!important;border:1px solid #dce6dd!impo
 .pardisFooter:before,.pardisFooter:after{content:"✦";color:#e4c27e;font-size:12px}
 .rakatTasbihPrompt{display:flex;flex-direction:column;align-items:center;gap:7px;margin:12px auto 4px;padding:10px;border:1px solid #c9ad72;border-radius:15px;background:linear-gradient(145deg,#fffaf0,#f0e2c4);text-align:center;transition:box-shadow .3s,transform .3s}.rakatTasbihPrompt small{font-size:12px;color:#78623b}.rakatTasbihPrompt.ready{box-shadow:0 0 0 4px #c49a4a55,0 8px 24px #173d2c30;transform:translateY(-3px)}.rakatTasbihPrompt .btn{min-width:220px}
 @media(max-width:600px){.app{width:calc(100% - 14px);padding-inline:7px}.head{top:4px;padding:16px 14px;border-radius:19px}.app:before,.app:after{width:3px;top:104px;bottom:12px}.app:before{right:2px}.app:after{left:2px}.page{padding:18px 11px 22px;margin-top:10px}.pardisFooter{font-size:12px;padding:13px 10px}}
+@media(max-width:600px){
+ .head{top:3px;padding:7px 10px;gap:8px;border-radius:15px}
+ .head .brandName{font-size:20px!important}
+ .head .brandLine{gap:6px}
+ .head .festivalTitle{font-size:9px;padding:2px 7px}
+ .head .brand small{font-size:10px;margin-top:2px}
+ .head .seal{width:36px;height:36px;border-radius:11px;font-size:18px}
+ :root{--pardis-head-offset:70px}
+ .verse,#qcontent .verse{scroll-margin-top:calc(var(--pardis-head-offset) + 12px)!important}
+}
+
 </style></head><body><main class="app"><header class="head"><div class="brand"><div class="brandLine"><span class="brandName">پردیس</span><span class="festivalTitle">جشنواره فرهنگی و هنری ۱۴۰۵</span></div><small>همراه هوشمند عبادت، تلاوت و تدبر</small></div><div class="seal">﷽</div></header>
 <section id="home" class="page active">
 <div class="homeVerseBg" aria-hidden="true"><div>أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ</div><small>آگاه باشید که با یاد خدا دل‌ها آرام می‌گیرد</small></div><div class="homeInfoRow"><section class="panel prayerPanel" id="prayerPanel"><div class="prayerHead"><span>🕌 اوقات شرعی محل شما</span><small id="prayerPlace">در انتظار تعیین موقعیت</small></div><div class="prayerTimes"><div><small>اذان صبح</small><b id="pFajr">—:—</b></div><div><small>طلوع آفتاب</small><b id="pSunrise">—:—</b></div><div><small>اذان ظهر</small><b id="pDhuhr">—:—</b></div><div><small>اذان مغرب</small><b id="pMaghrib">—:—</b></div></div></section><section class="panel todayCalendar" id="todayCalendar" aria-label="تقویم امروز"><div class="calendarHead">📅 تقویم امروز</div><div class="calendarLine"><span>روز هفته</span><b id="todayWeekday">—</b></div><div class="calendarLine"><span>تاریخ شمسی</span><b id="todaySolar">—</b></div><div class="calendarLine"><span>تاریخ قمری</span><b id="todayLunar">—</b></div></section></div>
