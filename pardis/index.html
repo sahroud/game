@@ -235,13 +235,73 @@ html{scroll-padding-top:calc(var(--pardis-head-offset) + 12px)}
  .verse,#qcontent .verse{scroll-margin-top:calc(var(--pardis-head-offset) + 12px)!important}
 }
 
+
+/* PARDIS refined home dashboard and proportional header */
+.head{min-height:0!important;padding:14px 26px!important;gap:16px!important;border-radius:20px!important}
+.head .brandName{font-size:clamp(25px,3.8vw,34px)!important;line-height:1.45!important}
+.head .brandLine{gap:12px!important}
+.head .festivalTitle{font-size:13px!important;padding:5px 12px!important;line-height:1.7!important}
+.head .brand small{font-size:14px!important;margin-top:5px!important;line-height:1.6!important}
+.head .seal{width:58px!important;height:58px!important;border-radius:17px!important;font-size:26px!important}
+:root{--pardis-head-offset:112px}
+html{scroll-padding-top:calc(var(--pardis-head-offset) + 14px)!important}
+.verse,#qcontent .verse{scroll-margin-top:calc(var(--pardis-head-offset) + 16px)!important}
+#home.page.active{min-height:0!important;padding:14px 14px 18px!important}
+#home .homeVerseBg{height:110px!important;opacity:.13!important}
+#home .homeInfoRow{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:8px!important;margin:0 0 10px!important}
+#home .prayerPanel{padding:10px 12px!important;margin:0!important}
+#home .prayerHead{font-size:16px!important;flex-direction:row!important;align-items:center!important}
+#home .prayerHead small{font-size:12px!important}
+#home .prayerTimes{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px!important;margin:8px 0 0!important}
+#home .prayerTimes>div{min-width:0!important;padding:8px 2px!important;border-radius:11px!important}
+#home .prayerTimes small{font-size:12px!important;line-height:1.5!important;white-space:nowrap}
+#home .prayerTimes b{font-size:17px!important;line-height:1.5!important}
+#home .todayCalendar{margin:0!important;padding:9px 12px!important}
+#home .calendarHead{font-size:15px!important;margin-bottom:3px}
+#home .todayCalendar .calendarLine{display:flex!important;justify-content:space-between!important;padding:5px 0!important;font-size:13px!important}
+#home .todayCalendar .calendarLine span,#home .todayCalendar .calendarLine b{font-size:13px!important}
+#home .homeLabel{font-size:17px!important;margin:10px 3px 8px!important}
+#home .homeGrid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:9px!important}
+#home .tile{min-width:0!important;min-height:124px!important;padding:12px!important;gap:6px!important;border-radius:16px!important}
+#home .tile>span{width:38px!important;height:38px!important;font-size:23px!important;border-radius:12px!important}
+#home .tile b{font-size:15px!important;line-height:1.6!important}
+#home .tile small{font-size:12px!important;line-height:1.7!important}
+#home .pardisFooter{margin-top:12px!important;padding:11px!important;font-size:13px!important}
+@media(max-width:600px){
+ .head{padding:11px 15px!important;gap:10px!important;border-radius:17px!important}
+ .head .brandName{font-size:27px!important}
+ .head .brandLine{gap:7px!important;flex-wrap:wrap!important}
+ .head .festivalTitle{font-size:11px!important;padding:4px 8px!important}
+ .head .brand small{font-size:12px!important;margin-top:3px!important}
+ .head .seal{width:48px!important;height:48px!important;border-radius:14px!important;font-size:22px!important}
+ :root{--pardis-head-offset:100px}
+ #home.page.active{padding:11px 9px 15px!important}
+ #home .prayerHead{font-size:14px!important}
+ #home .prayerHead small{font-size:10px!important}
+ #home .prayerTimes{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:4px!important}
+ #home .prayerTimes>div{padding:7px 1px!important}
+ #home .prayerTimes small{font-size:10px!important}
+ #home .prayerTimes b{font-size:14px!important}
+ #home .homeGrid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+ #home .tile{min-height:116px!important;padding:10px!important}
+ #home .tile b{font-size:14px!important}
+ #home .tile small{font-size:11px!important;line-height:1.6!important}
+ #home .todayCalendar .calendarLine span,#home .todayCalendar .calendarLine b{font-size:12px!important}
+}
+@media(max-width:360px){
+ #home .prayerTimes small{font-size:9px!important}
+ #home .prayerTimes b{font-size:13px!important}
+ .head .brandName{font-size:24px!important}
+ .head .festivalTitle{font-size:10px!important}
+}
+
 </style></head><body><main class="app"><header class="head"><div class="brand"><div class="brandLine"><span class="brandName">پردیس</span><span class="festivalTitle">جشنواره فرهنگی و هنری ۱۴۰۵</span></div><small>همراه هوشمند عبادت، تلاوت و تدبر</small></div><div class="seal">﷽</div></header>
 <section id="home" class="page active">
 <div class="homeVerseBg" aria-hidden="true"><div>أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ</div><small>آگاه باشید که با یاد خدا دل‌ها آرام می‌گیرد</small></div><div class="homeInfoRow"><section class="panel prayerPanel" id="prayerPanel"><div class="prayerHead"><span>🕌 اوقات شرعی محل شما</span><small id="prayerPlace">در انتظار تعیین موقعیت</small></div><div class="prayerTimes"><div><small>اذان صبح</small><b id="pFajr">—:—</b></div><div><small>طلوع آفتاب</small><b id="pSunrise">—:—</b></div><div><small>اذان ظهر</small><b id="pDhuhr">—:—</b></div><div><small>اذان مغرب</small><b id="pMaghrib">—:—</b></div></div></section><section class="panel todayCalendar" id="todayCalendar" aria-label="تقویم امروز"><div class="calendarHead">📅 تقویم امروز</div><div class="calendarLine"><span>روز هفته</span><b id="todayWeekday">—</b></div><div class="calendarLine"><span>تاریخ شمسی</span><b id="todaySolar">—</b></div><div class="calendarLine"><span>تاریخ قمری</span><b id="todayLunar">—</b></div></section></div>
 <div class="homeLabel">درگاه نیایش</div><div class="grid homeGrid">
 <button class="tile mainTile" onclick="page('qibla')"><span>🧭</span><b>قبله‌نما</b><small>یافتن جهت قبله با موقعیت و حسگر گوشی</small></button>
 <button class="tile" onclick="openStudy('quran')"><span>۞</span><b>قرآن کریم</b><small>متن عربی، ترجمه مکارم و تلاوت استاد پرهیزگار</small></button>
-<button class="tile" onclick="page('dhikr')"><span>🤲</span><b>اذکار و شمارنده</b><small>شمارش مستقل اذکار دلخواه</small></button><button class="tile mainTile" onclick="page('rakat')"><span>🕌</span><b>رکعت‌شمار و تسبیح</b><small>شمارش لمسی یا مجاورت · قبله‌نما و مکبر صوتی</small></button><button class="tile" onclick="page('settings')"><span>⚙️</span><b>تنظیمات</b><small>تنظیم اذان، قرآن، نهج‌البلاغه و قبله‌نما</small></button>
+<button class="tile" onclick="page('dhikr')"><span>🤲</span><b>اذکار و شمارنده</b><small>شمارش مستقل اذکار دلخواه</small></button><button class="tile mainTile" onclick="page('rakat')"><span>🕌</span><b>رکعت‌شمار و تسبیح</b><small>شمارش لمسی یا مجاورت · قبله‌نما و مکبر صوتی</small></button><button class="tile" onclick="page('settings')"><span>⚙️</span><b>تنظیمات</b><small>تنظیم اذان، قرآن، نهج‌البلاغه و قبله‌نما</small></button><button class="tile" onclick="openStudy('nahj')"><span>📜</span><b>نهج‌البلاغه</b><small>مطالعه خطبه‌ها، نامه‌ها و حکمت‌ها</small></button>
 </div><footer class="pardisFooter" role="contentinfo"><span>تهیه‌کننده: علی نوری</span><span aria-hidden="true">·</span><span>التماس دعا</span></footer></section>
 
 <section id="tasbih" class="page"><button class="btn light back" onclick="page('home')">بازگشت</button><h2 class="title">تسبیح</h2><div class="panel tas"><div id="phase" class="dhikr">الله اکبر</div><div class="muted">برای شمارش روی تسبیح لمس کنید</div><div class="beadwrap" id="beadTap"><svg viewBox="0 0 240 240"><path d="M120 20 C245 20 245 220 120 220 C-5 220 -5 20 120 20" fill="none" stroke="#8a5a2b" stroke-width="2.5" stroke-dasharray="2 4"/></svg><svg viewBox="0 0 240 240" id="beads" style="overflow:visible"></svg><div class="core"><div id="mainDhikr" class="dhikr">الله اکبر</div><div id="mainCount" class="count">۰</div><small id="phaseTotal" class="muted">از ۳۴</small></div></div><div class="stats"><div class="stat">الله اکبر<b id="c1">۰ / ۳۴</b></div><div class="stat">الحمدلله<b id="c2">۰ / ۳۳</b></div><div class="stat">سبحان الله<b id="c3">۰ / ۳۳</b></div></div><div class="actions"><button class="btn gold" onclick="resetTasbih()">شروع مجدد</button><button class="btn light" onclick="undoTasbih()">یک شمارش بازگشت</button></div><div id="tasMsg" class="status"></div></div><footer class="pardisFooter" role="contentinfo"><span>تهیه‌کننده: علی نوری</span><span aria-hidden="true">·</span><span>التماس دعا</span></footer></section>
