@@ -1,13 +1,14 @@
-name: Publish SAHROUD Site with Book and PARDIS
+name: Publish SAHROUD Site with Book, PARDIS and Tank 2
 on:
   push:
-    branches: [ali, book]
+    branches: [ali, book, tank2]
     paths:
       - 'index.html'
       - 'pro/**'
       - 'hamle-tasi/**'
       - 'book/**'
       - 'pardis/**'
+      - 'tank2.html'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
 permissions:
@@ -47,6 +48,14 @@ jobs:
         run: |
           mkdir -p site/pardis
           cp -a pardis-source/pardis/. site/pardis/
+      - name: Checkout Tank 2 game (tank2 branch)
+        uses: actions/checkout@v4
+        with:
+          ref: tank2
+          path: tank2-source
+      - name: Publish Tank 2 as a separate page
+        run: |
+          cp tank2-source/tank2.html site/tank2.html
       - name: Setup Pages
         uses: actions/configure-pages@v5
       - name: Upload combined site
