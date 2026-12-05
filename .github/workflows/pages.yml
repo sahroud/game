@@ -1,7 +1,7 @@
 name: Publish SAHROUD Site with Book and PARDIS
 on:
   push:
-    branches: [ali, book, pardis]
+    branches: [ali, book]
     paths:
       - 'index.html'
       - 'pro/**'
