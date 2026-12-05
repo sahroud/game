@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>تانک ۲ | نبرد سه‌بعدی - SAHROUD</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101914;color:#fff;font-family:Tahoma,Arial,sans-serif;touch-action:none}canvas{display:block;width:100%;height:100%}
+#hud{position:fixed;z-index:3;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;gap:8px;pointer-events:none}
+.pill{background:#101a16d9;border:1px solid #9db59a55;border-radius:12px;padding:8px 12px;font-size:14px;text-shadow:0 1px 3px #000;box-shadow:0 5px 18px #0005}
+#hint{position:fixed;z-index:3;top:62px;left:50%;transform:translateX(-50%);white-space:nowrap;background:#101a16b8;padding:7px 12px;border-radius:10px;font-size:12px;color:#e5e9d8;pointer-events:none}
+#controls{position:fixed;z-index:4;inset:auto 0 15px 0;display:flex;justify-content:space-between;align-items:end;padding:0 18px;pointer-events:none}
+.pad{display:grid;grid-template-columns:52px 52px 52px;grid-template-rows:48px 48px 48px;gap:4px;pointer-events:auto}
+.ctrl{border:1px solid #d5e0c866;background:#17231ddd;color:#fff;border-radius:13px;font-size:19px;touch-action:none;box-shadow:0 3px 10px #0008}
+.ctrl:active{background:#63834b}
+#fire{width:82px;height:82px;border-radius:50%;font-size:17px;font-weight:bold;background:#8b2d1fdd;border:2px solid #ffc08c;box-shadow:0 0 22px #ed5b2b66;pointer-events:auto;touch-action:none}
+#overlay{position:fixed;inset:0;z-index:10;display:grid;place-items:center;background:radial-gradient(ellipse,#24352adf,#07100df5);padding:20px}
+#panel{max-width:520px;width:100%;text-align:center;background:#14221c;border:1px solid #8da98188;border-radius:22px;padding:26px 22px;box-shadow:0 18px 70px #000b}
+h1{font-size:clamp(28px,6vw,42px);margin:0 0 8px;color:#e5e8c8}p{line-height:1.9;color:#d0d9ce;font-size:14px}.primary{background:#a84625;color:white;border:0;border-radius:12px;padding:13px 28px;font-size:18px;font-weight:bold}
+#message{position:fixed;z-index:5;inset:0;display:none;place-items:center;background:#000a;text-align:center}
+#message>div{background:#17251e;border:1px solid #b6c58c;border-radius:18px;padding:25px;min-width:250px}
+@media(min-width:850px){#controls{opacity:.82}.pad{transform:scale(.88);transform-origin:bottom left}}
+</style>
+</head>
+<body>
+<div id="hud"><div class="pill">❤️ <b id="hp">100</b></div><div class="pill">امتیاز: <b id="score">۰</b></div><div class="pill">دشمنان: <b id="enemies">۰</b></div></div>
+<div id="hint">WASD / کلیدهای جهت‌نما برای حرکت • کلیک یا لمس برای هدف‌گیری و شلیک</div>
+<div id="controls"><div class="pad">
+<button class="ctrl" data-k="w" style="grid-area:1/2">▲</button><button class="ctrl" data-k="a" style="grid-area:2/1">◀</button><button class="ctrl" data-k="s" style="grid-area:2/2">▼</button><button class="ctrl" data-k="d" style="grid-area:2/3">▶</button>
+</div><button id="fire">شلیک</button></div>
+<div id="overlay"><div id="panel"><div style="font-size:46px">🛡️</div><h1>تانک ۲ | نبرد سه‌بعدی</h1><p>میدان نبرد سه‌بعدی با تانک‌های دشمن، گلوله‌های پرتابی، انفجار، دود حجیم و آتش پویا.<br>برای آغاز نبرد و فعال‌شدن صدای بازی شروع را بزنید.</p><button class="primary" id="start">شروع نبرد</button><p style="font-size:11px;color:#aab8a8">نسخه مستقل از تانک ۱ • SAHROUD</p></div></div>
+<div id="message"><div><h2 id="msgTitle">پایان نبرد</h2><p id="msgText"></p><button class="primary" id="again">شروع دوباره</button></div></div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const $=id=>document.getElementById(id);
+let scene,camera,renderer,clock,player,keys={},enemies=[],shells=[],particles=[],score=0,hp=100,started=false,ended=false,lastSpawn=0,audio=null;
+const rand=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const mat=(color,roughness=.85,metalness=.12)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
+const mats={ground:mat(0x68724a),dark:mat(0x26332b),track:mat(0x202723,.95),body:mat(0x426044),blue:mat(0x356e9b),enemy:mat(0x75633e),metal:mat(0x343b34,.45,.65),sand:mat(0x9a8b61),rock:mat(0x555b4b),wood:mat(0x59462f),barrel:mat(0x252b27,.35,.7)};
+function box(parent,x,y,z,sx,sy,sz,material){let m=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),material);m.position.set(x,y,z);parent.add(m);m.castShadow=true;m.receiveShadow=true;return m}
+function makeTank(color=0x356e9b){
+ const g=new THREE.Group(),hull=new THREE.Group();g.add(hull);
+ box(hull,0,.62,0,2.25,.78,3.05,mat(color,.58,.25));
+ for(const side of [-1,1]){box(hull,side*1.17,.43,0,.32,.72,3.25,mats.track);for(let z=-1.25;z<=1.26;z+=.5){let w=new THREE.Mesh(new THREE.CylinderGeometry(.22,.22,.12,12),mats.metal);w.rotation.z=Math.PI/2;w.position.set(side*1.36,.42,z);hull.add(w)}}
+ let turret=new THREE.Group();turret.position.y=1.12;g.add(turret);
+ let dome=new THREE.Mesh(new THREE.CylinderGeometry(.72,.86,.48,12),mat(color,.5,.3));dome.position.y=.12;dome.castShadow=true;turret.add(dome);
+ let barrel=new THREE.Mesh(new THREE.CylinderGeometry(.12,.17,1.8,12),mats.barrel);barrel.rotation.x=Math.PI/2;barrel.position.set(0,.18,-1.12);barrel.castShadow=true;turret.add(barrel);
+ let muzzle=new THREE.Mesh(new THREE.CylinderGeometry(.18,.18,.18,12),mats.metal);muzzle.rotation.x=Math.PI/2;muzzle.position.set(0,.18,-2.02);turret.add(muzzle);
+ let hatch=new THREE.Mesh(new THREE.CylinderGeometry(.24,.24,.13,12),mats.metal);hatch.position.set(0,.4,.18);turret.add(hatch);
+ g.userData={turret,barrel,hull};return g;
+}
+function makeTerrain(){
+ const ground=new THREE.Mesh(new THREE.PlaneGeometry(180,180,1,1),mats.ground);ground.rotation.x=-Math.PI/2;ground.position.y=-.06;ground.receiveShadow=true;scene.add(ground);
+ const grid=new THREE.GridHelper(180,60,0x59644a,0x7b8058);grid.position.y=-.045;grid.material.transparent=true;grid.material.opacity=.13;scene.add(grid);
+ for(let i=0;i<95;i++){let x=rand(-82,82),z=rand(-82,82);if(Math.hypot(x,z)<13)continue;let r=rand(.35,1.3);let rock=new THREE.Mesh(new THREE.DodecahedronGeometry(r,0),mats.rock);rock.position.set(x,r*.45,z);rock.scale.y=rand(.5,1.1);rock.castShadow=true;rock.receiveShadow=true;scene.add(rock)}
+ for(let i=0;i<20;i++){let x=rand(-75,75),z=rand(-75,75);if(Math.hypot(x,z)<16)continue;let crate=new THREE.Group();box(crate,0,.55,0,1.5,1.1,1.5,mats.wood);box(crate,0,1.12,0,1.58,.12,1.58,mats.sand);crate.position.set(x,0,z);crate.rotation.y=rand(0,6);scene.add(crate)}
+}
+function init(){
+ scene=new THREE.Scene();scene.background=new THREE.Color(0x9ba58c);scene.fog=new THREE.FogExp2(0x9ba58c,.006);
+ camera=new THREE.PerspectiveCamera(54,innerWidth/innerHeight,.1,260);camera.position.set(0,22,25);
+ renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.8));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;document.body.insertBefore(renderer.domElement,document.body.firstChild);
+ scene.add(new THREE.HemisphereLight(0xe4eddb,0x424333,2.0));
+ const sun=new THREE.DirectionalLight(0xffe4bd,3.2);sun.position.set(-25,40,18);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-55;sun.shadow.camera.right=55;sun.shadow.camera.top=55;sun.shadow.camera.bottom=-55;scene.add(sun);
+ makeTerrain();player=makeTank(0x2879a9);scene.add(player);player.position.set(0,0,0);
+ clock=new THREE.Clock();addEventListener('resize',resize);animate();
+}
+function resize(){if(!renderer)return;camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)}
+function soundInit(){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;audio=new AC();audio.resume()}
+function noise(duration,filterFreq,volume,kind='lowpass'){
+ if(!audio)return;const n=Math.floor(audio.sampleRate*duration),buf=audio.createBuffer(1,n,audio.sampleRate),d=buf.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,1.5);
+ const src=audio.createBufferSource(),f=audio.createBiquadFilter(),g=audio.createGain();src.buffer=buf;f.type=kind;f.frequency.value=filterFreq;g.gain.setValueAtTime(volume,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+duration);src.connect(f);f.connect(g);g.connect(audio.destination);src.start()
+}
+function soundShot(){if(!audio)return;noise(.22,950,.34);let o=audio.createOscillator(),g=audio.createGain();o.type='sawtooth';o.frequency.setValueAtTime(105,audio.currentTime);o.frequency.exponentialRampToValueAtTime(38,audio.currentTime+.19);g.gain.setValueAtTime(.22,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.22);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+.23)}
+function soundBoom(){if(!audio)return;noise(.85,180,.55);noise(.42,1100,.18,'bandpass');let o=audio.createOscillator(),g=audio.createGain();o.type='sine';o.frequency.setValueAtTime(62,audio.currentTime);o.frequency.exponentialRampToValueAtTime(24,audio.currentTime+.6);g.gain.setValueAtTime(.45,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.65);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+.66)}
+function soundEngine(){if(!audio||audio.engine)return;let o=audio.createOscillator(),g=audio.createGain(),f=audio.createBiquadFilter();o.type='sawtooth';o.frequency.value=42;f.type='lowpass';f.frequency.value=120;g.gain.value=.025;o.connect(f);f.connect(g);g.connect(audio.destination);o.start();audio.engine={o,g}}
+function burst(pos,big=true){
+ soundBoom();const count=big?55:25;
+ for(let i=0;i<count;i++){let fire=i<count*.42;let m=new THREE.Mesh(new THREE.SphereGeometry(fire?rand(.12,.34):rand(.08,.22),7,6),new THREE.MeshBasicMaterial({color:fire?(Math.random()>.5?0xffa22b:0xff4c12):0x55534b,transparent:true,opacity:.9}));m.position.copy(pos);m.position.y+=.4;scene.add(m);let v=new THREE.Vector3(rand(-1,1),rand(.2,2.1),rand(-1,1)).multiplyScalar(rand(2,7));particles.push({mesh:m,v,life:rand(.6,1.7),max:1.7,smoke:!fire})}
+}
+function smokeAt(pos){for(let i=0;i<7;i++){let m=new THREE.Mesh(new THREE.SphereGeometry(rand(.2,.48),8,7),new THREE.MeshBasicMaterial({color:0x454943,transparent:true,opacity:.35,depthWrite:false}));m.position.copy(pos);m.position.y+=.8;scene.add(m);particles.push({mesh:m,v:new THREE.Vector3(rand(-.5,.5),rand(1,2.5),rand(-.5,.5)),life:rand(1.3,2.3),max:2.3,smoke:true})}}
+function spawnEnemy(){let a=rand(0,Math.PI*2),r=rand(28,48),e=makeTank(0x76613b);e.position.set(player.position.x+Math.cos(a)*r,0,player.position.z+Math.sin(a)*r);scene.add(e);enemies.push({mesh:e,hp:3,fire:rand(1,3),speed:rand(1.2,2.2),smoke:0})}
+function fire(from,target,enemy=false){let dir=new THREE.Vector3().subVectors(target,from).normalize(),m=new THREE.Mesh(new THREE.SphereGeometry(.19,10,8),new THREE.MeshStandardMaterial({color:0xffd18a,emissive:0xff6a16,emissiveIntensity:2}));m.position.copy(from);scene.add(m);shells.push({mesh:m,vel:dir.multiplyScalar(enemy?27:42),life:2.2,enemy});if(!enemy)soundShot()}
+function playerFire(){if(!started||ended)return;let t=new THREE.Vector3(player.position.x,0,player.position.z-30);if(window.aimPoint)t.copy(window.aimPoint);let from=player.position.clone().add(new THREE.Vector3(0,1.4,0));fire(from,t,false)}
+function update(dt){
+ if(!started||ended)return;
+ const forward=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0),side=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);
+ if(forward||side){let v=new THREE.Vector3(side,0,-forward).normalize();player.position.addScaledVector(v,dt*10);player.rotation.y=Math.atan2(v.x,-v.z)}
+ player.position.x=clamp(player.position.x,-82,82);player.position.z=clamp(player.position.z,-82,82);
+ const desired=player.position.clone().add(new THREE.Vector3(0,20,24));camera.position.lerp(desired,1-Math.pow(.001,dt));camera.lookAt(player.position);
+ lastSpawn+=dt;if(lastSpawn>3.4&&enemies.length<9){spawnEnemy();lastSpawn=0}
+ for(let i=enemies.length-1;i>=0;i--){let e=enemies[i],m=e.mesh,dx=player.position.x-m.position.x,dz=player.position.z-m.position.z,dist=Math.hypot(dx,dz);if(dist>7){m.position.x+=dx/dist*e.speed*dt;m.position.z+=dz/dist*e.speed*dt;m.rotation.y=Math.atan2(-dx,-dz)}e.fire-=dt;if(e.fire<=0&&dist<35){fire(m.position.clone().add(new THREE.Vector3(0,1.4,0)),player.position.clone().add(new THREE.Vector3(0,.7,0)),true);e.fire=rand(2.4,4)}e.smoke+=dt;if(e.smoke>1.3){smokeAt(m.position);e.smoke=0}if(dist<3.6){hp-=dt*9;updateHud()}}
+ for(let i=shells.length-1;i>=0;i--){let s=shells[i];s.mesh.position.addScaledVector(s.vel,dt);s.life-=dt;let hit=false;if(s.enemy){if(s.mesh.position.distanceTo(player.position.clone().add(new THREE.Vector3(0,.7,0)))<1.6){hp-=18;hit=true;updateHud()}}else{for(let j=enemies.length-1;j>=0;j--){if(s.mesh.position.distanceTo(enemies[j].mesh.position.clone().add(new THREE.Vector3(0,.7,0)))<2){let e=enemies[j];e.hp--;hit=true;if(e.hp<=0){burst(e.mesh.position.clone(),true);scene.remove(e.mesh);enemies.splice(j,1);score+=100;$('score').textContent=score.toLocaleString('fa-IR')}else burst(e.mesh.position.clone(),false);break}}}
+ if(hit||s.life<=0){if(!hit&&s.enemy)burst(s.mesh.position.clone(),false);scene.remove(s.mesh);shells.splice(i,1)}}
+ for(let i=particles.length-1;i>=0;i--){let p=particles[i];p.life-=dt;p.mesh.position.addScaledVector(p.v,dt);p.v.y+=p.smoke?.45:-4*dt;let k=1-p.life/p.max;if(p.smoke){p.mesh.scale.setScalar(1+k*3);p.mesh.material.opacity=Math.max(0,.34*(1-k))}else{p.mesh.scale.setScalar(Math.max(.05,1-k));p.mesh.material.opacity=Math.max(0,1-k)}if(p.life<=0){scene.remove(p.mesh);p.mesh.geometry.dispose();p.mesh.material.dispose();particles.splice(i,1)}}
+ if(hp<=0)finish(false);
+}
+function updateHud(){$('hp').textContent=Math.max(0,Math.ceil(hp));$('enemies').textContent=enemies.length.toLocaleString('fa-IR')}
+function finish(win){ended=true;$('msgTitle').textContent=win?'پیروزی!':'تانک شما منهدم شد';$('msgText').textContent='امتیاز نهایی: '+score.toLocaleString('fa-IR');$('message').style.display='grid'}
+function animate(){requestAnimationFrame(animate);let dt=Math.min(clock?clock.getDelta():.016,.04);if(clock)update(dt);if(renderer)renderer.render(scene,camera)}
+function restart(){for(const e of enemies)scene.remove(e.mesh);for(const s of shells)scene.remove(s.mesh);for(const p of particles)scene.remove(p.mesh);enemies=[];shells=[];particles=[];score=0;hp=100;ended=false;lastSpawn=0;player.position.set(0,0,0);$('score').textContent='۰';updateHud();$('message').style.display='none'}
+$('start').addEventListener('click',()=>{soundInit();soundEngine();started=true;$('overlay').style.display='none'});
+$('again').addEventListener('click',restart);
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key===' '){e.preventDefault();playerFire()}});
+addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+document.querySelectorAll('[data-k]').forEach(b=>{let k=b.dataset.k;b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=true});['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false))});
+$('fire').addEventListener('pointerdown',e=>{e.preventDefault();playerFire()});
+rendererInit();
+function rendererInit(){init();const ray=new THREE.Raycaster(),plane=new THREE.Plane(new THREE.Vector3(0,1,0),0);renderer.domElement.addEventListener('pointerdown',e=>{if(!started)return;let r=renderer.domElement.getBoundingClientRect(),p=new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(p,camera);let q=new THREE.Vector3();if(ray.ray.intersectPlane(plane,q)){window.aimPoint=q;player.userData.turret.rotation.y=Math.atan2(q.x-player.position.x,-(q.z-player.position.z));playerFire()}})}
+</script>
+</body></html>
