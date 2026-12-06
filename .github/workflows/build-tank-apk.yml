@@ -6,6 +6,7 @@ on:
     paths:
       - 'TankAndroid-Source-1.zip'
       - 'TankAndroid-Source.zip'
+      - 'scripts/apply-tank-festival-panel.py'
       - '.github/workflows/build-tank-apk.yml'
 
 permissions:
@@ -20,6 +21,9 @@ jobs:
 
       - name: Extract Android project
         run: unzip -oq TankAndroid-Source-1.zip -d .
+
+      - name: Apply festival credit panel
+        run: python3 scripts/apply-tank-festival-panel.py
 
       - name: Set up Java
         uses: actions/setup-java@v4
