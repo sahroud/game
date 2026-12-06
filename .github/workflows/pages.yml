@@ -82,3 +82,5 @@ jobs:
 # Publish full-field opening camera and expanded pinch zoom range
 
 # Retry Pages publish after transient deployment failure
+
+# Trigger Pages deployment for the updated Tank 2 controls and collision physics.
