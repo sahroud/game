@@ -80,3 +80,5 @@ jobs:
 # Publish latest Tank 2 Android battlefield and impact improvements
 
 # Publish full-field opening camera and expanded pinch zoom range
+
+# Retry Pages publish after transient deployment failure
