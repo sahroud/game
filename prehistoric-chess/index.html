@@ -47,8 +47,8 @@ footer{text-align:center;padding:14px;color:#9eaa9f;font-size:11px}
 <script>
 (()=>{
 const $=id=>document.getElementById(id), sceneEl=$('scene');
-if(!window.THREE||!window.Chess){$('status').textContent='برای اجرای بازی، اتصال اینترنت جهت بارگذاری کتابخانه‌های سه‌بعدی و قوانین شطرنج لازم است.';return;}
-const game=new Chess();let renderer,camera,world,boardGroup,piecesGroup,selected=null,legal=[],objects={},history=[],human='w',busy=false,flipped=false;
+if(!window.THREE||!window.Chess){$('status').textContent='کتابخانه‌های همراه بازی بارگذاری نشدند. پوشه vendor را بررسی کنید و صفحه را دوباره بارگذاری کنید.';return;}
+const game=new Chess();const mobilePerformance=matchMedia('(pointer:coarse)').matches||innerWidth<700;let renderer,camera,world,boardGroup,piecesGroup,selected=null,legal=[],objects={},history=[],human='w',busy=false,flipped=false;
 let audio=true,audioCtx=null,drag=null,raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2(),squares=[],pieceAnimations=[],fireLights=[],cameraShake=null,shakeOffset={x:0,y:0,z:0};
 const names={K:'🗿',Q:'🪓',R:'🪨',B:'🦣',N:'🦖',P:'🧑‍🦯',k:'🗿',q:'🪓',r:'🪨',b:'🦣',n:'🦖',p:'🧑‍🦯'};
 function sound(type){if(!audio)return;try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();let o=audioCtx.createOscillator(),g=audioCtx.createGain();o.connect(g);g.connect(audioCtx.destination);let t=audioCtx.currentTime;o.type=type==='capture'?'sawtooth':'triangle';o.frequency.setValueAtTime(type==='capture'?240:type==='check'?620:420,t);o.frequency.exponentialRampToValueAtTime(type==='capture'?65:220,t+.22);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(type==='capture'?.14:.07,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+.28);o.start(t);o.stop(t+.3);if(type==='capture'){let n=audioCtx.createOscillator(),ng=audioCtx.createGain();n.connect(ng);ng.connect(audioCtx.destination);n.type='square';n.frequency.setValueAtTime(900,t);n.frequency.exponentialRampToValueAtTime(130,t+.16);ng.gain.setValueAtTime(.035,t);ng.gain.exponentialRampToValueAtTime(.0001,t+.18);n.start(t);n.stop(t+.2)}}catch(e){}}
@@ -80,8 +80,8 @@ function buildEnvironment(){
  }
  return env;
 }
-function init3d(){world=new THREE.Scene();world.background=new THREE.Color(0x263b32);world.fog=new THREE.Fog(0x263b32,18,35);camera=new THREE.PerspectiveCamera(42,1,.1,100);camera.position.set(7,10,12);renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;sceneEl.appendChild(renderer.domElement);
-world.add(new THREE.HemisphereLight(0xffe6bd,0x263326,1.8));let sun=new THREE.DirectionalLight(0xffd5a0,2.1);sun.position.set(-5,12,8);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);world.add(sun);
+function init3d(){world=new THREE.Scene();world.background=new THREE.Color(0x263b32);world.fog=new THREE.Fog(0x263b32,18,35);camera=new THREE.PerspectiveCamera(42,1,.1,100);camera.position.set(7,10,12);renderer=new THREE.WebGLRenderer({antialias:!mobilePerformance});renderer.setPixelRatio(Math.min(devicePixelRatio,mobilePerformance?1.1:1.5));renderer.shadowMap.enabled=!mobilePerformance;renderer.shadowMap.type=THREE.PCFSoftShadowMap;sceneEl.appendChild(renderer.domElement);
+world.add(new THREE.HemisphereLight(0xffe6bd,0x263326,1.8));let sun=new THREE.DirectionalLight(0xffd5a0,2.1);sun.position.set(-5,12,8);sun.castShadow=!mobilePerformance;sun.shadow.mapSize.set(1024,1024);world.add(sun);
 boardGroup=new THREE.Group();world.add(boardGroup);piecesGroup=new THREE.Group();boardGroup.add(piecesGroup);
 let ground=new THREE.Mesh(new THREE.PlaneGeometry(200,200),new THREE.MeshStandardMaterial({color:0x293b2e,roughness:1}));ground.rotation.x=-Math.PI/2;ground.position.y=-.42;ground.receiveShadow=true;world.add(ground);
 buildEnvironment();
@@ -228,7 +228,7 @@ function botMove(){
   const ms=orderedMoves(),level=$('bot').value;let chosen=null;
   if(level==='easy')chosen=ms[Math.floor(Math.random()*ms.length)];
   else{
-   const depth=level==='smart'?2:3,maximize=game.turn()==='w';let best=maximize?-Infinity:Infinity;
+   const depth=level==='smart'?2:(mobilePerformance?2:3),maximize=game.turn()==='w';let best=maximize?-Infinity:Infinity;
    for(const m of ms){game.move(m.san);const sc=search(depth-1,-Infinity,Infinity,!maximize,1);game.undo();
     if(chosen===null||(maximize?sc>best:sc<best)){best=sc;chosen=m;}
    }
