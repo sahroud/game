@@ -217,6 +217,6 @@ $('flip').onclick=()=>{flipped=!flipped;boardGroup.rotation.y+=Math.PI};
 $('resetView').onclick=()=>{boardGroup.rotation.set(0,0,0);camera.position.set(7,10,12);camera.lookAt(0,0,0);flipped=false};
 $('sound').onclick=()=>{audio=!audio;$('sound').textContent=audio?'🔊 صدا روشن':'🔇 صدا خاموش';if(audio)sound('move')};
 $('hint').onclick=()=>{let m=game.moves({verbose:true});if(m.length){let chosen=m[Math.floor(Math.random()*m.length)];$('status').textContent='یک حرکت قانونی پیشنهادی: '+chosen.san+' ('+chosen.from+' به '+chosen.to+')';}};
-init3d();rendererPointer();const restored=restoreGame();human=$('human').value;refresh();if(!restored)saveGame();if(!game.game_over()&&game.turn()!==human)setTimeout(botMove,350);
+try{init3d();rendererPointer();const restored=restoreGame();human=$('human').value;refresh();if(!restored)saveGame();if(!game.game_over()&&game.turn()!==human)setTimeout(botMove,350);}catch(error){console.error('Prehistoric Chess initialization failed:',error);$('status').textContent='اجرای نمای سه‌بعدی در این مرورگر ممکن نشد. لطفاً با مرورگر به‌روز و پشتیبانی WebGL دوباره تلاش کنید.';}
 })();
 </script></body></html>
