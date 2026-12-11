@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>شطرنج عصر نخستین | SAHROUD</title>
+<style>
+:root{--bg:#101b18;--panel:#1b2b25;--gold:#d8b46b;--light:#d9c49b;--dark:#66513a;--ink:#f4ead5}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% 0,#34483a,#101b18 65%);color:var(--ink);font-family:Tahoma,Arial,sans-serif}
+header{text-align:center;padding:16px 10px 8px}h1{margin:0;color:#e5c783;font-size:clamp(22px,4vw,34px)}header p{margin:7px 0;color:#d4c7a8;font-size:13px}
+main{max-width:1100px;margin:auto;padding:10px;display:grid;grid-template-columns:minmax(280px,1.15fr) minmax(260px,.85fr);gap:14px}
+.panel{background:#1b2b25eF;border:1px solid #92784966;border-radius:16px;padding:12px;box-shadow:0 12px 30px #0006}
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}select,button{background:#263b31;color:var(--ink);border:1px solid #9a8050;border-radius:9px;padding:9px 11px;font:inherit}button{cursor:pointer}button:hover{background:#3a5545}button:disabled{opacity:.45;cursor:not-allowed}
+#scene{height:470px;position:relative;overflow:hidden;border-radius:13px;background:linear-gradient(#263b32,#18241f);touch-action:none}#scene canvas{display:block;width:100%;height:100%}.legend{font-size:12px;color:#d9cba9;margin-top:8px;line-height:1.8}
+#status{padding:10px;border-radius:10px;background:#0d1713;color:#f1d99f;margin-bottom:10px;min-height:42px}
+#moves{height:175px;overflow:auto;background:#0d1713;border-radius:10px;padding:9px;font-size:13px;line-height:2;direction:ltr;text-align:left}
+#historyTitle{margin:10px 0 5px;color:#e4c47f}.help{font-size:12px;line-height:1.9;color:#cfc4a9}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+#promotion{display:none;gap:5px;margin:8px 0}#promotion button{font-size:20px}
+footer{text-align:center;padding:14px;color:#9eaa9f;font-size:11px}
+@media(max-width:760px){main{grid-template-columns:1fr}#scene{height:min(105vw,450px)}}
+</style>
+</head>
+<body>
+<header><h1>شطرنج عصر نخستین</h1><p>نبرد قبیله‌ها در دشت ماموت‌ها · نسخه آزمایشی سه‌بعدی SAHROUD</p></header>
+<main>
+<section class="panel">
+ <div class="controls">
+  <label>حریف:</label><select id="bot"><option value="easy">ساده‌لوح</option><option value="smart" selected>زرنگ</option><option value="pro">حرفه‌ای (جست‌وجوی عمیق‌تر)</option></select>
+  <label>بازی با:</label><select id="human"><option value="w">مهره‌های روشن</option><option value="b">مهره‌های تیره</option></select>
+  <button id="new">بازی تازه</button>
+ </div>
+ <div id="scene" aria-label="صفحه شطرنج سه‌بعدی"></div>
+ <div class="legend">چرخش: با کشیدن ماوس یا انگشت · بزرگ‌نمایی: چرخ ماوس یا دو انگشت · انتخاب مهره و سپس خانه مقصد</div>
+ <div class="actions"><button id="undo">برگشت حرکت</button><button id="flip">چرخاندن ۱۸۰ درجه</button><button id="sound">🔊 صدا روشن</button></div>
+</section>
+<aside class="panel">
+ <div id="status">در حال آماده‌سازی صفحه...</div>
+ <div class="controls"><button id="resetView">نمای پیش‌فرض</button><button id="hint">راهنمای حرکت</button></div>
+ <div id="promotion"></div>
+ <div id="historyTitle">ثبت حرکات</div><div id="moves"></div>
+ <p class="help"><b>تم مهره‌ها:</b> شاه = بزرگ قبیله، وزیر = شکارچی ارشد، رخ = دژ سنگی، فیل = ماموت، اسب = دایناسور دونده، سرباز = انسان نخستین.<br>
+ <b>قوانین:</b> قوانین کامل شطرنج با قلعه‌رفتن، آن‌پاسان، ارتقای سرباز، کیش و مات و تساوی توسط موتور قوانین اجرا می‌شود. ربات‌ها سه سطح دشواری دارند.<br>
+ صداها به‌صورت افکت تولیدی مرورگر هستند؛ برای پخش صدا یک‌بار صفحه را لمس کنید.</p>
+</aside>
+</main><footer>SAHROUD · Prehistoric Chess · برای اجرای آفلاین کامل، کتابخانه‌های Three.js و chess.js باید یک‌بار بارگذاری شوند.</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r152/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+<script>
+(()=>{
+const $=id=>document.getElementById(id), sceneEl=$('scene');
+if(!window.THREE||!window.Chess){$('status').textContent='برای اجرای بازی، اتصال اینترنت جهت بارگذاری کتابخانه‌های سه‌بعدی و قوانین شطرنج لازم است.';return;}
+const game=new Chess();let renderer,camera,world,boardGroup,piecesGroup,selected=null,legal=[],objects={},history=[],human='w',busy=false,flipped=false;
+let audio=true,audioCtx=null,drag=null,raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2(),squares=[];
+const names={K:'🗿',Q:'🪓',R:'🪨',B:'🦣',N:'🦖',P:'🧑‍🦯',k:'🗿',q:'🪓',r:'🪨',b:'🦣',n:'🦖',p:'🧑‍🦯'};
+function sound(type){if(!audio)return;try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();let o=audioCtx.createOscillator(),g=audioCtx.createGain();o.connect(g);g.connect(audioCtx.destination);let t=audioCtx.currentTime;o.type=type==='capture'?'sawtooth':'triangle';o.frequency.setValueAtTime(type==='capture'?240:type==='check'?620:420,t);o.frequency.exponentialRampToValueAtTime(type==='capture'?65:220,t+.22);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(type==='capture'?.14:.07,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+.28);o.start(t);o.stop(t+.3);if(type==='capture'){let n=audioCtx.createOscillator(),ng=audioCtx.createGain();n.connect(ng);ng.connect(audioCtx.destination);n.type='square';n.frequency.setValueAtTime(900,t);n.frequency.exponentialRampToValueAtTime(130,t+.16);ng.gain.setValueAtTime(.035,t);ng.gain.exponentialRampToValueAtTime(.0001,t+.18);n.start(t);n.stop(t+.2)}}catch(e){}}
+function init3d(){world=new THREE.Scene();world.background=new THREE.Color(0x263b32);world.fog=new THREE.Fog(0x263b32,18,35);camera=new THREE.PerspectiveCamera(42,1,.1,100);camera.position.set(7,10,12);renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;sceneEl.appendChild(renderer.domElement);
+world.add(new THREE.HemisphereLight(0xffe6bd,0x263326,2));let sun=new THREE.DirectionalLight(0xffe1ad,2.4);sun.position.set(-5,12,8);sun.castShadow=true;world.add(sun);
+boardGroup=new THREE.Group();world.add(boardGroup);piecesGroup=new THREE.Group();boardGroup.add(piecesGroup);
+let ground=new THREE.Mesh(new THREE.PlaneGeometry(200,200),new THREE.MeshStandardMaterial({color:0x293b2e,roughness:1}));ground.rotation.x=-Math.PI/2;ground.position.y=-.42;ground.receiveShadow=true;world.add(ground);
+const box=new THREE.Mesh(new THREE.BoxGeometry(8.35,.35,8.35),new THREE.MeshStandardMaterial({color:0x4c3826,roughness:.9}));box.position.y=-.22;box.receiveShadow=true;box.castShadow=true;boardGroup.add(box);
+for(let r=0;r<8;r++)for(let c=0;c<8;c++){let m=new THREE.Mesh(new THREE.BoxGeometry(.98,.12,.98),new THREE.MeshStandardMaterial({color:(r+c)%2?0x76563a:0xd9c49b,roughness:.88}));m.position.set(c-3.5,-.02,r-3.5);m.receiveShadow=true;m.userData={square:'abcdefgh'[c]+(8-r)};boardGroup.add(m);squares.push(m);}
+camera.lookAt(0,0,0);resize();window.addEventListener('resize',resize);animate();renderPieces();}
+function resize(){if(!renderer)return;let w=sceneEl.clientWidth,h=sceneEl.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
+function animate(){requestAnimationFrame(animate);if(renderer)renderer.render(world,camera)}
+function makeLabel(txt,color){let c=document.createElement('canvas');c.width=128;c.height=128;let x=c.getContext('2d');x.fillStyle=color;x.beginPath();x.arc(64,64,56,0,Math.PI*2);x.fill();x.font='76px serif';x.textAlign='center';x.textBaseline='middle';x.fillText(txt,64,67);let tex=new THREE.CanvasTexture(c);let mat=new THREE.SpriteMaterial({map:tex,transparent:true});let s=new THREE.Sprite(mat);s.scale.set(.72,.72,1);return s}
+function pieceMesh(piece,sq){let group=new THREE.Group(),white=piece===piece.toUpperCase(),col=white?0xb58a50:0x343b32;let base=new THREE.Mesh(new THREE.CylinderGeometry(.28,.34,.18,12),new THREE.MeshStandardMaterial({color:col,roughness:.8}));base.position.y=.12;base.castShadow=true;group.add(base);let body=new THREE.Mesh(new THREE.CylinderGeometry(.16,.24,.48,10),new THREE.MeshStandardMaterial({color:white?0xc6a06a:0x50564a,roughness:.9}));body.position.y=.42;body.castShadow=true;group.add(body);let head=makeLabel(names[piece],white?'#a77b42':'#38453a');head.position.y=.93;group.add(head);let colIndex='abcdefgh'.indexOf(sq[0]),row=8-Number(sq[1]);group.position.set(colIndex-3.5,.04,row-3.5);group.userData={square:sq,piece};return group}
+function renderPieces(){piecesGroup.clear();objects={};let b=game.board();for(let r=0;r<8;r++)for(let c=0;c<8;c++){let p=b[r][c];if(p){let sq='abcdefgh'[c]+(8-r),o=pieceMesh(p.color==='w'?p.type.toUpperCase():p.type,sq);piecesGroup.add(o);objects[sq]=o;}}}
+function refresh(){renderPieces();$('moves').textContent=game.history().map((m,i)=>(i%2===0?Math.floor(i/2)+1+'. ':'')+m.san).join('   ');$('moves').scrollTop=$('moves').scrollHeight;$('status').textContent=game.isCheckmate()?'کیش و مات! '+(game.turn()==='w'?'سیاه':'سفید')+' برنده شد.':game.isDraw()?'بازی مساوی شد.':(game.turn()==='w'?'نوبت سفید':'نوبت سیاه')+(game.inCheck()?' · کیش':'');$('undo').disabled=game.history().length===0}
+function squareAt(e){let rect=renderer.domElement.getBoundingClientRect();pointer.x=(e.clientX-rect.left)/rect.width*2-1;pointer.y=-(e.clientY-rect.top)/rect.height*2+1;raycaster.setFromCamera(pointer,camera);let hits=raycaster.intersectObjects(squares);return hits.length?hits[0].object.userData.square:null}
+function selectSquare(sq){if(!sq||busy)return;let p=game.get(sq);if(selected){let moves=game.moves({square:selected,verbose:true}).filter(m=>m.to===sq);if(moves.length){if(moves.some(m=>m.flags.includes('p'))){promotion(moves);return;}makeMove({from:selected,to:sq});return;}}
+if(p&&p.color===game.turn()&&game.turn()===human){selected=sq;legal=game.moves({square:sq,verbose:true});$('status').textContent='مقصدهای مجاز روشن شدند: '+legal.map(m=>m.to).join('، ');}else selected=null;}
+function promotion(ms){let el=$('promotion');el.style.display='flex';el.innerHTML='ارتقا: ';for(let type of ['q','r','b','n']){let b=document.createElement('button');b.textContent=names[game.turn()==='w'?type.toUpperCase():type];b.onclick=()=>{el.style.display='none';makeMove({from:selected,to:ms[0].to,promotion:type});};el.appendChild(b)}}
+function makeMove(m){let result=game.move(m);if(!result)return;selected=null;legal=[];sound(result.captured?'capture':game.inCheck()?'check':'move');refresh();renderPieces();if(!game.game_over()&&game.turn()!==human)setTimeout(botMove,260);}
+function rendererPointer(){renderer.domElement.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,rot:boardGroup.rotation.y,moved:false};renderer.domElement.setPointerCapture(e.pointerId)});renderer.domElement.addEventListener('pointermove',e=>{if(!drag)return;let dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>4)drag.moved=true;if(drag.moved){boardGroup.rotation.y=drag.rot+dx*.009;camera.position.y=Math.max(5,Math.min(17,camera.position.y-dy*.025));camera.lookAt(0,0,0)}});renderer.domElement.addEventListener('pointerup',e=>{if(drag&&!drag.moved)selectSquare(squareAt(e));drag=null;});renderer.domElement.addEventListener('wheel',e=>{camera.position.multiplyScalar(e.deltaY>0?1.06:.94);camera.position.y=Math.max(5,Math.min(17,camera.position.y));camera.lookAt(0,0,0);},{passive:true});}
+const val={p:100,n:320,b:330,r:500,q:900,k:20000};
+function score(){let s=0,b=game.board();for(let r=0;r<8;r++)for(let c=0;c<8;c++){let p=b[r][c];if(p){let v=val[p.type]+(p.type==='p'?(p.color==='w'?6-r:r-1)*7:0);s+=(p.color==='w'?v:-v);}}return s}
+function search(depth,alpha,beta,maxim){if(depth===0||game.game_over())return score();let ms=game.moves();if(!ms.length)return score();if(maxim){let best=-Infinity;for(let m of ms){game.move(m);best=Math.max(best,search(depth-1,alpha,beta,false));game.undo();alpha=Math.max(alpha,best);if(beta<=alpha)break;}return best;}else{let best=Infinity;for(let m of ms){game.move(m);best=Math.min(best,search(depth-1,alpha,beta,true));game.undo();beta=Math.min(beta,best);if(beta<=alpha)break;}return best;}}
+function botMove(){if(game.game_over()||game.turn()===human)return;busy=true;let ms=game.moves({verbose:true}),level=$('bot').value,chosen=null;if(level==='easy'){chosen=ms[Math.floor(Math.random()*ms.length)];}else{let depth=level==='smart'?2:3,best=game.turn()==='w'?-Infinity:Infinity;for(let m of ms){game.move(m);let sc=search(depth-1,-Infinity,Infinity,game.turn()==='w');game.undo();if(game.turn()==='w'?sc>best:sc<best){best=sc;chosen=m;}}}if(chosen)makeMove({from:chosen.from,to:chosen.to,promotion:chosen.promotion});busy=false;}
+$('new').onclick=()=>{game.reset();human=$('human').value;selected=null;busy=false;refresh();if(human==='b')setTimeout(botMove,350)};
+$('undo').onclick=()=>{if(game.history().length){game.undo();if(game.turn()!==human)game.undo();selected=null;refresh();renderPieces()}};
+$('flip').onclick=()=>{flipped=!flipped;boardGroup.rotation.y+=Math.PI};
+$('resetView').onclick=()=>{boardGroup.rotation.set(0,0,0);camera.position.set(7,10,12);camera.lookAt(0,0,0);flipped=false};
+$('sound').onclick=()=>{audio=!audio;$('sound').textContent=audio?'🔊 صدا روشن':'🔇 صدا خاموش';if(audio)sound('move')};
+$('hint').onclick=()=>{let m=game.moves({verbose:true});if(m.length){let chosen=m[Math.floor(Math.random()*m.length)];$('status').textContent='یک حرکت قانونی پیشنهادی: '+chosen.san+' ('+chosen.from+' به '+chosen.to+')';}};
+init3d();rendererPointer();human=$('human').value;refresh();
+})();
+</script></body></html>
