@@ -52,10 +52,39 @@ const game=new Chess();let renderer,camera,world,boardGroup,piecesGroup,selected
 let audio=true,audioCtx=null,drag=null,raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2(),squares=[],pieceAnimations=[];
 const names={K:'🗿',Q:'🪓',R:'🪨',B:'🦣',N:'🦖',P:'🧑‍🦯',k:'🗿',q:'🪓',r:'🪨',b:'🦣',n:'🦖',p:'🧑‍🦯'};
 function sound(type){if(!audio)return;try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();let o=audioCtx.createOscillator(),g=audioCtx.createGain();o.connect(g);g.connect(audioCtx.destination);let t=audioCtx.currentTime;o.type=type==='capture'?'sawtooth':'triangle';o.frequency.setValueAtTime(type==='capture'?240:type==='check'?620:420,t);o.frequency.exponentialRampToValueAtTime(type==='capture'?65:220,t+.22);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(type==='capture'?.14:.07,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+.28);o.start(t);o.stop(t+.3);if(type==='capture'){let n=audioCtx.createOscillator(),ng=audioCtx.createGain();n.connect(ng);ng.connect(audioCtx.destination);n.type='square';n.frequency.setValueAtTime(900,t);n.frequency.exponentialRampToValueAtTime(130,t+.16);ng.gain.setValueAtTime(.035,t);ng.gain.exponentialRampToValueAtTime(.0001,t+.18);n.start(t);n.stop(t+.2)}}catch(e){}}
-function init3d(){world=new THREE.Scene();world.background=new THREE.Color(0x263b32);world.fog=new THREE.Fog(0x263b32,18,35);camera=new THREE.PerspectiveCamera(42,1,.1,100);camera.position.set(7,10,12);renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;sceneEl.appendChild(renderer.domElement);
-world.add(new THREE.HemisphereLight(0xffe6bd,0x263326,2));let sun=new THREE.DirectionalLight(0xffe1ad,2.4);sun.position.set(-5,12,8);sun.castShadow=true;world.add(sun);
+function buildEnvironment(){
+ const env=new THREE.Group();world.add(env);
+ const mat=(color,roughness=1)=>new THREE.MeshStandardMaterial({color,roughness});
+ const trunk=mat(0x59402b),leafA=mat(0x344b32),leafB=mat(0x52613a),rockA=mat(0x666456),rockB=mat(0x81765d),mountain=mat(0x465044);
+ // Distant low-poly ridgeline, placed beyond the playable area.
+ for(let i=0;i<14;i++){const a=i/14*Math.PI*2,r=19+(i%3)*1.7,h=3.5+(i%4)*1.1;
+  const m=new THREE.Mesh(new THREE.ConeGeometry(3.2+(i%2),h,5),mountain);
+  m.position.set(Math.cos(a)*r,h/2-.5,Math.sin(a)*r);m.rotation.y=a*.3;m.receiveShadow=true;env.add(m);
+ }
+ // Sparse prehistoric trees around the clearing.
+ for(let i=0;i<12;i++){const a=i*2.399,r=7.1+(i%4)*.85,x=Math.cos(a)*r,z=Math.sin(a)*r;
+  const t=new THREE.Mesh(new THREE.CylinderGeometry(.13,.22,1.35,6),trunk);t.position.set(x,.22,z);t.castShadow=true;env.add(t);
+  for(let k=0;k<2;k++){const crown=new THREE.Mesh(new THREE.ConeGeometry(.78-k*.12,1.65,5),i%2?leafA:leafB);crown.position.set(x,1.12+k*.65,z);crown.rotation.y=a+k*.7;crown.castShadow=true;env.add(crown);}
+ }
+ // Scattered stones and boulders; keep the immediate board edge clear.
+ for(let i=0;i<28;i++){const a=i*2.17,r=5.25+(i%5)*1.05,sz=.16+(i%4)*.075;
+  const rock=new THREE.Mesh(new THREE.DodecahedronGeometry(sz,0),i%2?rockA:rockB);
+  rock.position.set(Math.cos(a)*r,sz*.55,Math.sin(a)*r);rock.rotation.set(a*.4,a,a*.2);rock.castShadow=true;rock.receiveShadow=true;env.add(rock);
+ }
+ // Small campfires at the far corners, with a warm local glow.
+ for(const side of [-1,1]){const x=side*5.65,z=-5.45;
+  for(let k=0;k<7;k++){const a=k/7*Math.PI*2,stone=new THREE.Mesh(new THREE.DodecahedronGeometry(.19,0),rockB);stone.position.set(x+Math.cos(a)*.38,.05,z+Math.sin(a)*.38);stone.castShadow=true;env.add(stone);}
+  const flameMat=new THREE.MeshStandardMaterial({color:0xff8a24,emissive:0xff4b08,emissiveIntensity:1.5,roughness:.5});
+  const flame=new THREE.Mesh(new THREE.ConeGeometry(.22,.72,5),flameMat);flame.position.set(x,.39,z);flame.rotation.z=.12*side;env.add(flame);
+  const glow=new THREE.PointLight(0xff8a3c,.75,5,2);glow.position.set(x,.8,z);env.add(glow);
+ }
+ return env;
+}
+function init3d(){world=new THREE.Scene();world.background=new THREE.Color(0x263b32);world.fog=new THREE.Fog(0x263b32,18,35);camera=new THREE.PerspectiveCamera(42,1,.1,100);camera.position.set(7,10,12);renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;sceneEl.appendChild(renderer.domElement);
+world.add(new THREE.HemisphereLight(0xffe6bd,0x263326,1.8));let sun=new THREE.DirectionalLight(0xffd5a0,2.1);sun.position.set(-5,12,8);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);world.add(sun);
 boardGroup=new THREE.Group();world.add(boardGroup);piecesGroup=new THREE.Group();boardGroup.add(piecesGroup);
 let ground=new THREE.Mesh(new THREE.PlaneGeometry(200,200),new THREE.MeshStandardMaterial({color:0x293b2e,roughness:1}));ground.rotation.x=-Math.PI/2;ground.position.y=-.42;ground.receiveShadow=true;world.add(ground);
+buildEnvironment();
 const box=new THREE.Mesh(new THREE.BoxGeometry(8.35,.35,8.35),new THREE.MeshStandardMaterial({color:0x4c3826,roughness:.9}));box.position.y=-.22;box.receiveShadow=true;box.castShadow=true;boardGroup.add(box);
 for(let r=0;r<8;r++)for(let c=0;c<8;c++){let m=new THREE.Mesh(new THREE.BoxGeometry(.98,.12,.98),new THREE.MeshStandardMaterial({color:(r+c)%2?0x76563a:0xd9c49b,roughness:.88}));m.position.set(c-3.5,-.02,r-3.5);m.receiveShadow=true;m.userData={square:'abcdefgh'[c]+(8-r)};boardGroup.add(m);squares.push(m);}
 camera.lookAt(0,0,0);resize();window.addEventListener('resize',resize);animate();renderPieces();}
