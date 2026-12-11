@@ -281,14 +281,18 @@ function bestStrategicMove(depth){
  }
  return chosen?{move:chosen,score:bestScore}:null;
 }
-function botMove(){
+async function botMove(){
  if(mode!=='ai'||claimedDraw||game.game_over()||game.turn()===human||busy)return;
  busy=true;
+ const positionBeforeThink=game.fen();
  try{
+  $('status').textContent='رایانه در حال تحلیل حرکت‌هاست…';
+  await new Promise(resolve=>requestAnimationFrame(()=>resolve()));
+  if(mode!=='ai'||claimedDraw||game.game_over()||game.turn()===human||game.fen()!==positionBeforeThink)return;
   const level=$('bot').value,ms=orderedMoves();let chosen=null;
   if(level==='easy')chosen=ms[Math.floor(Math.random()*ms.length)];
   else{const result=bestStrategicMove(level==='smart'?2:(mobilePerformance?3:4));chosen=result&&result.move;}
-  if(chosen)makeMove({from:chosen.from,to:chosen.to,promotion:chosen.promotion});
+  if(chosen&&game.fen()===positionBeforeThink)makeMove({from:chosen.from,to:chosen.to,promotion:chosen.promotion});
  }finally{busy=false;}
 }
 $('new').onclick=()=>{updateModeUI();human=$('human').value;game.reset();claimedDraw=false;selected=null;legal=[];busy=false;pieceAnimations=[];refresh();saveGame();if(mode==='ai'&&human==='b')setTimeout(botMove,350)};
