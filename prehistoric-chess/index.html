@@ -230,18 +230,50 @@ function orderedMoves(){
   return priority(b)-priority(a);
  });
 }
+const transpositionTable=new Map();
+function quiescence(alpha,beta,maxim,ply=0){
+ const stand=evaluate(ply);if(ply>=8)return stand;
+ if(maxim){if(stand>=beta)return beta;alpha=Math.max(alpha,stand);}
+ else{if(stand<=alpha)return alpha;beta=Math.min(beta,stand);}
+ const inCheck=game.in_check();
+ const moves=game.moves({verbose:true}).filter(m=>inCheck||m.captured||m.promotion)
+  .sort((a,b)=>(b.captured?10*val[b.captured]-val[b.piece]:0)+(b.promotion?val[b.promotion]-val.p:0)-((a.captured?10*val[a.captured]-val[a.piece]:0)+(a.promotion?val[a.promotion]-val.p:0)));
+ if(!moves.length&&inCheck)return stand;
+ let best=stand;
+ for(const m of moves){
+  game.move(m.san);const score=quiescence(alpha,beta,!maxim,ply+1);game.undo();
+  if(maxim){best=Math.max(best,score);alpha=Math.max(alpha,best);}
+  else{best=Math.min(best,score);beta=Math.min(beta,best);}
+  if(beta<=alpha)break;
+ }
+ return best;
+}
 function search(depth,alpha,beta,maxim,ply=0){
- if(depth===0||game.game_over())return evaluate(ply);
- const ms=orderedMoves();if(!ms.length)return evaluate(ply);
- if(maxim){let best=-Infinity;for(const m of ms){game.move(m.san);best=Math.max(best,search(depth-1,alpha,beta,false,ply+1));game.undo();alpha=Math.max(alpha,best);if(beta<=alpha)break;}return best;}
- let best=Infinity;for(const m of ms){game.move(m.san);best=Math.min(best,search(depth-1,alpha,beta,true,ply+1));game.undo();beta=Math.min(beta,best);if(beta<=alpha)break;}return best;
+ if(game.game_over())return evaluate(ply);
+ if(depth<=0)return quiescence(alpha,beta,maxim,ply);
+ const alphaStart=alpha,betaStart=beta,key=game.fen()+'|'+depth;
+ const cached=transpositionTable.get(key);
+ if(cached){if(cached.flag==='exact')return cached.score;if(cached.flag==='lower')alpha=Math.max(alpha,cached.score);else if(cached.flag==='upper')beta=Math.min(beta,cached.score);if(beta<=alpha)return cached.score;}
+ let ms=orderedMoves();
+ if(cached&&cached.best){ms.sort((a,b)=>(b.san===cached.best?1:0)-(a.san===cached.best?1:0));}
+ if(!ms.length)return evaluate(ply);
+ let best=maxim?-Infinity:Infinity,bestMove=null;
+ for(const m of ms){
+  game.move(m.san);const score=search(depth-1,alpha,beta,!maxim,ply+1);game.undo();
+  if(maxim){if(score>best){best=score;bestMove=m.san;}alpha=Math.max(alpha,best);}
+  else{if(score<best){best=score;bestMove=m.san;}beta=Math.min(beta,best);}
+  if(beta<=alpha)break;
+ }
+ const flag=best<=alphaStart?'upper':best>=betaStart?'lower':'exact';
+ if(transpositionTable.size>45000)transpositionTable.clear();
+ transpositionTable.set(key,{score:best,flag,best:bestMove});
+ return best;
 }
 function bestStrategicMove(depth){
+ transpositionTable.clear();
  const ms=orderedMoves(),maximize=game.turn()==='w';let chosen=null,best=maximize?-Infinity:Infinity,bestScore=best;
  for(const m of ms){
-  game.move(m.san);
-  const score=search(depth-1,-Infinity,Infinity,!maximize,1);
-  game.undo();
+  game.move(m.san);const score=search(depth-1,-Infinity,Infinity,!maximize,1);game.undo();
   if(chosen===null||(maximize?score>best:score<best)){best=score;bestScore=score;chosen=m;}
  }
  return chosen?{move:chosen,score:bestScore}:null;
@@ -252,7 +284,7 @@ function botMove(){
  try{
   const level=$('bot').value,ms=orderedMoves();let chosen=null;
   if(level==='easy')chosen=ms[Math.floor(Math.random()*ms.length)];
-  else{const result=bestStrategicMove(level==='smart'?2:(mobilePerformance?2:3));chosen=result&&result.move;}
+  else{const result=bestStrategicMove(level==='smart'?2:(mobilePerformance?3:4));chosen=result&&result.move;}
   if(chosen)makeMove({from:chosen.from,to:chosen.to,promotion:chosen.promotion});
  }finally{busy=false;}
 }
@@ -269,7 +301,8 @@ $('hint').onclick=()=>{
  if((mode==='ai'&&game.turn()!==human)||claimedDraw||game.game_over()||busy)return;
  const result=bestStrategicMove(mobilePerformance?1:2);
  if(result){const m=result.move,details=m.captured?' · گرفتن مهره حریف':m.promotion?' · ارتقای سرباز':game.in_check()?'':'';
-  $('status').textContent='پیشنهاد محاسبه‌شده: '+m.san+' ('+m.from+' به '+m.to+')'+details;
+  selected=m.from;legal=game.moves({square:m.from,verbose:true});paintLegalSquares();
+  $('status').textContent='پیشنهاد محاسبه‌شده: '+m.san+' ('+m.from+' به '+m.to+')'+details+' · خانه مقصد با رنگ سبز مشخص شده است.';
  }
 };
 try{init3d();rendererPointer();const restored=restoreGame();human=$('human').value;updateModeUI();refresh();if(!restored)saveGame();if(mode==='ai'&&!game.game_over()&&game.turn()!==human)setTimeout(botMove,350);}catch(error){console.error('Prehistoric Chess initialization failed:',error);$('status').textContent='اجرای نمای سه‌بعدی در این مرورگر ممکن نشد. لطفاً با مرورگر به‌روز و پشتیبانی WebGL دوباره تلاش کنید.';}
