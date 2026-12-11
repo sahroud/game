@@ -236,18 +236,23 @@ function search(depth,alpha,beta,maxim,ply=0){
  if(maxim){let best=-Infinity;for(const m of ms){game.move(m.san);best=Math.max(best,search(depth-1,alpha,beta,false,ply+1));game.undo();alpha=Math.max(alpha,best);if(beta<=alpha)break;}return best;}
  let best=Infinity;for(const m of ms){game.move(m.san);best=Math.min(best,search(depth-1,alpha,beta,true,ply+1));game.undo();beta=Math.min(beta,best);if(beta<=alpha)break;}return best;
 }
+function bestStrategicMove(depth){
+ const ms=orderedMoves(),maximize=game.turn()==='w';let chosen=null,best=maximize?-Infinity:Infinity,bestScore=best;
+ for(const m of ms){
+  game.move(m.san);
+  const score=search(depth-1,-Infinity,Infinity,!maximize,1);
+  game.undo();
+  if(chosen===null||(maximize?score>best:score<best)){best=score;bestScore=score;chosen=m;}
+ }
+ return chosen?{move:chosen,score:bestScore}:null;
+}
 function botMove(){
  if(mode!=='ai'||claimedDraw||game.game_over()||game.turn()===human||busy)return;
  busy=true;
  try{
-  const ms=orderedMoves(),level=$('bot').value;let chosen=null;
+  const level=$('bot').value,ms=orderedMoves();let chosen=null;
   if(level==='easy')chosen=ms[Math.floor(Math.random()*ms.length)];
-  else{
-   const depth=level==='smart'?2:(mobilePerformance?2:3),maximize=game.turn()==='w';let best=maximize?-Infinity:Infinity;
-   for(const m of ms){game.move(m.san);const sc=search(depth-1,-Infinity,Infinity,!maximize,1);game.undo();
-    if(chosen===null||(maximize?sc>best:sc<best)){best=sc;chosen=m;}
-   }
-  }
+  else{const result=bestStrategicMove(level==='smart'?2:(mobilePerformance?2:3));chosen=result&&result.move;}
   if(chosen)makeMove({from:chosen.from,to:chosen.to,promotion:chosen.promotion});
  }finally{busy=false;}
 }
@@ -260,7 +265,13 @@ $('bot').addEventListener('change',saveGame);
 $('flip').onclick=()=>{flipped=!flipped;boardGroup.rotation.y+=Math.PI};
 $('resetView').onclick=()=>{boardGroup.rotation.set(0,0,0);camera.position.set(7,10,12);camera.lookAt(0,0,0);flipped=false};
 $('sound').onclick=()=>{audio=!audio;$('sound').textContent=audio?'🔊 صدا روشن':'🔇 صدا خاموش';if(audio)sound('move')};
-$('hint').onclick=()=>{if(mode==='ai'&&game.turn()!==human)return;let m=game.moves({verbose:true});if(m.length){let chosen=m[Math.floor(Math.random()*m.length)];$('status').textContent='یک حرکت قانونی پیشنهادی: '+chosen.san+' ('+chosen.from+' به '+chosen.to+')';}};
+$('hint').onclick=()=>{
+ if((mode==='ai'&&game.turn()!==human)||claimedDraw||game.game_over()||busy)return;
+ const result=bestStrategicMove(mobilePerformance?1:2);
+ if(result){const m=result.move,details=m.captured?' · گرفتن مهره حریف':m.promotion?' · ارتقای سرباز':game.in_check()?'':'';
+  $('status').textContent='پیشنهاد محاسبه‌شده: '+m.san+' ('+m.from+' به '+m.to+')'+details;
+ }
+};
 try{init3d();rendererPointer();const restored=restoreGame();human=$('human').value;updateModeUI();refresh();if(!restored)saveGame();if(mode==='ai'&&!game.game_over()&&game.turn()!==human)setTimeout(botMove,350);}catch(error){console.error('Prehistoric Chess initialization failed:',error);$('status').textContent='اجرای نمای سه‌بعدی در این مرورگر ممکن نشد. لطفاً با مرورگر به‌روز و پشتیبانی WebGL دوباره تلاش کنید.';}
 })();
 </script></body></html>
