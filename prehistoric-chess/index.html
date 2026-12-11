@@ -149,19 +149,66 @@ function pieceMesh(piece,sq){
 }
 function renderPieces(){piecesGroup.clear();objects={};let b=game.board();for(let r=0;r<8;r++)for(let c=0;c<8;c++){let p=b[r][c];if(p){let sq='abcdefgh'[c]+(8-r),o=pieceMesh(p.color==='w'?p.type.toUpperCase():p.type,sq);piecesGroup.add(o);objects[sq]=o;}}}
 function paintLegalSquares(){for(const q of squares){q.material.emissive.setHex(0x000000);q.material.emissiveIntensity=0;}if(selected){const src=squares.find(q=>q.userData.square===selected);if(src){src.material.emissive.setHex(0x4aa86a);src.material.emissiveIntensity=.85;}for(const m of legal){const dst=squares.find(q=>q.userData.square===m.to);if(dst){dst.material.emissive.setHex(m.captured?0xb04435:0x75b95b);dst.material.emissiveIntensity=.8;}}}}
-function refresh(){renderPieces();paintLegalSquares();$('moves').textContent=game.history().map((m,i)=>(i%2===0?Math.floor(i/2)+1+'. ':'')+m.san).join('   ');$('moves').scrollTop=$('moves').scrollHeight;$('status').textContent=game.isCheckmate()?'کیش و مات! '+(game.turn()==='w'?'سیاه':'سفید')+' برنده شد.':game.isDraw()?'بازی مساوی شد.':(game.turn()==='w'?'نوبت سفید':'نوبت سیاه')+(game.inCheck()?' · کیش':'');$('undo').disabled=game.history().length===0}
+function refresh(){renderPieces();paintLegalSquares();$('moves').textContent=game.history().map((m,i)=>(i%2===0?Math.floor(i/2)+1+'. ':'')+m.san).join('   ');$('moves').scrollTop=$('moves').scrollHeight;$('status').textContent=game.in_checkmate()?'کیش و مات! '+(game.turn()==='w'?'سیاه':'سفید')+' برنده شد.':game.in_draw()?'بازی مساوی شد.':(game.turn()==='w'?'نوبت سفید':'نوبت سیاه')+(game.in_check()?' · کیش':'');$('undo').disabled=game.history().length===0}
 function squareAt(e){let rect=renderer.domElement.getBoundingClientRect();pointer.x=(e.clientX-rect.left)/rect.width*2-1;pointer.y=-(e.clientY-rect.top)/rect.height*2+1;raycaster.setFromCamera(pointer,camera);let hits=raycaster.intersectObjects(squares);return hits.length?hits[0].object.userData.square:null}
 function selectSquare(sq){if(!sq||busy)return;let p=game.get(sq);if(selected){let moves=game.moves({square:selected,verbose:true}).filter(m=>m.to===sq);if(moves.length){if(moves.some(m=>m.flags.includes('p'))){promotion(moves);return;}makeMove({from:selected,to:sq});return;}}
 if(p&&p.color===game.turn()&&game.turn()===human){selected=sq;legal=game.moves({square:sq,verbose:true});$('status').textContent='مقصدهای مجاز روشن شدند: '+legal.map(m=>m.to).join('، ');}else{selected=null;legal=[];}paintLegalSquares();}
 function promotion(ms){let el=$('promotion');el.style.display='flex';el.innerHTML='ارتقا: ';for(let type of ['q','r','b','n']){let b=document.createElement('button');b.textContent=names[game.turn()==='w'?type.toUpperCase():type];b.onclick=()=>{el.style.display='none';makeMove({from:selected,to:ms[0].to,promotion:type});};el.appendChild(b)}}
 function saveGame(){try{localStorage.setItem('sahroud-prehistoric-chess-v1',JSON.stringify({moves:game.history(),human:$('human').value,bot:$('bot').value,audio}));}catch(e){}}
 function restoreGame(){try{let raw=localStorage.getItem('sahroud-prehistoric-chess-v1');if(!raw)return false;let d=JSON.parse(raw);if(!d||!Array.isArray(d.moves))return false;game.reset();for(const san of d.moves){if(!game.move(san)){game.reset();return false;}}if(d.human==='w'||d.human==='b')$('human').value=d.human;if(['easy','smart','pro'].includes(d.bot))$('bot').value=d.bot;if(typeof d.audio==='boolean'){audio=d.audio;$('sound').textContent=audio?'🔊 صدا روشن':'🔇 صدا خاموش';}human=$('human').value;return d.moves.length>0;}catch(e){return false;}}
-function squarePosition(sq){return{x:'abcdefgh'.indexOf(sq[0])-3.5,z:8-Number(sq[1])-3.5};}\nfunction startPieceAnimation(from,to,captured){const mover=objects[to];if(mover){const a=squarePosition(from),b=squarePosition(to);mover.position.set(a.x,.04,a.z);pieceAnimations.push({kind:'move',object:mover,from:{x:a.x,z:a.z},to:{x:b.x,z:b.z},start:performance.now(),duration:230});}if(captured){captured.scale.setScalar(1);captured.traverse(o=>{if(o.material){if(Array.isArray(o.material)){o.material=o.material.map(m=>{const c=m.clone();c.transparent=true;return c;});}else{const c=o.material.clone();c.transparent=true;o.material=c;}}});piecesGroup.add(captured);pieceAnimations.push({kind:'capture',object:captured,start:performance.now(),duration:210});}}\nfunction makeMove(m){const captureSquare=(m.flags&&m.flags.includes('e'))?m.to[0]+m.from[1]:m.to,captured=objects[captureSquare]||null;let result=game.move(m);if(!result)return;selected=null;legal=[];sound(result.captured?'capture':game.inCheck()?'check':'move');refresh();startPieceAnimation(m.from,result.to,captured);if(result.captured)cameraShake={start:performance.now(),duration:190,power:.075};saveGame();if(!game.game_over()&&game.turn()!==human)setTimeout(botMove,310);}
+function squarePosition(sq){return{x:'abcdefgh'.indexOf(sq[0])-3.5,z:8-Number(sq[1])-3.5};}
+function startPieceAnimation(from,to,captured){const mover=objects[to];if(mover){const a=squarePosition(from),b=squarePosition(to);mover.position.set(a.x,.04,a.z);pieceAnimations.push({kind:'move',object:mover,from:{x:a.x,z:a.z},to:{x:b.x,z:b.z},start:performance.now(),duration:230});}if(captured){captured.scale.setScalar(1);captured.traverse(o=>{if(o.material){if(Array.isArray(o.material)){o.material=o.material.map(m=>{const c=m.clone();c.transparent=true;return c;});}else{const c=o.material.clone();c.transparent=true;o.material=c;}}});piecesGroup.add(captured);pieceAnimations.push({kind:'capture',object:captured,start:performance.now(),duration:210});}}
+function makeMove(m){const captureSquare=(m.flags&&m.flags.includes('e'))?m.to[0]+m.from[1]:m.to,captured=objects[captureSquare]||null;let result=game.move(m);if(!result)return;selected=null;legal=[];sound(result.captured?'capture':game.in_check()?'check':'move');refresh();startPieceAnimation(m.from,result.to,captured);if(result.captured)cameraShake={start:performance.now(),duration:190,power:.075};saveGame();if(!game.game_over()&&game.turn()!==human)setTimeout(botMove,310);}
 function rendererPointer(){const el=renderer.domElement,active=new Map();let pinchDistance=0,pinching=false;const distance=()=>{const a=[...active.values()];return a.length<2?0:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)};const zoom=f=>{camera.position.multiplyScalar(f);camera.position.y=Math.max(5,Math.min(17,camera.position.y));camera.lookAt(0,0,0)};el.addEventListener('pointerdown',e=>{active.set(e.pointerId,{x:e.clientX,y:e.clientY});if(active.size===2){pinching=true;drag=null;pinchDistance=distance();}else if(active.size===1){drag={x:e.clientX,y:e.clientY,rot:boardGroup.rotation.y,moved:false};}try{el.setPointerCapture(e.pointerId)}catch(_){}});el.addEventListener('pointermove',e=>{if(!active.has(e.pointerId))return;active.set(e.pointerId,{x:e.clientX,y:e.clientY});if(active.size>=2){const d=distance();if(pinchDistance>0&&d>0)zoom(pinchDistance/d);pinchDistance=d;pinching=true;return;}if(!drag)return;let dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>4)drag.moved=true;if(drag.moved){boardGroup.rotation.y=drag.rot+dx*.009;camera.position.y=Math.max(5,Math.min(17,camera.position.y-dy*.025));camera.lookAt(0,0,0)}});const end=e=>{const wasPinching=pinching;active.delete(e.pointerId);if(active.size<2)pinchDistance=0;if(active.size===0){if(drag&&!drag.moved&&!wasPinching)selectSquare(squareAt(e));drag=null;pinching=false;}else if(active.size===1){const p=[...active.values()][0];drag={x:p.x,y:p.y,rot:boardGroup.rotation.y,moved:true};}};el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);el.addEventListener('wheel',e=>zoom(e.deltaY>0?1.06:.94),{passive:true});}
 const val={p:100,n:320,b:330,r:500,q:900,k:20000};
-function score(){let s=0,b=game.board();for(let r=0;r<8;r++)for(let c=0;c<8;c++){let p=b[r][c];if(p){let v=val[p.type]+(p.type==='p'?(p.color==='w'?6-r:r-1)*7:0);s+=(p.color==='w'?v:-v);}}return s}
-function search(depth,alpha,beta,maxim){if(depth===0||game.game_over())return score();let ms=game.moves();if(!ms.length)return score();if(maxim){let best=-Infinity;for(let m of ms){game.move(m);best=Math.max(best,search(depth-1,alpha,beta,false));game.undo();alpha=Math.max(alpha,best);if(beta<=alpha)break;}return best;}else{let best=Infinity;for(let m of ms){game.move(m);best=Math.min(best,search(depth-1,alpha,beta,true));game.undo();beta=Math.min(beta,best);if(beta<=alpha)break;}return best;}}
-function botMove(){if(game.game_over()||game.turn()===human)return;busy=true;let ms=game.moves({verbose:true}),level=$('bot').value,chosen=null;if(level==='easy'){chosen=ms[Math.floor(Math.random()*ms.length)];}else{let depth=level==='smart'?2:3,best=game.turn()==='w'?-Infinity:Infinity;for(let m of ms){game.move(m);let sc=search(depth-1,-Infinity,Infinity,game.turn()==='w');game.undo();if(game.turn()==='w'?sc>best:sc<best){best=sc;chosen=m;}}}if(chosen)makeMove({from:chosen.from,to:chosen.to,promotion:chosen.promotion});busy=false;}
+function evaluate(ply=0){
+ if(game.in_checkmate())return game.turn()==='w'?-100000+ply:100000-ply;
+ if(game.game_over())return 0;
+ let total=0,b=game.board(),pawnFiles={w:Array(8).fill(0),b:Array(8).fill(0)},bishops={w:0,b:0};
+ for(let r=0;r<8;r++)for(let c=0;c<8;c++){const p=b[r][c];if(!p)continue;
+  const advance=p.color==='w'?6-r:r-1,center=3.5-(Math.abs(c-3.5)+Math.abs(r-3.5))/2;
+  let v=val[p.type];
+  if(p.type==='p'){pawnFiles[p.color][c]++;v+=advance*8+center*3;}
+  else if(p.type==='n')v+=center*13;
+  else if(p.type==='b'){v+=center*8;bishops[p.color]++;}
+  else if(p.type==='r')v+=center*2;
+  else if(p.type==='q')v+=center*3;
+  total+=p.color==='w'?v:-v;
+ }
+ for(const color of ['w','b']){
+  let bonus=bishops[color]>=2?24:0;
+  for(let c=0;c<8;c++)if(pawnFiles[color][c]===0)bonus+=8;
+  total+=color==='w'?bonus:-bonus;
+ }
+ return total;
+}
+function orderedMoves(){
+ return game.moves({verbose:true}).sort((a,b)=>{
+  const priority=m=>(m.captured?10*val[m.captured]-val[m.piece]:0)+(m.promotion?val[m.promotion]-val.p:0);
+  return priority(b)-priority(a);
+ });
+}
+function search(depth,alpha,beta,maxim,ply=0){
+ if(depth===0||game.game_over())return evaluate(ply);
+ const ms=orderedMoves();if(!ms.length)return evaluate(ply);
+ if(maxim){let best=-Infinity;for(const m of ms){game.move(m.san);best=Math.max(best,search(depth-1,alpha,beta,false,ply+1));game.undo();alpha=Math.max(alpha,best);if(beta<=alpha)break;}return best;}
+ let best=Infinity;for(const m of ms){game.move(m.san);best=Math.min(best,search(depth-1,alpha,beta,true,ply+1));game.undo();beta=Math.min(beta,best);if(beta<=alpha)break;}return best;
+}
+function botMove(){
+ if(game.game_over()||game.turn()===human)return;
+ busy=true;
+ try{
+  const ms=orderedMoves(),level=$('bot').value;let chosen=null;
+  if(level==='easy')chosen=ms[Math.floor(Math.random()*ms.length)];
+  else{
+   const depth=level==='smart'?2:3,maximize=game.turn()==='w';let best=maximize?-Infinity:Infinity;
+   for(const m of ms){game.move(m.san);const sc=search(depth-1,-Infinity,Infinity,!maximize,1);game.undo();
+    if(chosen===null||(maximize?sc>best:sc<best)){best=sc;chosen=m;}
+   }
+  }
+  if(chosen)makeMove({from:chosen.from,to:chosen.to,promotion:chosen.promotion});
+ }finally{busy=false;}
+}
 $('new').onclick=()=>{game.reset();human=$('human').value;selected=null;legal=[];busy=false;refresh();saveGame();if(human==='b')setTimeout(botMove,350)};
 $('undo').onclick=()=>{if(game.history().length){game.undo();if(game.turn()!==human)game.undo();selected=null;legal=[];refresh();saveGame();}};
 $('human').addEventListener('change',()=>{human=$('human').value;game.reset();selected=null;legal=[];refresh();saveGame();if(human==='b')setTimeout(botMove,350)});
