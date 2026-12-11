@@ -225,10 +225,15 @@ function evaluate(ply=0){
  return total;
 }
 function orderedMoves(){
- return game.moves({verbose:true}).sort((a,b)=>{
-  const priority=m=>(m.captured?10*val[m.captured]-val[m.piece]:0)+(m.promotion?val[m.promotion]-val.p:0);
-  return priority(b)-priority(a);
- });
+ const center=sq=>3.5-(Math.abs('abcdefgh'.indexOf(sq[0])-3.5)+Math.abs(Number(sq[1])-4.5))/2;
+ const priority=m=>{
+  const capture=m.captured?10*val[m.captured]-val[m.piece]:0;
+  const promotion=m.promotion?val[m.promotion]-val.p:0;
+  const development=(center(m.to)-center(m.from))*({n:18,b:12,p:4,r:2,q:2,k:1}[m.piece]||1);
+  const castle=m.flags.includes('k')||m.flags.includes('q')?45:0;
+  return capture+promotion+development+castle;
+ };
+ return game.moves({verbose:true}).sort((a,b)=>priority(b)-priority(a));
 }
 const transpositionTable=new Map();
 function quiescence(alpha,beta,maxim,ply=0){
