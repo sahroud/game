@@ -1,0 +1,12 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'ir.sahroud.tankkingdom'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'ir.sahroud.tankkingdom'
+        minSdk 23
+        targetSdk 34
+        versionCode 1
+        versionName '1.0.0'
+    }
+}
