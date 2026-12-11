@@ -231,7 +231,7 @@ function botMove(){
 }
 $('new').onclick=()=>{updateModeUI();human=$('human').value;game.reset();claimedDraw=false;selected=null;legal=[];busy=false;pieceAnimations=[];refresh();saveGame();if(mode==='ai'&&human==='b')setTimeout(botMove,350)};
 $('claimDraw').onclick=()=>{if(canClaimDraw()&&(mode==='local'||game.turn()===human)){claimedDraw=true;selected=null;legal=[];refresh();saveGame();}};
-$('undo').onclick=()=>{if(game.history().length){game.undo();if(mode==='ai'&&game.history().length&&game.turn()!==human)game.undo();claimedDraw=false;selected=null;legal=[];$('promotion').style.display='none';refresh();saveGame();}};
+$('undo').onclick=()=>{if(claimedDraw){claimedDraw=false;refresh();saveGame();return;}if(game.history().length){game.undo();if(mode==='ai'&&game.history().length&&game.turn()!==human)game.undo();claimedDraw=false;selected=null;legal=[];$('promotion').style.display='none';refresh();saveGame();}};
 $('mode').addEventListener('change',()=>{updateModeUI();game.reset();claimedDraw=false;human=$('human').value;selected=null;legal=[];pieceAnimations=[];refresh();saveGame();if(mode==='ai'&&human==='b')setTimeout(botMove,350)});
 $('human').addEventListener('change',()=>{human=$('human').value;if(mode==='ai'){game.reset();claimedDraw=false;selected=null;legal=[];pieceAnimations=[];refresh();saveGame();if(human==='b')setTimeout(botMove,350);}});
 $('bot').addEventListener('change',saveGame);
