@@ -31,6 +31,56 @@ jobs:
         with:
           ref: ali
           path: site
+      - name: Validate prehistoric chess code and official rule cases
+        run: |
+          node - <<'NODE'
+          const fs = require('node:fs');
+          const vm = require('node:vm');
+          const assert = require('node:assert/strict');
+          const html = fs.readFileSync('site/prehistoric-chess/index.html', 'utf8');
+          const scripts = [...html.matchAll(/<script\b(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)];
+          assert.ok(scripts.length, 'Inline game script is missing');
+          new vm.Script(scripts[scripts.length - 1][1], { filename: 'prehistoric-chess/index.html' });
+          const { Chess } = require('./site/prehistoric-chess/vendor/chess.js');
+          let g = new Chess();
+          assert.equal(g.moves().length, 20, 'Starting position must have 20 legal moves');
+          g.move('f3'); g.move('e5'); g.move('g4'); g.move('Qh4#');
+          assert.ok(g.in_checkmate(), 'Fool\'s mate must be detected');
+
+          g = new Chess('r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1');
+          const castles = g.moves({ verbose: true }).filter(m => m.flags.includes('k') || m.flags.includes('q'));
+          assert.equal(castles.length, 2, 'Both castling directions must be legal');
+          g.move('O-O');
+          assert.equal(g.get('f1').type, 'r', 'Kingside castling must move the rook');
+
+          g = new Chess('4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 1');
+          assert.ok(g.moves({ verbose: true }).some(m => m.san === 'exd6' && m.flags.includes('e')), 'En passant must be legal');
+          g.move('exd6');
+          assert.equal(g.get('d5'), null, 'En passant must remove the captured pawn');
+
+          g = new Chess('4k3/P7/8/8/8/8/8/4K3 w - - 0 1');
+          assert.deepEqual(g.moves({ verbose: true }).filter(m => m.from === 'a7' && m.to === 'a8').map(m => m.promotion).sort(), ['b','n','q','r'], 'All four promotion choices must exist');
+
+          g = new Chess('4k3/8/8/8/8/8/8/4K3 w - - 99 50');
+          g.move({ from: 'e1', to: 'd1' });
+          assert.equal(Number(g.fen().split(' ')[4]), 100, '50-move claim threshold must be recorded');
+          assert.equal(g.in_draw(), false, '50-move draw is claimable, not automatic');
+          assert.equal(g.game_over(), false, 'Game must continue until a claim is made');
+
+          g = new Chess('4k3/8/8/8/8/8/8/4K3 w - - 149 75');
+          g.move({ from: 'e1', to: 'd1' });
+          assert.equal(g.in_draw(), true, '75-move draw must be automatic');
+
+          g = new Chess();
+          for (let i=0;i<2;i++) for (const san of ['Nf3','Nf6','Ng1','Ng8']) g.move(san);
+          assert.equal(g.in_threefold_repetition(), true, 'Threefold repetition must be claimable');
+          assert.equal(g.in_draw(), false, 'Threefold repetition must not be automatic');
+          g = new Chess();
+          for (let i=0;i<4;i++) for (const san of ['Nf3','Nf6','Ng1','Ng8']) g.move(san);
+          assert.equal(g.in_fivefold_repetition(), true, 'Fivefold repetition must be automatic');
+          assert.equal(g.game_over(), true, 'Fivefold repetition must end the game');
+          console.log('Chess syntax and rule checks passed.');
+          NODE
       - name: Checkout e-books (book branch)
         uses: actions/checkout@v4
         with:
