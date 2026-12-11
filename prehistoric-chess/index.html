@@ -48,7 +48,7 @@ footer{text-align:center;padding:14px;color:#9eaa9f;font-size:11px}
 (()=>{
 const $=id=>document.getElementById(id), sceneEl=$('scene');
 if(!window.THREE||!window.Chess){$('status').textContent='کتابخانه‌های همراه بازی بارگذاری نشدند. پوشه vendor را بررسی کنید و صفحه را دوباره بارگذاری کنید.';return;}
-const game=new Chess();const mobilePerformance=matchMedia('(pointer:coarse)').matches||innerWidth<700;let renderer,camera,world,boardGroup,piecesGroup,selected=null,legal=[],objects={},history=[],human='w',mode='ai',busy=false,flipped=false,claimedDraw=false;
+const game=new Chess();const mobilePerformance=matchMedia('(pointer:coarse)').matches||innerWidth<700;let renderer,camera,world,boardGroup,piecesGroup,selected=null,legal=[],objects={},history=[],human='w',mode='ai',busy=false,botThinkId=0,flipped=false,claimedDraw=false;
 let audio=true,audioCtx=null,drag=null,raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2(),squares=[],pieceAnimations=[],fireLights=[],cameraShake=null,shakeOffset={x:0,y:0,z:0};
 const names={K:'🗿',Q:'🪓',R:'🪨',B:'🦣',N:'🦖',P:'🧑‍🦯',k:'🗿',q:'🪓',r:'🪨',b:'🦣',n:'🦖',p:'🧑‍🦯'};
 function sound(type){if(!audio)return;try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();let o=audioCtx.createOscillator(),g=audioCtx.createGain();o.connect(g);g.connect(audioCtx.destination);let t=audioCtx.currentTime;o.type=type==='capture'?'sawtooth':'triangle';o.frequency.setValueAtTime(type==='capture'?240:type==='check'?620:420,t);o.frequency.exponentialRampToValueAtTime(type==='capture'?65:220,t+.22);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(type==='capture'?.14:.07,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+.28);o.start(t);o.stop(t+.3);if(type==='capture'){let n=audioCtx.createOscillator(),ng=audioCtx.createGain();n.connect(ng);ng.connect(audioCtx.destination);n.type='square';n.frequency.setValueAtTime(900,t);n.frequency.exponentialRampToValueAtTime(130,t+.16);ng.gain.setValueAtTime(.035,t);ng.gain.exponentialRampToValueAtTime(.0001,t+.18);n.start(t);n.stop(t+.2)}}catch(e){}}
@@ -284,22 +284,22 @@ function bestStrategicMove(depth){
 async function botMove(){
  if(mode!=='ai'||claimedDraw||game.game_over()||game.turn()===human||busy)return;
  busy=true;
- const positionBeforeThink=game.fen();
+ const thinkId=++botThinkId,positionBeforeThink=game.fen();
  try{
   $('status').textContent='رایانه در حال تحلیل حرکت‌هاست…';
   await new Promise(resolve=>requestAnimationFrame(()=>resolve()));
-  if(mode!=='ai'||claimedDraw||game.game_over()||game.turn()===human||game.fen()!==positionBeforeThink)return;
+  if(thinkId!==botThinkId||mode!=='ai'||claimedDraw||game.game_over()||game.turn()===human||game.fen()!==positionBeforeThink)return;
   const level=$('bot').value,ms=orderedMoves();let chosen=null;
   if(level==='easy')chosen=ms[Math.floor(Math.random()*ms.length)];
   else{const result=bestStrategicMove(level==='smart'?2:(mobilePerformance?3:4));chosen=result&&result.move;}
   if(chosen&&game.fen()===positionBeforeThink)makeMove({from:chosen.from,to:chosen.to,promotion:chosen.promotion});
- }finally{busy=false;}
+ }finally{if(thinkId===botThinkId)busy=false;}
 }
-$('new').onclick=()=>{updateModeUI();human=$('human').value;game.reset();claimedDraw=false;selected=null;legal=[];busy=false;pieceAnimations=[];refresh();saveGame();if(mode==='ai'&&human==='b')setTimeout(botMove,350)};
-$('claimDraw').onclick=()=>{if(canClaimDraw()&&(mode==='local'||game.turn()===human)){claimedDraw=true;selected=null;legal=[];refresh();saveGame();}};
-$('undo').onclick=()=>{if(claimedDraw){claimedDraw=false;refresh();saveGame();return;}if(game.history().length){game.undo();if(mode==='ai'&&game.history().length&&game.turn()!==human)game.undo();claimedDraw=false;selected=null;legal=[];$('promotion').style.display='none';refresh();saveGame();}};
-$('mode').addEventListener('change',()=>{updateModeUI();game.reset();claimedDraw=false;human=$('human').value;selected=null;legal=[];pieceAnimations=[];refresh();saveGame();if(mode==='ai'&&human==='b')setTimeout(botMove,350)});
-$('human').addEventListener('change',()=>{human=$('human').value;if(mode==='ai'){game.reset();claimedDraw=false;selected=null;legal=[];pieceAnimations=[];refresh();saveGame();if(human==='b')setTimeout(botMove,350);}});
+$('new').onclick=()=>{botThinkId++;busy=false;updateModeUI();human=$('human').value;game.reset();claimedDraw=false;selected=null;legal=[];busy=false;pieceAnimations=[];refresh();saveGame();if(mode==='ai'&&human==='b')setTimeout(botMove,350)};
+$('claimDraw').onclick=()=>{if(canClaimDraw()&&(mode==='local'||game.turn()===human)){botThinkId++;busy=false;claimedDraw=true;selected=null;legal=[];refresh();saveGame();}};
+$('undo').onclick=()=>{botThinkId++;busy=false;if(claimedDraw){claimedDraw=false;refresh();saveGame();return;}if(game.history().length){game.undo();if(mode==='ai'&&game.history().length&&game.turn()!==human)game.undo();claimedDraw=false;selected=null;legal=[];$('promotion').style.display='none';refresh();saveGame();}};
+$('mode').addEventListener('change',()=>{botThinkId++;busy=false;updateModeUI();game.reset();claimedDraw=false;human=$('human').value;selected=null;legal=[];pieceAnimations=[];refresh();saveGame();if(mode==='ai'&&human==='b')setTimeout(botMove,350)});
+$('human').addEventListener('change',()=>{botThinkId++;busy=false;human=$('human').value;if(mode==='ai'){game.reset();claimedDraw=false;selected=null;legal=[];pieceAnimations=[];refresh();saveGame();if(human==='b')setTimeout(botMove,350);}});
 $('bot').addEventListener('change',saveGame);
 $('flip').onclick=()=>{flipped=!flipped;boardGroup.rotation.y+=Math.PI};
 $('resetView').onclick=()=>{boardGroup.rotation.set(0,0,0);camera.position.set(7,10,12);camera.lookAt(0,0,0);flipped=false};
