@@ -259,7 +259,7 @@ function quiescence(alpha,beta,maxim,ply=0){
 function search(depth,alpha,beta,maxim,ply=0){
  if(game.game_over())return evaluate(ply);
  if(depth<=0)return quiescence(alpha,beta,maxim,ply);
- const alphaStart=alpha,betaStart=beta,key=game.fen()+'|'+depth;
+ const alphaStart=alpha,betaStart=beta,key=game.fen()+'|'+depth+'|'+ply;
  const cached=transpositionTable.get(key);
  if(cached){if(cached.flag==='exact')return cached.score;if(cached.flag==='lower')alpha=Math.max(alpha,cached.score);else if(cached.flag==='upper')beta=Math.min(beta,cached.score);if(beta<=alpha)return cached.score;}
  let ms=orderedMoves();
