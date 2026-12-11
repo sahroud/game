@@ -61,8 +61,63 @@ for(let r=0;r<8;r++)for(let c=0;c<8;c++){let m=new THREE.Mesh(new THREE.BoxGeome
 camera.lookAt(0,0,0);resize();window.addEventListener('resize',resize);animate();renderPieces();}
 function resize(){if(!renderer)return;let w=sceneEl.clientWidth,h=sceneEl.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
 function animate(){requestAnimationFrame(animate);if(pieceAnimations.length){const now=performance.now();pieceAnimations=pieceAnimations.filter(a=>{let t=Math.min(1,(now-a.start)/a.duration),ease=1-Math.pow(1-t,3);if(a.kind==='move'){a.object.position.x=a.from.x+(a.to.x-a.from.x)*ease;a.object.position.z=a.from.z+(a.to.z-a.from.z)*ease;a.object.position.y=.04+Math.sin(Math.PI*t)*.22;}else{a.object.scale.setScalar(Math.max(.001,1-ease));a.object.traverse(o=>{if(o.material){const mats=Array.isArray(o.material)?o.material:[o.material];mats.forEach(m=>{m.opacity=1-ease;m.transparent=true;});}});}if(t>=1){if(a.kind==='capture')piecesGroup.remove(a.object);else a.object.position.set(a.to.x,.04,a.to.z);return false;}return true;});}if(renderer)renderer.render(world,camera)}
-function makeLabel(txt,color){let c=document.createElement('canvas');c.width=128;c.height=128;let x=c.getContext('2d');x.fillStyle=color;x.beginPath();x.arc(64,64,56,0,Math.PI*2);x.fill();x.font='76px serif';x.textAlign='center';x.textBaseline='middle';x.fillText(txt,64,67);let tex=new THREE.CanvasTexture(c);let mat=new THREE.SpriteMaterial({map:tex,transparent:true});let s=new THREE.Sprite(mat);s.scale.set(.72,.72,1);return s}
-function pieceMesh(piece,sq){let group=new THREE.Group(),white=piece===piece.toUpperCase(),col=white?0xb58a50:0x343b32;let base=new THREE.Mesh(new THREE.CylinderGeometry(.28,.34,.18,12),new THREE.MeshStandardMaterial({color:col,roughness:.8}));base.position.y=.12;base.castShadow=true;group.add(base);let body=new THREE.Mesh(new THREE.CylinderGeometry(.16,.24,.48,10),new THREE.MeshStandardMaterial({color:white?0xc6a06a:0x50564a,roughness:.9}));body.position.y=.42;body.castShadow=true;group.add(body);let head=makeLabel(names[piece],white?'#a77b42':'#38453a');head.position.y=.93;group.add(head);let colIndex='abcdefgh'.indexOf(sq[0]),row=8-Number(sq[1]);group.position.set(colIndex-3.5,.04,row-3.5);group.userData={square:sq,piece};return group}
+function pieceMesh(piece,sq){
+ const group=new THREE.Group(),white=piece===piece.toUpperCase();
+ const stone=new THREE.MeshStandardMaterial({color:white?0xc6a06a:0x454d43,roughness:.88});
+ const dark=new THREE.MeshStandardMaterial({color:white?0x80552f:0x242d28,roughness:.92});
+ const accent=new THREE.MeshStandardMaterial({color:white?0xe0bd78:0x8b987d,roughness:.78});
+ const ivory=new THREE.MeshStandardMaterial({color:white?0xf0dfb8:0xb8b59b,roughness:.62});
+ const add=(geo,mat,x,y,z,rx=0,ry=0,rz=0)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.rotation.set(rx,ry,rz);m.castShadow=true;m.receiveShadow=true;group.add(m);return m;};
+ const sph=(x,y,z,sx,sy,sz,mat)=>{const m=add(new THREE.SphereGeometry(1,9,7),mat,x,y,z);m.scale.set(sx,sy,sz);return m;};
+ const cyl=(x,y,z,rt,rb,h,mat,rz=0,seg=8)=>add(new THREE.CylinderGeometry(rt,rb,h,seg),mat,x,y,z,0,0,rz);
+ // Shared carved-stone plinth
+ cyl(0,.09,0,.32,.36,.16,dark,0,10);cyl(0,.19,0,.29,.31,.08,accent,0,10);
+ const type=piece.toLowerCase();
+ if(type==='r'){
+   // Stone watchtower with crenellations
+   cyl(0,.48,0,.25,.28,.52,stone,0,8);cyl(0,.77,0,.31,.31,.12,dark,0,8);
+   for(let i=0;i<4;i++){const a=i*Math.PI/2;add(new THREE.BoxGeometry(.13,.2,.13),accent,Math.cos(a)*.22,.91,Math.sin(a)*.22);}
+   add(new THREE.BoxGeometry(.12,.22,.12),dark,0,.91,0);
+ }else if(type==='b'){
+   // Mammoth: barrel body, domed head, trunk and curved ivory tusks
+   sph(0,.48,0,.28,.27,.36,stone);sph(0,.67,-.23,.22,.23,.22,accent);
+   sph(-.2,.65,-.18,.12,.17,.08,dark);sph(.2,.65,-.18,.12,.17,.08,dark);
+   cyl(0,.47,-.43,.075,.095,.34,stone,.12,8);
+   for(const side of [-1,1]){const tusk=add(new THREE.CylinderGeometry(.018,.075,.38,7),ivory,side*.13,.47,-.38,side*.48,0,side*.18);tusk.position.y=.48;}
+   for(const side of [-1,1])cyl(side*.16,.2,.1,.07,.08,.2,dark,0,7);
+ }else if(type==='n'){
+   // Running dinosaur silhouette: long body, neck, head and sweeping tail
+   sph(0,.45,.02,.22,.19,.38,stone);
+   add(new THREE.ConeGeometry(.095,.48,7),dark,0,.43,.42,Math.PI/2,0,0);
+   cyl(.02,.69,-.2,.075,.11,.38,accent,-.48,7);
+   sph(.04,.88,-.34,.14,.12,.18,stone);
+   sph(.15,.91,-.44,.025,.025,.025,ivory);
+   for(const side of [-1,1]){cyl(side*.12,.2,.03,.045,.055,.25,dark,side*.22,6);sph(side*.12,.09,.02,.07,.06,.09,accent);}
+ }else{
+   // Prehistoric human figures: carved body, head, arms and legs
+   cyl(0,.42,0,.12,.17,.38,stone,0,8);
+   sph(0,.72,0,.14,.15,.14,accent);
+   for(const side of [-1,1]){
+     cyl(side*.19,.43,0,.045,.055,.31,stone,side*.48,7);
+     cyl(side*.09,.18,.015,.055,.065,.22,dark,side*.12,7);
+   }
+   if(type==='k'){
+     cyl(0,.89,0,.19,.13,.09,dark,0,7);
+     for(const side of [-1,1])add(new THREE.ConeGeometry(.045,.27,6),accent,side*.13,1.08,0,0,0,side*.38);
+     sph(0,.99,0,.06,.07,.06,ivory);
+   }else if(type==='q'){
+     // Hunter's feather crest and upright spear
+     add(new THREE.ConeGeometry(.08,.27,6),accent,-.04,.98,0,0,0,-.18);
+     cyl(.28,.65,.02,.018,.025,.82,dark,0,6);
+     add(new THREE.ConeGeometry(.055,.16,6),ivory,.28,1.13,.02,0,0,0);
+   }else{
+     // Small primitive human with a simple hide cap
+     sph(0,.84,0,.16,.07,.15,dark);
+   }
+ }
+ const colIndex='abcdefgh'.indexOf(sq[0]),row=8-Number(sq[1]);
+ group.position.set(colIndex-3.5,.04,row-3.5);group.userData={square:sq,piece};return group;
+}
 function renderPieces(){piecesGroup.clear();objects={};let b=game.board();for(let r=0;r<8;r++)for(let c=0;c<8;c++){let p=b[r][c];if(p){let sq='abcdefgh'[c]+(8-r),o=pieceMesh(p.color==='w'?p.type.toUpperCase():p.type,sq);piecesGroup.add(o);objects[sq]=o;}}}
 function paintLegalSquares(){for(const q of squares){q.material.emissive.setHex(0x000000);q.material.emissiveIntensity=0;}if(selected){const src=squares.find(q=>q.userData.square===selected);if(src){src.material.emissive.setHex(0x4aa86a);src.material.emissiveIntensity=.85;}for(const m of legal){const dst=squares.find(q=>q.userData.square===m.to);if(dst){dst.material.emissive.setHex(m.captured?0xb04435:0x75b95b);dst.material.emissiveIntensity=.8;}}}}
 function refresh(){renderPieces();paintLegalSquares();$('moves').textContent=game.history().map((m,i)=>(i%2===0?Math.floor(i/2)+1+'. ':'')+m.san).join('   ');$('moves').scrollTop=$('moves').scrollHeight;$('status').textContent=game.isCheckmate()?'کیش و مات! '+(game.turn()==='w'?'سیاه':'سفید')+' برنده شد.':game.isDraw()?'بازی مساوی شد.':(game.turn()==='w'?'نوبت سفید':'نوبت سیاه')+(game.inCheck()?' · کیش':'');$('undo').disabled=game.history().length===0}
