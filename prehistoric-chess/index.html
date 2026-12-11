@@ -279,12 +279,21 @@ function search(depth,alpha,beta,maxim,ply=0){
 }
 function bestStrategicMove(depth){
  transpositionTable.clear();
- const ms=orderedMoves(),maximize=game.turn()==='w';let chosen=null,best=maximize?-Infinity:Infinity,bestScore=best;
+ const ms=orderedMoves(),maximize=game.turn()==='w';
+ let chosen=null,best=maximize?-Infinity:Infinity,alpha=-Infinity,beta=Infinity;
  for(const m of ms){
-  game.move(m.san);const score=search(depth-1,-Infinity,Infinity,!maximize,1);game.undo();
-  if(chosen===null||(maximize?score>best:score<best)){best=score;bestScore=score;chosen=m;}
+  game.move(m.san);
+  let score;
+  try{score=search(depth-1,alpha,beta,!maximize,1);}
+  finally{game.undo();}
+  if(chosen===null||(maximize?score>best:score<best)){best=score;chosen=m;}
+  // Keep the root search window across candidate moves. This enables
+  // alpha-beta pruning between alternatives instead of restarting every
+  // candidate with an unrestricted window.
+  if(maximize)alpha=Math.max(alpha,best);
+  else beta=Math.min(beta,best);
  }
- return chosen?{move:chosen,score:bestScore}:null;
+ return chosen?{move:chosen,score:best}:null;
 }
 async function botMove(){
  if(mode!=='ai'||claimedDraw||game.game_over()||game.turn()===human||busy)return;
