@@ -827,43 +827,31 @@ var Chess = function(fen) {
     return false
   }
 
-  function in_threefold_repetition() {
-    /* TODO: while this function is fine for casual use, a better
-     * implementation would use a Zobrist key (instead of FEN). the
-     * Zobrist key would be maintained in the make_move/undo_move functions,
-     * avoiding the costly that we do below.
-     */
+  function repetition_count_reached(required) {
     var moves = []
     var positions = {}
-    var repetition = false
-
+    var reached = false
     while (true) {
       var move = undo_move()
       if (!move) break
       moves.push(move)
     }
-
     while (true) {
-      /* remove the last two fields in the FEN string, they're not needed
-       * when checking for draw by rep */
-      var fen = generate_fen()
-        .split(' ')
-        .slice(0, 4)
-        .join(' ')
-
-      /* has the position occurred three or move times */
+      var fen = generate_fen().split(' ').slice(0, 4).join(' ')
       positions[fen] = fen in positions ? positions[fen] + 1 : 1
-      if (positions[fen] >= 3) {
-        repetition = true
-      }
-
-      if (!moves.length) {
-        break
-      }
+      if (positions[fen] >= required) reached = true
+      if (!moves.length) break
       make_move(moves.pop())
     }
+    return reached
+  }
 
-    return repetition
+  function in_threefold_repetition() {
+    return repetition_count_reached(3)
+  }
+
+  function in_fivefold_repetition() {
+    return repetition_count_reached(5)
   }
 
   function push(move) {
@@ -1319,10 +1307,10 @@ var Chess = function(fen) {
 
     in_draw: function() {
       return (
-        half_moves >= 100 ||
+        half_moves >= 150 ||
         in_stalemate() ||
         insufficient_material() ||
-        in_threefold_repetition()
+        in_fivefold_repetition()
       )
     },
 
@@ -1334,13 +1322,17 @@ var Chess = function(fen) {
       return in_threefold_repetition()
     },
 
+    in_fivefold_repetition: function() {
+      return in_fivefold_repetition()
+    },
+
     game_over: function() {
       return (
-        half_moves >= 100 ||
         in_checkmate() ||
+        half_moves >= 150 ||
         in_stalemate() ||
         insufficient_material() ||
-        in_threefold_repetition()
+        in_fivefold_repetition()
       )
     },
 
