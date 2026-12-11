@@ -8,6 +8,7 @@ on:
       - 'hamle-tasi/**'
       - 'book/**'
       - 'pardis/**'
+      - 'prehistoric-chess/**'
       - 'tank2.html'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
