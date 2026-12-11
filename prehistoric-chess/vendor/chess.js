@@ -783,6 +783,7 @@ var Chess = function(fen) {
   function insufficient_material() {
     var pieces = {}
     var bishops = []
+    var knights = { w: 0, b: 0 }
     var num_pieces = 0
     var sq_color = 0
 
@@ -799,6 +800,9 @@ var Chess = function(fen) {
         if (piece.type === BISHOP) {
           bishops.push(sq_color)
         }
+        if (piece.type === KNIGHT) {
+          knights[piece.color]++
+        }
         num_pieces++
       }
     }
@@ -811,6 +815,13 @@ var Chess = function(fen) {
       num_pieces === 3 &&
       (pieces[BISHOP] === 1 || pieces[KNIGHT] === 1)
     ) {
+      return true
+    } else if (
+      num_pieces === 4 &&
+      pieces[KNIGHT] === 2 &&
+      ((knights.w === 2 && knights.b === 0) || (knights.b === 2 && knights.w === 0))
+    ) {
+      /* k + two knights vs. bare king: no legal series can produce mate */
       return true
     } else if (num_pieces === pieces[BISHOP] + 2) {
       /* kb vs. kb where any number of bishops are all on the same color */
