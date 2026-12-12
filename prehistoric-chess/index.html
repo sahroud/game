@@ -105,6 +105,7 @@ function pieceMesh(piece,sq){
   }else if(type==='b'){
     // Mammoth with heavy body, ears, domed skull, trunk and curved tusks.
     sph(0,.47,.02,.30,.27,.38,stone);sph(0,.68,-.22,.23,.24,.23,accent);sph(0,.51,.30,.20,.16,.13,dark);
+    for(let i=0;i<5;i++)sph(-.20+i*.10,.69,.22,.075,.11,.11,accent);
     for(const side of [-1,1]){
       sph(side*.235,.65,-.18,.13,.16,.075,dark);
       sph(side*.13,.47,.23,.09,.16,.09,dark);
@@ -141,7 +142,8 @@ function pieceMesh(piece,sq){
     cyl(0,.34,0,.19,.19,.055,dark,0,10);cyl(0,.31,-.015,.205,.205,.035,accent,0,10);
     for(let i=0;i<7;i++){const a=i*Math.PI*2/7;add(new THREE.ConeGeometry(.045,.13,5),accent,Math.cos(a)*.14,.27,Math.sin(a)*.14,0,0,a);}
     if(type==='k'){
-      // Tribal chief's antler crown and chest medallion.
+      // Tribal chief's antler crown, layered fur mantle and chest medallion.
+      sph(0,.59,.13,.23,.12,.10,dark);for(const side of [-1,1])sph(side*.18,.58,.04,.10,.12,.13,accent);
       cyl(0,.88,0,.18,.14,.075,dark,0,7);
       for(const side of [-1,1]){
         cyl(side*.105,1.02,0,.035,.055,.22,ivory,side*.18,6);
@@ -150,6 +152,7 @@ function pieceMesh(piece,sq){
       sph(0,.94,-.15,.045,.045,.025,ivory);
     }else if(type==='q'){
       // Senior huntress with feather crest, spear and flint blade.
+      for(let i=0;i<3;i++){const feather=add(new THREE.ConeGeometry(.055,.34,7),i%2?ivory:accent,-.12+i*.10,1.03,.015,0,0,(i-1)*.28);feather.scale.x=.72;}
       add(new THREE.ConeGeometry(.075,.28,6),accent,-.04,.99,0,0,0,-.18);
       cyl(.29,.64,.035,.018,.025,.86,dark,0,6);
       add(new THREE.ConeGeometry(.06,.19,5),ivory,.29,1.16,.035,0,0,0);
@@ -157,6 +160,7 @@ function pieceMesh(piece,sq){
       sph(-.12,.91,-.02,.035,.09,.035,accent);
     }else{
       // Foot soldier with hide hood and a small hand axe.
+      sph(-.16,.54,.04,.10,.16,.11,accent);
       sph(0,.84,-.005,.16,.075,.15,dark);
       cyl(.24,.62,-.015,.018,.022,.36,dark,0,6);
       add(new THREE.BoxGeometry(.12,.14,.045),ivory,.24,.81,-.015,0,0,-.35);
