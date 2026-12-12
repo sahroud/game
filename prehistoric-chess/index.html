@@ -311,11 +311,11 @@ async function botMove(){
   if(chosen&&game.fen()===positionBeforeThink)makeMove({from:chosen.from,to:chosen.to,promotion:chosen.promotion});
  }finally{if(thinkId===botThinkId)busy=false;}
 }
-$('new').onclick=()=>{botThinkId++;busy=false;updateModeUI();human=$('human').value;game.reset();claimedDraw=false;selected=null;legal=[];busy=false;pieceAnimations=[];refresh();saveGame();if(mode==='ai'&&human==='b')setTimeout(botMove,350)};
-$('claimDraw').onclick=()=>{if(canClaimDraw()&&(mode==='local'||game.turn()===human)){botThinkId++;busy=false;claimedDraw=true;selected=null;legal=[];refresh();saveGame();}};
+$('new').onclick=()=>{botThinkId++;busy=false;$('promotion').style.display='none';updateModeUI();human=$('human').value;game.reset();claimedDraw=false;selected=null;legal=[];busy=false;pieceAnimations=[];refresh();saveGame();if(mode==='ai'&&human==='b')setTimeout(botMove,350)};
+$('claimDraw').onclick=()=>{if(canClaimDraw()&&(mode==='local'||game.turn()===human)){botThinkId++;busy=false;$('promotion').style.display='none';claimedDraw=true;selected=null;legal=[];refresh();saveGame();}};
 $('undo').onclick=()=>{botThinkId++;busy=false;pieceAnimations=[];cameraShake=null;shakeOffset={x:0,y:0,z:0};if(claimedDraw){claimedDraw=false;refresh();saveGame();return;}if(game.history().length){game.undo();if(mode==='ai'&&game.history().length&&game.turn()!==human)game.undo();claimedDraw=false;selected=null;legal=[];$('promotion').style.display='none';refresh();saveGame();}};
-$('mode').addEventListener('change',()=>{botThinkId++;busy=false;updateModeUI();game.reset();claimedDraw=false;human=$('human').value;selected=null;legal=[];pieceAnimations=[];refresh();saveGame();if(mode==='ai'&&human==='b')setTimeout(botMove,350)});
-$('human').addEventListener('change',()=>{botThinkId++;busy=false;human=$('human').value;if(mode==='ai'){game.reset();claimedDraw=false;selected=null;legal=[];pieceAnimations=[];refresh();saveGame();if(human==='b')setTimeout(botMove,350);}});
+$('mode').addEventListener('change',()=>{botThinkId++;busy=false;$('promotion').style.display='none';updateModeUI();game.reset();claimedDraw=false;human=$('human').value;selected=null;legal=[];pieceAnimations=[];refresh();saveGame();if(mode==='ai'&&human==='b')setTimeout(botMove,350)});
+$('human').addEventListener('change',()=>{botThinkId++;busy=false;$('promotion').style.display='none';human=$('human').value;if(mode==='ai'){game.reset();claimedDraw=false;selected=null;legal=[];pieceAnimations=[];refresh();saveGame();if(human==='b')setTimeout(botMove,350);}});
 $('bot').addEventListener('change',saveGame);
 $('flip').onclick=()=>{flipped=!flipped;boardGroup.rotation.y+=Math.PI};
 $('resetView').onclick=()=>{boardGroup.rotation.set(0,0,0);camera.position.set(7,10,12);camera.lookAt(0,0,0);flipped=false};
