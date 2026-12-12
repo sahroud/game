@@ -43,7 +43,7 @@ jobs:
           new vm.Script(scripts[scripts.length - 1][1], { filename: 'prehistoric-chess/index.html' });
           assert.match(html, /if\(e\.type==='pointerup'&&drag&&!drag\.moved&&!wasPinching\)selectSquare\(squareAt\(e\)\);/, 'Only a completed pointerup may select a chess square');
           assert.match(html, /el\.addEventListener\('pointercancel',end\)/, 'Cancelled touch gestures must be handled without selecting a square');
-          assert.match(html, /\$\('undo'\)\.onclick=\(\)=>\{botThinkId\+\+;busy=false;pieceAnimations=\[\];/, 'Undo must cancel stale piece animations before rebuilding the board');
+          assert.match(html, /\$\('undo'\)\.onclick=\(\)=>\{botThinkId\+\+;busy=false;pieceAnimations=\[\];cameraShake=null;shakeOffset=\{x:0,y:0,z:0\};/, 'Undo must cancel stale piece animations and camera shake before rebuilding the board');
           const { Chess } = require('./site/prehistoric-chess/vendor/chess.js');
           let g = new Chess();
           assert.equal(g.moves().length, 20, 'Starting position must have 20 legal moves');
