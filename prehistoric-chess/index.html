@@ -223,6 +223,24 @@ function pieceMesh(piece,sq){
     cyl(0,.68,-.19,.075,.11,.38,accent,-.5,7);
     sph(0,.88,-.36,.145,.12,.19,stone);sph(0,.83,-.50,.105,.045,.095,dark);sph(0,.855,-.575,.045,.018,.025,ivory);
     sph(.105,.90,-.49,.022,.022,.022,eye);sph(-.105,.90,-.49,.022,.022,.022,eye);sph(.112,.91,-.507,.008,.008,.006,ivory);sph(-.098,.91,-.507,.008,.008,.006,ivory);
+    // Broad saber-cat cheeks, brow, muzzle and paired curved fangs sharpen the predator silhouette.
+    sph(0,.91,-.48,.19,.105,.15,accent);
+    for(const side of [-1,1]){
+      sph(side*.13,.955,-.49,.085,.075,.075,dark);
+      sph(side*.055,.835,-.565,.065,.045,.045,stone);
+      sph(side*.055,.80,-.59,.025,.018,.018,eye);
+      const fang=new THREE.CatmullRomCurve3([
+        new THREE.Vector3(side*.07,.83,-.59),
+        new THREE.Vector3(side*.085,.76,-.62),
+        new THREE.Vector3(side*.12,.72,-.60)
+      ]);
+      add(new THREE.TubeGeometry(fang,7,.018,5,false),ivory,0,0,0);
+      // Short cheek fur ridges and shoulder markings.
+      for(let k=0;k<3;k++){
+        const tuft=add(new THREE.ConeGeometry(.035,.16,5),accent,side*(.16+k*.025),.84-k*.055,-.43+k*.055,0,0,side*.7);
+      }
+    }
+    sph(0,.79,-.56,.075,.035,.065,dark);
     // Four weight-bearing legs: muscular haunches, knee joints and broad clawed paws.
     for(const side of [-1,1]){
       for(const z of [-.16,.25]){
@@ -274,6 +292,14 @@ function pieceMesh(piece,sq){
         add(new THREE.ConeGeometry(.045,.20,6),accent,side*.16,1.14,0,0,0,side*.28);
       }
       sph(0,.94,-.15,.045,.045,.025,ivory);
+      // Braided beard and layered antler crown bindings distinguish the tribal chief.
+      sph(0,.635,-.155,.095,.105,.055,dark);
+      for(let n=0;n<3;n++)sph((n-1)*.045,.57-n*.035,-.19,.025,.035,.025,accent);
+      for(const side of [-1,1]){
+        const braid=new THREE.Mesh(new THREE.TorusGeometry(.045,.012,5,8),ivory);
+        braid.position.set(side*.13,.84,-.015);braid.rotation.x=Math.PI/2;group.add(braid);
+        sph(side*.12,1.12,.015,.045,.035,.04,dark);
+      }
     }else if(type==='q'){
       // Senior huntress with feather crest, spear and flint blade.
       for(let i=0;i<3;i++){const feather=add(new THREE.ConeGeometry(.055,.34,7),i%2?ivory:accent,-.12+i*.10,1.03,.015,0,0,(i-1)*.28);feather.scale.x=.72;}
@@ -282,6 +308,14 @@ function pieceMesh(piece,sq){
       add(new THREE.ConeGeometry(.06,.19,5),ivory,.29,1.16,.035,0,0,0);
       add(new THREE.BoxGeometry(.18,.12,.035),ivory,.20,.83,.035,0,0,-.35);
       sph(-.12,.91,-.02,.035,.09,.035,accent);
+      // Beaded forehead band and layered shoulder mantle frame the huntress's face.
+      const band=new THREE.Mesh(new THREE.TorusGeometry(.145,.018,5,12),ivory);
+      band.position.set(0,.79,-.015);band.rotation.x=Math.PI/2;group.add(band);
+      for(let n=0;n<5;n++)sph(-.12+n*.06,.805,-.14,.014,.018,.012,n%2?ivory:accent);
+      for(const side of [-1,1]){
+        sph(side*.18,.56,.035,.095,.11,.13,dark);
+        sph(side*.19,.52,-.04,.045,.06,.04,accent);
+      }
     }else{
       // Foot soldier with hide hood and a small hand axe.
       sph(-.16,.54,.04,.10,.16,.11,accent);
