@@ -397,7 +397,11 @@ function pieceMesh(piece,sq){
     }
   }
   const colIndex='abcdefgh'.indexOf(sq[0]),row=8-Number(sq[1]);
-  group.position.set(colIndex-3.5,.04,row-3.5);group.userData={square:sq,piece};return group;
+  group.position.set(colIndex-3.5,.04,row-3.5);
+  // Each army faces the opposing camp: white is on the near (+Z) edge, black on the far (-Z) edge.
+  // Rotate the complete prehistoric sculpt, including its face, animal head and weapons, not the board.
+  group.rotation.y=white?0:Math.PI;
+  group.userData={square:sq,piece};return group;
 }
 function renderPieces(preserve=null){for(const old of [...piecesGroup.children]){piecesGroup.remove(old);if(old!==preserve)old.traverse(n=>{if(n.geometry)n.geometry.dispose();if(n.material){const mats=Array.isArray(n.material)?n.material:[n.material];mats.forEach(m=>m.dispose());}});}objects={};let b=game.board();for(let r=0;r<8;r++)for(let c=0;c<8;c++){let p=b[r][c];if(p){let sq='abcdefgh'[c]+(8-r),o=visualStyle==='classic'?classicPieceMesh(p.color==='w'?p.type.toUpperCase():p.type,sq):pieceMesh(p.color==='w'?p.type.toUpperCase():p.type,sq);piecesGroup.add(o);objects[sq]=o;}}}
 function classicPieceMesh(piece,sq){
