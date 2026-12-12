@@ -16,7 +16,7 @@ main{max-width:1180px;margin:auto;padding:12px;display:grid;grid-template-column
 #historyTitle{margin:10px 0 5px;color:#e4c47f}.help{font-size:12px;line-height:1.9;color:#cfc4a9}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 #promotion{display:none;gap:5px;margin:8px 0;padding:9px;border:1px solid #c69b52;border-radius:12px;background:linear-gradient(120deg,rgba(115,75,35,.28),rgba(211,166,83,.12));animation:promoteReveal .35s ease-out}#promotion button{font-size:20px;box-shadow:0 2px 8px #0005}#promotion button:focus-visible{outline:2px solid #f1d18b;outline-offset:3px}@keyframes promoteReveal{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
 footer{text-align:center;padding:14px;color:#9eaa9f;font-size:11px}
-@media(max-width:760px){main{grid-template-columns:1fr}#scene{height:min(105vw,450px)}}
+#scene:fullscreen{width:100vw;height:100dvh;max-height:100dvh;border:0;border-radius:0;background:#101b18}#scene:fullscreen canvas{width:100%;height:100%}@media(max-width:760px){main{grid-template-columns:1fr}#scene{height:min(105vw,450px)}}
 </style>
 </head>
 <body>
@@ -34,7 +34,7 @@ footer{text-align:center;padding:14px;color:#9eaa9f;font-size:11px}
 </section>
 <aside class="panel">
  <div id="status">در حال آماده‌سازی صفحه...</div>
- <div class="controls"><button id="resetView">نمای پیش‌فرض</button><button id="hint">راهنمای حرکت</button></div>
+ <div class="controls"><button id="resetView">نمای پیش‌فرض</button><button id="fullscreen" type="button" aria-pressed="false">نمای تمام‌صفحه</button><button id="hint">راهنمای حرکت</button></div>
  <div id="promotion"></div>
  <div id="historyTitle">ثبت حرکات</div><div id="moves"></div>
  <p class="help"><b>مهره‌های قبیله‌ای:</b> شاه = سردسته قبیله، وزیر = شکارچی ارشد، رخ = برج سنگی، فیل = ماموت، اسب = شکارچی دونده، سرباز = انسان نخستین.<br>
@@ -607,6 +607,8 @@ $('human').addEventListener('change',()=>{botThinkId++;busy=false;$('promotion')
 $('bot').addEventListener('change',saveGame);
 $('flip').onclick=()=>{flipped=!flipped;boardGroup.rotation.y+=Math.PI};
 $('resetView').onclick=()=>{boardGroup.rotation.set(0,0,0);camera.position.set(7,10,12);camera.lookAt(0,0,0);flipped=false};
+$('fullscreen').onclick=async()=>{try{if(!document.fullscreenElement){await sceneEl.requestFullscreen();}else{await document.exitFullscreen();}}catch(error){$('status').textContent='تمام‌صفحه در این مرورگر یا حالت اجرا پشتیبانی نمی‌شود.';}};
+document.addEventListener('fullscreenchange',()=>{$('fullscreen').setAttribute('aria-pressed',String(!!document.fullscreenElement));$('fullscreen').textContent=document.fullscreenElement?'خروج از تمام‌صفحه':'نمای تمام‌صفحه';requestAnimationFrame(resize);});
 $('sound').onclick=()=>{audio=!audio;$('sound').textContent=audio?'🔊 صدا روشن':'🔇 صدا خاموش';if(audio)sound('move')};
 $('hint').onclick=()=>{
  if((mode==='ai'&&game.turn()!==human)||claimedDraw||game.game_over()||busy)return;
