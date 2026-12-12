@@ -41,6 +41,8 @@ jobs:
           const scripts = [...html.matchAll(/<script\b(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)];
           assert.ok(scripts.length, 'Inline game script is missing');
           new vm.Script(scripts[scripts.length - 1][1], { filename: 'prehistoric-chess/index.html' });
+          assert.match(html, /if\(e\.type==='pointerup'&&drag&&!drag\.moved&&!wasPinching\)selectSquare\(squareAt\(e\)\);/, 'Only a completed pointerup may select a chess square');
+          assert.match(html, /el\.addEventListener\('pointercancel',end\)/, 'Cancelled touch gestures must be handled without selecting a square');
           const { Chess } = require('./site/prehistoric-chess/vendor/chess.js');
           let g = new Chess();
           assert.equal(g.moves().length, 20, 'Starting position must have 20 legal moves');
