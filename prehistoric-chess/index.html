@@ -96,6 +96,27 @@ rimMesh=new THREE.Mesh(new THREE.BoxGeometry(8.48,.18,8.48),new THREE.MeshStanda
 insetMesh=new THREE.Mesh(new THREE.BoxGeometry(8.22,.13,8.22),new THREE.MeshStandardMaterial({color:0x292f2b,roughness:1}));insetMesh.position.y=.07;boardGroup.add(insetMesh);
 for(let r=0;r<8;r++)for(let c=0;c<8;c++){const light=(r+c)%2===0;let m=new THREE.Mesh(new THREE.BoxGeometry(.99,.14,.99),new THREE.MeshStandardMaterial({color:light?0xb39a70:0x4b5148,roughness:.96}));m.position.set(c-3.5,.15,r-3.5);m.receiveShadow=true;m.castShadow=true;m.userData={square:'abcdefgh'[c]+(8-r)};boardGroup.add(m);squares.push(m);}
 const markerMat=new THREE.MeshStandardMaterial({color:0xdbc18c,roughness:.8});for(const x of [-3.95,3.95])for(const z of [-3.95,3.95]){const mark=new THREE.Mesh(new THREE.CylinderGeometry(.13,.16,.09,6),markerMat);mark.position.set(x,.24,z);boardGroup.add(mark);}
+// Hand-hewn timber rails, corner pegs and subtle ivory inlays give the board a crafted prehistoric finish.
+const railMat=new THREE.MeshStandardMaterial({color:0x765437,roughness:.92});
+const railTop=new THREE.MeshStandardMaterial({color:0xb18a5a,roughness:.88});
+for(const z of [-4.18,4.18]){
+ const rail=new THREE.Mesh(new THREE.BoxGeometry(8.48,.16,.19),railMat);
+ rail.position.set(0,.105,z);rail.castShadow=true;rail.receiveShadow=true;boardGroup.add(rail);
+ const inlay=new THREE.Mesh(new THREE.BoxGeometry(7.95,.018,.025),railTop);
+ inlay.position.set(0,.194,z);boardGroup.add(inlay);
+}
+for(const x of [-4.18,4.18]){
+ const rail=new THREE.Mesh(new THREE.BoxGeometry(.19,.16,8.48),railMat);
+ rail.position.set(x,.105,0);rail.castShadow=true;rail.receiveShadow=true;boardGroup.add(rail);
+ const inlay=new THREE.Mesh(new THREE.BoxGeometry(.025,.018,7.95),railTop);
+ inlay.position.set(x,.194,0);boardGroup.add(inlay);
+}
+for(const x of [-4.18,4.18])for(const z of [-4.18,4.18]){
+ const peg=new THREE.Mesh(new THREE.CylinderGeometry(.105,.12,.10,8),railTop);
+ peg.position.set(x,.205,z);peg.castShadow=true;boardGroup.add(peg);
+ const center=new THREE.Mesh(new THREE.SphereGeometry(.027,8,6),dark);
+ center.position.set(x,.26,z);boardGroup.add(center);
+}
 camera.lookAt(0,0,0);resize();window.addEventListener('resize',resize,{passive:true});window.addEventListener('orientationchange',resize,{passive:true});if(window.ResizeObserver){sceneResizeObserver=new ResizeObserver(resize);sceneResizeObserver.observe(sceneEl);}document.addEventListener('visibilitychange',()=>{if(!document.hidden&&animationFrameId===null)animate();});animate();renderPieces();}
 function resize(){if(!renderer)return;let w=sceneEl.clientWidth,h=sceneEl.clientHeight;if(w<1||h<1)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
 function disposeObjectResources(root){const geometries=new Set(),materials=new Set();root.traverse(n=>{if(n.geometry&&!geometries.has(n.geometry)){geometries.add(n.geometry);n.geometry.dispose();}if(n.material){const list=Array.isArray(n.material)?n.material:[n.material];for(const m of list)if(m&&!materials.has(m)){materials.add(m);m.dispose();}}});}
