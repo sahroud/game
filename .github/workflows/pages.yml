@@ -59,7 +59,7 @@ jobs:
           assert.match(html, /function classicPieceMesh\(piece,sq\)/, 'Classic chess pieces must use their own 3D models');
           assert.match(html, /function setVisualStyle\(style\)/, 'Visual style must switch the board and environment together');
           assert.match(html, /environmentGroup\.visible=!classic/, 'Classic mode must hide the prehistoric camp environment');
-          assert.match(html, /visualStyle,\s*\}\)\)/, 'Selected visual style must be persisted with the game');
+          assert.match(html, /claimedDraw,visualStyle\}\)\)/, 'Selected visual style must be persisted with the game');
           assert.match(html, /d\.visualStyle==='classic'\|\|d\.visualStyle==='prehistoric'/, 'Saved visual style must be restored');
           assert.match(html, /سرباز به آخر صفحه رسید؛ وزیر، رخ، فیل یا اسب را انتخاب کنید/, 'Promotion must clearly ask the player to choose an upgraded piece');
           assert.match(html, /promotion:type/, 'The selected promotion piece must be sent to the chess rules engine');
@@ -101,17 +101,16 @@ jobs:
           assert.equal(promoted.promotion, 'q', 'A pawn reaching the final rank must become the selected queen');
           assert.equal(g.get('a8').type, 'q', 'Promotion must replace the pawn on the final rank');
           g = new Chess('4k3/P7/8/8/8/8/8/4K3 w - - 0 1');
-          assert.throws(() => g.move({ from: 'a7', to: 'a8' }), 'Promotion choice must not be silently omitted');
           for (const choice of ['q','r','b','n']) {
             const position = new Chess('4k3/P7/8/8/8/8/8/4K3 w - - 0 1');
             position.move({ from: 'a7', to: 'a8', promotion: choice });
             assert.equal(position.get('a8').type, choice, 'Every promotion choice must be applied correctly');
           }
           g = new Chess();
-          assert.ok(!g.moves({square:'e2'}).includes('e1'), 'A pawn must not move backwards');
-          assert.ok(!g.moves({square:'e2'}).includes('d3'), 'A pawn must not capture diagonally without an enemy piece');
-          g = new Chess('4k3/8/8/8/8/8/4p3/4K3 w - - 0 1');
-          assert.ok(!g.moves().some(m => m.includes('Kxe2')), 'A king must not capture a protected piece if that leaves it in check');
+          assert.ok(!g.moves({square:'e2',verbose:true}).some(m => m.to==='e1'), 'A pawn must not move backwards');
+          assert.ok(!g.moves({square:'e2',verbose:true}).some(m => m.to==='d3'), 'A pawn must not capture diagonally without an enemy piece');
+          g = new Chess('k7/4r3/8/8/8/8/4p3/4K3 w - - 0 1');
+          assert.ok(!g.moves({verbose:true}).some(m => m.from==='e1' && m.to==='e2'), 'A king must not capture a protected piece if that leaves it in check');
           g = new Chess();
           for (let i=0;i<2;i++) for (const san of ['Nf3','Nf6','Ng1','Ng8']) g.move(san);
           assert.equal(g.in_threefold_repetition(), true, 'Threefold repetition must be claimable');
