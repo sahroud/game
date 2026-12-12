@@ -317,9 +317,22 @@ function pieceMesh(piece,sq){
         sph(side*.19,.52,-.04,.045,.06,.04,accent);
       }
     }else{
-      // Foot soldier with hide hood and a small hand axe.
+      // Foot soldier: layered hide hood, cross-body straps, arm wraps and a hand axe.
       sph(-.16,.54,.04,.10,.16,.11,accent);
       sph(0,.84,-.005,.16,.075,.15,dark);
+      // A leather chest harness and stitched belt give the small pawn a readable warrior silhouette.
+      const strapA=add(new THREE.BoxGeometry(.045,.34,.035),dark,-.075,.64,-.145,0,0,-.42);
+      const strapB=add(new THREE.BoxGeometry(.045,.31,.035),accent,.075,.64,-.148,0,0,.42);
+      add(new THREE.BoxGeometry(.25,.055,.20),dark,0,.48,-.005);
+      sph(0,.48,-.115,.035,.035,.018,ivory);
+      for(const side of [-1,1]){
+        sph(side*.19,.61,-.005,.075,.12,.09,skin);
+        sph(side*.205,.52,-.005,.055,.065,.065,dark);
+        for(let band=0;band<2;band++)sph(side*.205,.55+band*.045,-.065,.058,.012,.014,ivory);
+      }
+      // A small hide shield is strapped to the back, with a central carved boss.
+      const shield=add(new THREE.CylinderGeometry(.105,.12,.045,7),accent,-.19,.67,.12,Math.PI/2,0,0);
+      add(new THREE.SphereGeometry(.035,8,6),ivory,-.19,.67,.095);
       cyl(.24,.62,-.015,.018,.022,.36,dark,0,6);
       add(new THREE.BoxGeometry(.12,.14,.045),ivory,.24,.81,-.015,0,0,-.35);
     }
