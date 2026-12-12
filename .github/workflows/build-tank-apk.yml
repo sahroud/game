@@ -26,15 +26,37 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - name: Build debug APK
-        run: gradle --no-daemon -p android-tank assembleDebug
-      - name: Prepare APK
+      - name: Prepare persistent release signing key
+        if: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
         run: |
-          mkdir -p release
-          cp android-tank/app/build/outputs/apk/debug/app-debug.apk "release/قلمرو کوچک تانک.apk"
-      - uses: actions/upload-artifact@v4
+          echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/tank-release.jks"
+          test -s "$RUNNER_TEMP/tank-release.jks"
+      - name: Build signed release APK when signing secrets exist; otherwise build debug APK
+        env:
+          TANK_STORE_FILE: ${{ runner.temp }}/tank-release.jks
+          TANK_STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          TANK_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          TANK_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          VERSION_CODE=${{ github.run_number }}
+          VERSION_NAME="1.0.${{ github.run_number }}"
+          if [ -s "$TANK_STORE_FILE" ] && [ -n "$TANK_STORE_PASSWORD" ] && [ -n "$TANK_KEY_ALIAS" ] && [ -n "$TANK_KEY_PASSWORD" ]; then
+            gradle --no-daemon -p android-tank assembleRelease -PappVersionCode="$VERSION_CODE" -PappVersionName="$VERSION_NAME"
+            mkdir -p release
+            cp android-tank/app/build/outputs/apk/release/app-release.apk "release/قلمرو کوچک تانک.apk"
+            echo "APK_KIND=release" >> "$GITHUB_ENV"
+          else
+            gradle --no-daemon -p android-tank assembleDebug -PappVersionCode="$VERSION_CODE" -PappVersionName="$VERSION_NAME"
+            mkdir -p release
+            cp android-tank/app/build/outputs/apk/debug/app-debug.apk "release/قلمرو کوچک تانک.apk"
+            echo "APK_KIND=debug" >> "$GITHUB_ENV"
+          fi
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
         with:
-          name: قلمرو-کوچک-تانک-APK
+          name: قلمرو-کوچک-تانک-APK-${{ github.run_number }}
           path: release/*.apk
           if-no-files-found: error
           retention-days: 30
