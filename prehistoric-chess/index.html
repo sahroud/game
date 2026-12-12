@@ -154,10 +154,20 @@ function pieceMesh(piece,sq){
     cyl(0,.68,-.19,.075,.11,.38,accent,-.5,7);
     sph(0,.88,-.36,.145,.12,.19,stone);sph(0,.83,-.50,.105,.045,.095,dark);sph(0,.855,-.575,.045,.018,.025,ivory);
     sph(.105,.90,-.49,.022,.022,.022,eye);sph(-.105,.90,-.49,.022,.022,.022,eye);sph(.112,.91,-.507,.008,.008,.006,ivory);sph(-.098,.91,-.507,.008,.008,.006,ivory);
+    // Four weight-bearing legs: muscular haunches, knee joints and broad clawed paws.
     for(const side of [-1,1]){
-      cyl(side*.12,.21,.03,.045,.065,.27,dark,side*.24,6);
-      sph(side*.12,.075,.03,.085,.055,.12,accent);
-      for(let i=0;i<3;i++)add(new THREE.ConeGeometry(.025,.075,5),ivory,side*(.10+i*.025),.53,-.01+i*.09,0,0,side*.2);
+      for(const z of [-.16,.25]){
+        const hind=z>0;
+        sph(side*.145,hind?.36:.32,z,.105,hind?.16:.13,.13,stone);
+        cyl(side*.15,.205,z,.052,.072,.25,dark,side*(hind?-.12:.18),7);
+        sph(side*.15,.105,z-.015,.065,.055,.105,accent);
+        sph(side*.15,.075,z-.045,.085,.045,.105,dark);
+        for(let toe=0;toe<3;toe++){
+          const tx=side*.15+(toe-1)*.045,tz=z-.115;
+          sph(tx,.065,tz,.027,.035,.055,accent);
+          const claw=add(new THREE.ConeGeometry(.018,.075,5),ivory,tx,.047,tz-.045,Math.PI/2,0,0);
+        }
+      }
     }
   }else{
     // Tribal human with hide tunic, face, hair, limbs and simple footwear.
