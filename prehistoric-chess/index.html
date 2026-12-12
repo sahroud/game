@@ -65,6 +65,25 @@ function buildEnvironment(){
  for(const side of [-1,1]){const rib=new THREE.Mesh(new THREE.TorusGeometry(1.15,.095,6,12,Math.PI),bone);rib.position.set(side*7.3,1.15,1.7);rib.rotation.z=side*.22;rib.castShadow=true;env.add(rib);}
  for(const side of [-1,1]){const x=side*5.65,z=-5.45;for(let k=0;k<7;k++){const a=k/7*Math.PI*2,stone=new THREE.Mesh(new THREE.DodecahedronGeometry(.2,0),rockB);stone.position.set(x+Math.cos(a)*.42,.06,z+Math.sin(a)*.42);stone.castShadow=true;env.add(stone);}const flame=new THREE.Mesh(new THREE.ConeGeometry(.24,.78,5),new THREE.MeshStandardMaterial({color:0xff8a24,emissive:0xff4b08,emissiveIntensity:1.8,roughness:.55}));flame.position.set(x,.42,z);flame.rotation.z=.12*side;env.add(flame);const glow=new THREE.PointLight(0xff963f,.9,5,2);glow.position.set(x,.9,z);env.add(glow);fireLights.push(glow);}
  for(let i=0;i<8;i++){const a=i*.79,r=6.9;const fossil=new THREE.Mesh(new THREE.CylinderGeometry(.055,.075,.85,6),bone);fossil.position.set(Math.cos(a)*r,.08,Math.sin(a)*r);fossil.rotation.z=Math.PI/2;fossil.rotation.y=a;env.add(fossil);}
+ // Sparse low-poly grass tufts soften the bare ground without crowding the board.
+ const grassMats=[mat(0x53613a),mat(0x71804a),mat(0x394b31)];
+ for(let i=0;i<28;i++){
+   const a=i*2.399, r=5.25+(i%6)*.68, x=Math.cos(a)*r, z=Math.sin(a)*r;
+   if(Math.abs(x)<4.85&&Math.abs(z)<4.85)continue;
+   for(let j=0;j<3;j++){
+     const blade=new THREE.Mesh(new THREE.ConeGeometry(.055,.34+(j%2)*.10,4),grassMats[(i+j)%grassMats.length]);
+     blade.position.set(x+(j-1)*.095,.16,z+((j%2)-.5)*.11);
+     blade.rotation.z=(j-1)*.28;blade.rotation.x=(j%2?-.18:.16);
+     blade.castShadow=false;env.add(blade);
+   }
+ }
+ // Small worn stones and shallow earth-colored patches frame both tribal camps.
+ for(let i=0;i<18;i++){
+   const a=i*2.17+.4,r=7.65+(i%4)*.48;
+   const pebble=new THREE.Mesh(new THREE.DodecahedronGeometry(.12+(i%3)*.035,0),i%2?rockA:rockB);
+   pebble.position.set(Math.cos(a)*r,.035,Math.sin(a)*r);
+   pebble.scale.y=.38;pebble.rotation.y=a;env.add(pebble);
+ }
  return env;
 }
 function init3d(){world=new THREE.Scene();world.background=new THREE.Color(0x18251f);world.fog=new THREE.Fog(0x18251f,20,36);camera=new THREE.PerspectiveCamera(40,1,.1,100);camera.position.set(7.4,10.8,12.5);renderer=new THREE.WebGLRenderer({antialias:!mobilePerformance});renderer.setPixelRatio(Math.min(devicePixelRatio,mobilePerformance?1.1:1.5));renderer.shadowMap.enabled=!mobilePerformance;renderer.shadowMap.type=THREE.PCFSoftShadowMap;sceneEl.appendChild(renderer.domElement);
