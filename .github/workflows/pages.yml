@@ -48,6 +48,9 @@ jobs:
           assert.match(html, /\$\('claimDraw'\)\.onclick=\(\)=>\{if\(canClaimDraw\(\).*?\$\('promotion'\)\.style\.display='none';/, 'Claiming a draw must close a pending promotion dialog');
           assert.match(html, /\$\('mode'\)\.addEventListener\('change',\(\)=>\{botThinkId\+\+;busy=false;\$\('promotion'\)\.style\.display='none';/, 'Changing game mode must close a pending promotion dialog');
           assert.match(html, /\$\('human'\)\.addEventListener\('change',\(\)=>\{botThinkId\+\+;busy=false;\$\('promotion'\)\.style\.display='none';/, 'Changing human side must close a pending promotion dialog');
+          assert.match(html, /const reducedMotion=matchMedia\('\(prefers-reduced-motion: reduce\)'\)\.matches;/, 'The game must detect the system reduced-motion preference');
+          assert.match(html, /function startPieceAnimation\(from,to,captured\)\{const mover=objects\[to\],b=squarePosition\(to\);if\(reducedMotion\)\{if\(mover\)mover\.position\.set\(b\.x,\.01,b\.z\);if\(captured\)\{piecesGroup\.remove\(captured\);disposeObjectResources\(captured\);\}return;/, 'Reduced-motion mode must skip piece animation and dispose captured meshes');
+          assert.match(html, /if\(result\.captured&&!reducedMotion\)cameraShake=/, 'Reduced-motion mode must disable capture camera shake');
           const { Chess } = require('./site/prehistoric-chess/vendor/chess.js');
           let g = new Chess();
           assert.equal(g.moves().length, 20, 'Starting position must have 20 legal moves');
