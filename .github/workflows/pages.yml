@@ -63,6 +63,9 @@ jobs:
           assert.match(html, /d\.visualStyle==='classic'\|\|d\.visualStyle==='prehistoric'/, 'Saved visual style must be restored');
           assert.match(html, /سرباز به آخر صفحه رسید؛ وزیر، رخ، فیل یا اسب را انتخاب کنید/, 'Promotion must clearly ask the player to choose an upgraded piece');
           assert.match(html, /promotion:type/, 'The selected promotion piece must be sent to the chess rules engine');
+          assert.match(html, /function canClaimDraw\(\)\{const half=Number\(game\.fen\(\)\.split\(' '\)\[4\]\|\|0\);return !game\.game_over\(\)&&\(half>=100\|\|game\.in_threefold_repetition\(\)\);\}/, 'A draw claim must be available after 50 moves without pawn movement or capture, or threefold repetition');
+          assert.match(html, /const canClaim=!claimedDraw&&!game\.game_over\(\)&&canClaimDraw\(\)&&\(mode==='local'\|\|game\.turn\(\)===human\)/, 'The draw-claim control must only appear for an eligible position and the player entitled to act');
+          assert.match(html, /\$\('claimDraw'\)\.onclick=\(\)=>\{if\(canClaimDraw\(\)&&\(mode==='local'\|\|game\.turn\(\)===human\)\).*?claimedDraw=true;.*?refresh\(\);saveGame\(\);\}/, 'A valid draw claim must end the game, refresh the status, and persist the result');
 
           const { Chess } = require('./site/prehistoric-chess/vendor/chess.js');
           let g = new Chess();
