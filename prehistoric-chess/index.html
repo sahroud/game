@@ -128,11 +128,24 @@ function pieceMesh(piece,sq){
     for(const side of [-1,1]){
       sph(side*.235,.65,-.18,.13,.16,.075,dark);
       sph(side*.13,.47,.23,.09,.16,.09,dark);
-      const tusk=add(new THREE.CylinderGeometry(.018,.075,.39,7),ivory,side*.14,.49,-.39,side*.48,0,side*.2);
-      tusk.rotation.z=side*.42;
+      const tuskCurve=new THREE.CatmullRomCurve3([
+        new THREE.Vector3(side*.14,.39,-.31),
+        new THREE.Vector3(side*.22,.43,-.48),
+        new THREE.Vector3(side*.23,.59,-.60),
+        new THREE.Vector3(side*.16,.77,-.57)
+      ]);
+      add(new THREE.TubeGeometry(tuskCurve,12,.043,7,false),ivory,0,0,0);
+
       sph(side*.075,.72,-.405,.025,.025,.018,eye);sph(side*.066,.728,-.421,.009,.009,.006,ivory);
     }
-    cyl(0,.46,-.47,.07,.095,.34,stone,.12,8);sph(0,.29,-.48,.085,.07,.08,dark);
+    const trunkCurve=new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0,.58,-.40),
+      new THREE.Vector3(0,.43,-.55),
+      new THREE.Vector3(0,.28,-.61),
+      new THREE.Vector3(0,.20,-.52)
+    ]);
+    add(new THREE.TubeGeometry(trunkCurve,10,.075,8,false),stone,0,0,0);
+    sph(0,.20,-.52,.085,.065,.09,dark);
     for(let i=0;i<3;i++)sph(-.16+i*.16,.28,.05,.045,.08,.05,dark);
   }else if(type==='n'){
     // Running predator with muscular torso, sweeping tail, neck and jaw.
