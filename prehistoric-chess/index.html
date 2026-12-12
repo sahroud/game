@@ -166,6 +166,55 @@ function pieceMesh(piece,sq){
   group.position.set(colIndex-3.5,.04,row-3.5);group.userData={square:sq,piece};return group;
 }
 function renderPieces(preserve=null){for(const old of [...piecesGroup.children]){piecesGroup.remove(old);if(old!==preserve)old.traverse(n=>{if(n.geometry)n.geometry.dispose();if(n.material){const mats=Array.isArray(n.material)?n.material:[n.material];mats.forEach(m=>m.dispose());}});}objects={};let b=game.board();for(let r=0;r<8;r++)for(let c=0;c<8;c++){let p=b[r][c];if(p){let sq='abcdefgh'[c]+(8-r),o=pieceMesh(p.color==='w'?p.type.toUpperCase():p.type,sq);piecesGroup.add(o);objects[sq]=o;}}}
+function classicPieceMesh(piece,sq){
+ const group=new THREE.Group(),white=piece===piece.toUpperCase(),type=piece.toLowerCase();
+ const body=new THREE.MeshStandardMaterial({color:white?0xf0e4c8:0x262b2c,roughness:.48,metalness:.04});
+ const trim=new THREE.MeshStandardMaterial({color:white?0x9a7547:0x9ba2a0,roughness:.55,metalness:.12});
+ const dark=new THREE.MeshStandardMaterial({color:white?0xb99a6b:0x171b1c,roughness:.7});
+ const add=(geo,mat,x,y,z)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;group.add(m);return m;};
+ add(new THREE.CylinderGeometry(.28,.34,.12,20),dark,0,.08,0);
+ add(new THREE.CylinderGeometry(.22,.28,.10,20),trim,0,.17,0);
+ add(new THREE.CylinderGeometry(.16,.22,.24,18),body,0,.33,0);
+ if(type==='p')add(new THREE.SphereGeometry(.14,16,12),body,0,.60,0);
+ else if(type==='r'){
+  add(new THREE.CylinderGeometry(.23,.18,.24,16),body,0,.56,0);
+  add(new THREE.CylinderGeometry(.27,.27,.09,16),trim,0,.72,0);
+  for(let i=0;i<4;i++){const a=i*Math.PI/2;add(new THREE.BoxGeometry(.105,.13,.11),body,Math.cos(a)*.19,.82,Math.sin(a)*.19);}
+ }else if(type==='n'){
+  const neck=add(new THREE.ConeGeometry(.19,.48,8),body,0,.65,-.035);neck.rotation.x=-.24;
+  add(new THREE.SphereGeometry(.14,12,10),body,0,.88,-.10);
+  add(new THREE.ConeGeometry(.065,.19,8),trim,0,1.02,-.12);
+ }else if(type==='b){
+  add(new THREE.SphereGeometry(.19,16,12),body,0,.60,0);
+  add(new THREE.ConeGeometry(.17,.30,16),body,0,.81,0);
+  add(new THREE.SphereGeometry(.075,12,10),trim,0,1.00,0);
+ }else if(type==='q'){
+  add(new THREE.CylinderGeometry(.19,.15,.22,16),body,0,.58,0);
+  add(new THREE.SphereGeometry(.17,16,12),body,0,.78,0);
+  add(new THREE.ConeGeometry(.14,.28,16),trim,0,1.00,0);
+  for(let i=0;i<5;i++){const a=i*Math.PI*2/5;add(new THREE.SphereGeometry(.045,8,6),trim,Math.cos(a)*.12,1.15,Math.sin(a)*.12);}
+ }else{
+  add(new THREE.CylinderGeometry(.19,.15,.27,16),body,0,.60,0);
+  add(new THREE.SphereGeometry(.20,16,12),body,0,.84,0);
+  add(new THREE.CylinderGeometry(.23,.23,.08,16),trim,0,1.00,0);
+  add(new THREE.ConeGeometry(.09,.22,8),trim,0,1.14,0);
+ }
+ const col='abcdefgh'.indexOf(sq[0]),row=8-Number(sq[1]);group.position.set(col-3.5,.04,row-3.5);group.userData={square:sq,piece};return group;
+}
+function setVisualStyle(style){
+ visualStyle=style==='classic'?'classic':'prehistoric';
+ const classic=visualStyle==='classic';
+ if(environmentGroup)environmentGroup.visible=!classic;
+ if(world){world.background.setHex(classic?0x263b32:0x18251f);world.fog.color.setHex(classic?0x263b32:0x18251f);}
+ if(groundMesh)groundMesh.material.color.setHex(classic?0x355344:0x252d24);
+ if(foundationMesh)foundationMesh.material.color.setHex(classic?0x493321:0x34352d);
+ if(rimMesh)rimMesh.material.color.setHex(classic?0x8b6038:0x9a7950);
+ if(insetMesh)insetMesh.material.color.setHex(classic?0x3c5a43:0x292f2b);
+ squares.forEach((q,i)=>q.material.color.setHex(classic?(((Math.floor(i/8)+i%8)%2===0)?0xe8dfc7:0x55775d):(((Math.floor(i/8)+i%8)%2===0)?0xb39a70:0x4b5148)));
+ $('styleToggle').textContent=classic?'بازگشت به عهد نخستین':'مهره و فضای کلاسیک';
+ $('styleToggle').setAttribute('aria-pressed',String(classic));
+ renderPieces();paintLegalSquares();saveGame();
+}
 function paintLegalSquares(){for(const q of squares){q.material.emissive.setHex(0x000000);q.material.emissiveIntensity=0;}if(selected){const src=squares.find(q=>q.userData.square===selected);if(src){src.material.emissive.setHex(0x4aa86a);src.material.emissiveIntensity=.85;}for(const m of legal){const dst=squares.find(q=>q.userData.square===m.to);if(dst){dst.material.emissive.setHex(m.captured?0xb04435:0x75b95b);dst.material.emissiveIntensity=.8;}}}}
 function canClaimDraw(){const half=Number(game.fen().split(' ')[4]||0);return !game.game_over()&&(half>=100||game.in_threefold_repetition());}
 function refresh(preserve=null){renderPieces(preserve);paintLegalSquares();$('moves').textContent=game.history().map((m,i)=>(i%2===0?Math.floor(i/2)+1+'. ':'')+m.san).join('   ');$('moves').scrollTop=$('moves').scrollHeight;const half=Number(game.fen().split(' ')[4]||0),turn=game.turn()==='w'?'سفید':'سیاه';let result='';if(claimedDraw)result='بازی با درخواست بازیکن مساوی اعلام شد.';else if(game.in_checkmate())result='کیش و مات؛ '+(game.turn()==='w'?'سیاه':'سفید')+' پیروز شد.';else if(game.in_stalemate())result='پات؛ بازی مساوی شد.';else if(game.insufficient_material())result='مساوی خودکار؛ مهره کافی برای مات وجود ندارد.';else if(half>=150)result='مساوی خودکار؛ قانون ۷۵ حرکت.';else if(game.in_fivefold_repetition())result='مساوی خودکار؛ تکرار پنج‌باره وضعیت.';const turnLabel=mode==='local'?'نوبت بازیکن '+turn:(game.turn()===human?'نوبت شما':'نوبت رایانه')+' · مهره‌های '+turn;$('status').textContent=result||(turnLabel+(game.in_check()?' · شاه در کیش است':''));const canClaim=!claimedDraw&&!game.game_over()&&canClaimDraw()&&(mode==='local'||game.turn()===human);$('claimDraw').style.display=canClaim?'inline-block':'none';$('undo').disabled=game.history().length===0;}
