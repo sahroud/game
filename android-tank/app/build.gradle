@@ -1,12 +1,42 @@
 plugins { id 'com.android.application' }
+
+def releaseSigningValues = [
+    System.getenv('TANK_STORE_FILE'),
+    System.getenv('TANK_STORE_PASSWORD'),
+    System.getenv('TANK_KEY_ALIAS'),
+    System.getenv('TANK_KEY_PASSWORD')
+]
+def hasReleaseSigning = releaseSigningValues.every { it != null && !it.trim().isEmpty() }
+
 android {
     namespace 'ir.sahroud.tankkingdom'
     compileSdk 35
+
     defaultConfig {
         applicationId 'ir.sahroud.tankkingdom'
         minSdk 23
         targetSdk 34
-        versionCode 1
-        versionName '1.0.0'
+        versionCode (project.findProperty('appVersionCode') ?: '1').toString().toInteger()
+        versionName (project.findProperty('appVersionName') ?: '1.0.0').toString()
+    }
+
+    signingConfigs {
+        release {
+            if (hasReleaseSigning) {
+                storeFile file(System.getenv('TANK_STORE_FILE'))
+                storePassword System.getenv('TANK_STORE_PASSWORD')
+                keyAlias System.getenv('TANK_KEY_ALIAS')
+                keyPassword System.getenv('TANK_KEY_PASSWORD')
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (hasReleaseSigning) {
+                signingConfig signingConfigs.release
+            }
+        }
     }
 }
