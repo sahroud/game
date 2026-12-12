@@ -7,6 +7,8 @@ def releaseSigningValues = [
     System.getenv('TANK_KEY_PASSWORD')
 ]
 def hasReleaseSigning = releaseSigningValues.every { it != null && !it.trim().isEmpty() }
+def tankVersionCode = Integer.parseInt(project.findProperty('appVersionCode')?.toString() ?: '1')
+def tankVersionName = project.findProperty('appVersionName')?.toString() ?: '1.0.0'
 
 android {
     namespace 'ir.sahroud.tankkingdom'
@@ -16,8 +18,8 @@ android {
         applicationId 'ir.sahroud.tankkingdom'
         minSdk 23
         targetSdk 34
-        versionCode (project.findProperty('appVersionCode') ?: '1').toString().toInteger()
-        versionName (project.findProperty('appVersionName') ?: '1.0.0').toString()
+        versionCode = tankVersionCode
+        versionName = tankVersionName
     }
 
     signingConfigs {
