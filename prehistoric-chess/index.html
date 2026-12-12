@@ -114,7 +114,7 @@ for(const x of [-4.18,4.18]){
 for(const x of [-4.18,4.18])for(const z of [-4.18,4.18]){
  const peg=new THREE.Mesh(new THREE.CylinderGeometry(.105,.12,.10,8),railTop);
  peg.position.set(x,.205,z);peg.castShadow=true;boardGroup.add(peg);
- const center=new THREE.Mesh(new THREE.SphereGeometry(.027,8,6),dark);
+ const center=new THREE.Mesh(new THREE.SphereGeometry(.027,8,6),new THREE.MeshStandardMaterial({color:0x493323,roughness:.9}));
  center.position.set(x,.26,z);boardGroup.add(center);
 }
 camera.lookAt(0,0,0);resize();window.addEventListener('resize',resize,{passive:true});window.addEventListener('orientationchange',resize,{passive:true});if(window.ResizeObserver){sceneResizeObserver=new ResizeObserver(resize);sceneResizeObserver.observe(sceneEl);}document.addEventListener('visibilitychange',()=>{if(!document.hidden&&animationFrameId===null)animate();});animate();renderPieces();}
