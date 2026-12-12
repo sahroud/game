@@ -56,6 +56,7 @@ jobs:
           assert.match(html, /if\(window\.ResizeObserver\)\{sceneResizeObserver=new ResizeObserver\(resize\);sceneResizeObserver\.observe\(sceneEl\);\}/, 'Container layout changes must resize the chess viewport when ResizeObserver is available');
           assert.match(html, /const zoom=f=>\{const radius=camera\.position\.length\(\),next=Math\.max\(9,Math\.min\(24,radius\*f\)\);camera\.position\.multiplyScalar\(next\/radius\);camera\.lookAt\(0,0,0\)\}/, 'Pinch zoom must clamp camera distance and preserve its viewing direction');
           assert.match(html, /id="styleToggle"/, 'The classic/prehistory visual toggle must be available');
+          assert.match(html, /group\.rotation\.y=white\?0:Math\.PI/, 'Each prehistoric army must face the opposing camp');
           assert.match(html, /function classicPieceMesh\(piece,sq\)/, 'Classic chess pieces must use their own 3D models');
           assert.match(html, /function setVisualStyle\(style\)/, 'Visual style must switch the board and environment together');
           assert.match(html, /environmentGroup\.visible=!classic/, 'Classic mode must hide the prehistoric camp environment');
