@@ -202,7 +202,7 @@ function classicPieceMesh(piece,sq){
  const col='abcdefgh'.indexOf(sq[0]),row=8-Number(sq[1]);group.position.set(col-3.5,.04,row-3.5);group.userData={square:sq,piece};return group;
 }
 function setVisualStyle(style){
- visualStyle=style==='classic'?'classic':'prehistoric';
+ visualStyle=style==='classic'?'classic':'prehistoric';pieceAnimations=[];cameraShake=null;shakeOffset={x:0,y:0,z:0};
  const classic=visualStyle==='classic';
  if(environmentGroup)environmentGroup.visible=!classic;
  if(world){world.background.setHex(classic?0x263b32:0x18251f);world.fog.color.setHex(classic?0x263b32:0x18251f);}
