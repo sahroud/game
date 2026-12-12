@@ -278,6 +278,9 @@ function pieceMesh(piece,sq){
       cyl(side*.19,.43,0,.045,.06,.31,skin,side*.48,7);
       sph(side*.27,.29,-.015,.055,.06,.055,accent);
       sph(side*.27,.245,-.065,.047,.047,.047,skin);
+      // Four articulated fingers and a curled thumb on each hand.
+      for(let finger=0;finger<4;finger++){const fx=side*(.235+finger*.022),fy=.225-Math.abs(1.5-finger)*.008,tipY=fy-.045+((finger===1||finger===2)?.008:0);tube([[fx,fy,-.075],[fx+side*.006,fy-.025,-.083],[fx+side*.004,tipY,-.088]],.009,skin,6,5);sph(fx+side*.004,tipY,-.088,.010,.012,.010,skin);}
+      tube([[side*.23,.245,-.075],[side*.20,.225,-.09],[side*.205,.205,-.095]],.012,skin,6,5);
       cyl(side*.09,.18,.015,.055,.07,.22,dark,side*.12,7);
       sph(side*.09,.075,.025,.075,.045,.11,stone);
     }
@@ -286,6 +289,8 @@ function pieceMesh(piece,sq){
     sph(0,.701,-.192,.045,.032,.027,skin);for(const side of [-1,1])sph(side*.022,.696,-.213,.008,.006,.005,dark);
     sph(0,.666,-.178,.061,.018,.018,dark);sph(0,.648,-.164,.052,.025,.023,skin);
     sph(0,.615,-.145,.075,.045,.04,skin);
+    // Realistic ear bowls and cheek creases.
+    for(const side of [-1,1]){sph(side*.155,.72,-.005,.035,.052,.025,skin);sph(side*.163,.72,-.027,.014,.027,.009,dark);tube([[side*.11,.70,-.16],[side*.13,.68,-.15],[side*.15,.69,-.12]],.005,accent,6,4);}
     for(const side of [-1,1]){sph(side*.086,.735,-.142,.034,.031,.018,dark);sph(side*.086,.737,-.159,.022,.018,.012,ivory);sph(side*.086,.737,-.171,.010,.011,.007,eye);sph(side*.086,.765,-.145,.049,.016,.027,dark);tube([[side*.04,.685,-.19],[side*.07,.681,-.18],[side*.095,.69,-.16]],.006,accent,6,4);}
     // Braided hide belt and stitched shoulder straps give the torso more character.
     cyl(0,.365,-.012,.192,.192,.045,dark,0,10);
@@ -313,6 +318,8 @@ function pieceMesh(piece,sq){
       // Braided beard and layered antler crown bindings distinguish the tribal chief.
       sph(0,.635,-.155,.095,.105,.055,dark);
       for(let n=0;n<3;n++)sph((n-1)*.045,.57-n*.035,-.19,.025,.035,.025,accent);
+      // Individual braided beard cords with alternating bone rings.
+      for(let side=-1;side<=1;side++){const x=side*.045;tube([[x,.62,-.19],[x*1.15,.55,-.205],[x*1.35,.49,-.18]],.014,accent,9,5);sph(x*1.15,.55,-.218,.018,.014,.01,ivory);}
       for(const side of [-1,1]){
         const braid=new THREE.Mesh(new THREE.TorusGeometry(.045,.012,5,8),ivory);
         braid.position.set(side*.13,.84,-.015);braid.rotation.x=Math.PI/2;group.add(braid);
@@ -354,6 +361,8 @@ function pieceMesh(piece,sq){
       add(new THREE.SphereGeometry(.035,8,6),ivory,-.19,.67,.095);
       cyl(.24,.62,-.015,.018,.022,.36,dark,0,6);
       add(new THREE.BoxGeometry(.12,.14,.045),ivory,.24,.81,-.015,0,0,-.35);
+      for(let n=0;n<7;n++){const a=Math.PI*2*n/7;sph(-.19+Math.cos(a)*.085,.67+Math.sin(a)*.085,.094,.009,.009,.008,ivory);}
+      for(let n=0;n<3;n++)sph(.24,.57+n*.045,-.045,.012,.012,.012,ivory);
     }
   }
   const colIndex='abcdefgh'.indexOf(sq[0]),row=8-Number(sq[1]);
