@@ -193,6 +193,20 @@ function pieceMesh(piece,sq){
 
       sph(side*.075,.72,-.405,.025,.025,.018,eye);sph(side*.066,.728,-.421,.009,.009,.006,ivory);
     }
+    // Four sturdy legs and broad feet ground the mammoth's weight on its carved base.
+    for(const side of [-1,1])for(const z of [-.19,.25]){
+      const legX=side*.19,front=z<0;
+      sph(legX,.255,z,.105,.19,.115,stone);
+      cyl(legX,.13,z,.075,.09,.19,dark,side*.06,8);
+      sph(legX,.075,z-.012,.105,.065,.13,accent);
+      for(let toe=0;toe<2;toe++)sph(legX+(toe-.5)*.045,.047,z-.09,.028,.027,.035,ivory);
+    }
+    // A short tail and a simple woven shoulder harness make the animal read as a tribal war mount.
+    const tailCurve=new THREE.CatmullRomCurve3([new THREE.Vector3(0,.48,.31),new THREE.Vector3(0,.40,.48),new THREE.Vector3(0,.32,.54)]);
+    add(new THREE.TubeGeometry(tailCurve,7,.035,6,false),dark,0,0,0);
+    sph(0,.31,.55,.055,.07,.045,accent);
+    const harness=new THREE.Mesh(new THREE.TorusGeometry(.245,.025,5,12,Math.PI),dark);
+    harness.position.set(0,.48,.02);harness.rotation.x=Math.PI/2;add(harness.geometry,harness.material,0,.48,.02,Math.PI/2,0,0);
     const trunkCurve=new THREE.CatmullRomCurve3([
       new THREE.Vector3(0,.58,-.40),
       new THREE.Vector3(0,.43,-.55),
