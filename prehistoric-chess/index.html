@@ -87,7 +87,10 @@ function buildEnvironment(){
  return env;
 }
 function init3d(){world=new THREE.Scene();world.background=new THREE.Color(0x18251f);world.fog=new THREE.Fog(0x18251f,20,36);camera=new THREE.PerspectiveCamera(40,1,.1,100);camera.position.set(7.4,10.8,12.5);renderer=new THREE.WebGLRenderer({antialias:!mobilePerformance});renderer.setPixelRatio(Math.min(devicePixelRatio,mobilePerformance?1.1:1.5));renderer.shadowMap.enabled=!mobilePerformance;renderer.shadowMap.type=THREE.PCFSoftShadowMap;sceneEl.appendChild(renderer.domElement);
-world.add(new THREE.HemisphereLight(0xffe2b4,0x202c25,1.55));let sun=new THREE.DirectionalLight(0xffc77d,2.25);sun.position.set(-7,13,7);sun.castShadow=!mobilePerformance;sun.shadow.mapSize.set(1024,1024);world.add(sun);
+world.add(new THREE.HemisphereLight(0xffe2b4,0x202c25,1.48));
+let sun=new THREE.DirectionalLight(0xffc77d,2.05);sun.position.set(-7,13,7);sun.castShadow=!mobilePerformance;sun.shadow.mapSize.set(mobilePerformance?512:1536,mobilePerformance?512:1536);sun.shadow.camera.left=-11;sun.shadow.camera.right=11;sun.shadow.camera.top=11;sun.shadow.camera.bottom=-11;sun.shadow.camera.near=.5;sun.shadow.camera.far=34;sun.shadow.bias=-.00035;sun.shadow.radius=mobilePerformance?2:4;world.add(sun);
+const coolFill=new THREE.DirectionalLight(0x9bb7b0,.42);coolFill.position.set(8,6,-9);world.add(coolFill);
+const warmRim=new THREE.DirectionalLight(0xffa65b,.34);warmRim.position.set(1,5,11);world.add(warmRim);
 boardGroup=new THREE.Group();world.add(boardGroup);piecesGroup=new THREE.Group();piecesGroup.position.y=.21;boardGroup.add(piecesGroup);
 groundMesh=new THREE.Mesh(new THREE.PlaneGeometry(200,200),new THREE.MeshStandardMaterial({color:0x252d24,roughness:1}));groundMesh.rotation.x=-Math.PI/2;groundMesh.position.y=-.48;groundMesh.receiveShadow=true;world.add(groundMesh);
 buildEnvironment();
