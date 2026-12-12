@@ -174,13 +174,26 @@ function pieceMesh(piece,sq){
     cyl(0,.43,0,.13,.18,.38,skin,0,10);sph(0,.49,0,.205,.24,.18,stone);sph(0,.40,-.12,.16,.19,.08,accent);
     sph(0,.73,-.015,.145,.15,.14,skin);sph(0,.81,-.015,.15,.085,.145,dark);sph(0,.705,-.151,.075,.035,.025,dark);
     sph(0,.70,-.145,.07,.055,.025,accent);
+    // Facial anatomy: ears, brow ridges, nose bridge and a readable mouth line.
     for(const side of [-1,1]){
       sph(side*.085,.735,-.135,.022,.022,.018,eye);sph(side*.09,.741,-.15,.008,.008,.006,ivory);
+      sph(side*.151,.725,-.018,.047,.065,.045,skin);
+      sph(side*.085,.777,-.125,.052,.025,.035,dark);
       cyl(side*.19,.43,0,.045,.06,.31,skin,side*.48,7);
       sph(side*.27,.29,-.015,.055,.06,.055,accent);
+      sph(side*.27,.245,-.065,.047,.047,.047,skin);
       cyl(side*.09,.18,.015,.055,.07,.22,dark,side*.12,7);
       sph(side*.09,.075,.025,.075,.045,.11,stone);
     }
+    sph(0,.718,-.169,.033,.052,.035,skin);
+    sph(0,.664,-.155,.052,.012,.014,dark);
+    // Braided hide belt and stitched shoulder straps give the torso more character.
+    cyl(0,.365,-.012,.192,.192,.045,dark,0,10);
+    for(let n=0;n<3;n++){
+      const bead=sph(-.105+n*.105,.365,-.205,.018,.022,.012,ivory);
+    }
+    add(new THREE.BoxGeometry(.045,.30,.025),dark,-.105,.48,-.17,0,0,-.32);
+    add(new THREE.BoxGeometry(.045,.30,.025),dark,.105,.48,-.17,0,0,.32);
     cyl(0,.34,0,.19,.19,.055,dark,0,10);cyl(0,.31,-.015,.205,.205,.035,accent,0,10);
     for(let i=0;i<7;i++){const a=i*Math.PI*2/7;add(new THREE.ConeGeometry(.045,.13,5),accent,Math.cos(a)*.14,.27,Math.sin(a)*.14,0,0,a);}
     if(type==='k'){
