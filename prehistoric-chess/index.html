@@ -237,6 +237,8 @@ function orderedMoves(){
 }
 const transpositionTable=new Map();
 function quiescence(alpha,beta,maxim,ply=0){
+ // Resolve terminal positions before extending tactical captures; otherwise a drawn leaf can be treated as a stand-pat position.
+ if(game.game_over())return evaluate(ply);
  const inCheck=game.in_check(),stand=evaluate(ply);
  if(ply>=8)return stand;
  let best;
