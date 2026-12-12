@@ -50,7 +50,7 @@ jobs:
           assert.match(html, /\$\('human'\)\.addEventListener\('change',\(\)=>\{botThinkId\+\+;busy=false;\$\('promotion'\)\.style\.display='none';/, 'Changing human side must close a pending promotion dialog');
           assert.match(html, /const reducedMotion=matchMedia\('\(prefers-reduced-motion: reduce\)'\)\.matches;/, 'The game must detect the system reduced-motion preference');
           assert.match(html, /function startPieceAnimation\(from,to,captured\)\{const mover=objects\[to\],b=squarePosition\(to\);if\(reducedMotion\)\{if\(mover\)mover\.position\.set\(b\.x,\.01,b\.z\);if\(captured\)\{piecesGroup\.remove\(captured\);disposeObjectResources\(captured\);\}return;/, 'Reduced-motion mode must skip piece animation and dispose captured meshes');
-          assert.match(html, /if\(result\.captured&&!reducedMotion\)cameraShake=/, 'Reduced-motion mode must disable capture camera shake');
+          assert.match(html, /if\(!reducedMotion&&\(result\.captured\|\|game\.in_check\(\)\)\)cameraShake=/, 'Reduced-motion mode must disable check and capture camera shake');
           assert.match(html, /sceneResizeObserver=null/, 'The scene resize observer must be retained for the lifetime of the renderer');
           assert.match(html, /window\.addEventListener\('orientationchange',resize,\{passive:true\}\)/, 'Device orientation changes must resize the chess viewport');
           assert.match(html, /if\(window\.ResizeObserver\)\{sceneResizeObserver=new ResizeObserver\(resize\);sceneResizeObserver\.observe\(sceneEl\);\}/, 'Container layout changes must resize the chess viewport when ResizeObserver is available');
