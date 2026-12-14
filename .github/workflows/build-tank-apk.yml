@@ -21,7 +21,7 @@ jobs:
           const fs = require('node:fs');
           const vm = require('node:vm');
           const html = fs.readFileSync('tank/index.html', 'utf8');
-          const scripts = [...html.matchAll(/<script\\b(?![^>]*\\bsrc=)[^>]*>([\\s\\S]*?)<\\/script>/gi)];
+          const scripts = [...html.matchAll(/<script\b(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)];
           if (!scripts.length) throw new Error('Inline game script is missing');
           new vm.Script(scripts[scripts.length - 1][1], { filename: 'tank/index.html' });
           for (const id of ['intro','guide','guideGrid','over','home']) {
