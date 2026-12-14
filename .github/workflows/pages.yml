@@ -10,6 +10,7 @@ on:
       - 'pardis/**'
       - 'prehistoric-chess/**'
       - 'tank2.html'
+      - 'tank/**'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
 permissions:
@@ -172,6 +173,15 @@ jobs:
       - name: Publish Tank 2 as a separate page
         run: |
           cp tank2-source/tank2.html site/tank2.html
+      - name: Checkout Tank Kingdom (tank-small-kingdom branch)
+        uses: actions/checkout@v4
+        with:
+          ref: tank-small-kingdom
+          path: tank-kingdom-source
+      - name: Publish Tank Kingdom as a separate page
+        run: |
+          mkdir -p site/tank
+          cp tank-kingdom-source/tank/index.html site/tank/index.html
       - name: Setup Pages
         uses: actions/configure-pages@v5
       - name: Upload combined site
