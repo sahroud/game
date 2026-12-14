@@ -12,27 +12,54 @@ canvas{display:block;width:100%;height:100%;background:#c6a96b;touch-action:none
 #help{position:fixed;bottom:9px;left:50%;transform:translateX(-50%);z-index:2;padding:7px 12px;border-radius:10px;background:#101810b8;color:#fff;font-size:13px;white-space:nowrap;pointer-events:none}
 #volumeBox{position:fixed;top:10px;right:10px;z-index:4;display:flex;align-items:center;gap:7px;padding:7px 10px;border-radius:10px;background:#101810d9;color:#fff;font:14px Tahoma;direction:rtl}
 #volume{width:92px;accent-color:#42a5f5;touch-action:pan-x;cursor:pointer}
-.overlay{position:fixed;inset:0;display:none;place-items:center;background:#000b;z-index:5;padding:16px}
-.panel{max-width:min(92vw,480px);background:#171d18;color:white;text-align:center;padding:24px 25px;border:2px solid #9a2929;border-radius:16px;box-shadow:0 8px 32px #000;font-size:30px}
-.panel small{display:block;font-size:14px;line-height:1.8;margin:12px 0 20px;color:#ddd}
-.actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
-button{border:0;border-radius:10px;padding:11px 20px;background:#1976d2;color:#fff;font-size:17px;min-height:44px}
-button.secondary{background:#455a64}
+.overlay{position:fixed;inset:0;display:none;place-items:center;background:#000b;z-index:5;padding:10px}
+#over{background:radial-gradient(circle at 50% 25%,#263b36e8,#050908f5 78%);overflow:hidden}
+.panel{width:min(92vw,460px);max-height:calc(100vh - 20px);max-height:calc(100dvh - 20px);overflow:hidden;background:linear-gradient(155deg,#1d302b,#101b1a 58%,#111522);color:white;text-align:center;padding:clamp(14px,3.8vw,25px);border:1px solid #d5b66b;border-radius:22px;box-shadow:0 18px 55px #000b,0 0 0 4px #d5b66b20;font-size:clamp(22px,6vw,32px)}
+.panel small{display:block;font-size:clamp(12px,3.5vw,15px);line-height:1.7;margin:8px 0 13px;color:#e0e9e3}
+.actions{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+button{border:1px solid #f4d58b;border-radius:11px;padding:10px 17px;background:linear-gradient(135deg,#d9b866,#a97b2f);color:#17211d;font-weight:900;font-size:clamp(14px,3.8vw,17px);min-height:42px}
+button.secondary{background:#455a64;border-color:#82949b;color:#fff}
 #home .panel{border-color:#42a5f5}
-@media(max-width:480px){#ui{top:7px;left:6px;font-size:15px;gap:7px;padding:5px 8px}#volumeBox{top:7px;right:6px;gap:4px;padding:6px 7px;font-size:12px}#volume{width:58px}.panel{font-size:25px;padding:20px 16px}button{font-size:15px;padding:10px 13px}}
+#intro,#guide{z-index:8;background:radial-gradient(circle at 50% 15%,#315447f2,#09120ff7 78%);backdrop-filter:blur(5px)}
+#intro .panel{border:1px solid #e3c477;box-shadow:0 18px 65px #000b,0 0 0 5px #d8b96d22;background:linear-gradient(150deg,#254337,#101d19 62%,#111923);width:min(92vw,500px);padding:clamp(18px,5vw,34px)}
+.brand-mark{width:76px;height:76px;margin:0 auto 12px;border:2px solid #e5c779;border-radius:22px;display:grid;place-items:center;font-size:42px;background:linear-gradient(145deg,#607c50,#1c3025);box-shadow:0 0 25px #e6c77935}
+.festival-title{color:#f4d78e;font-size:clamp(17px,4.7vw,23px);font-weight:900;line-height:1.8;border-top:1px solid #d5b66b88;border-bottom:1px solid #d5b66b88;padding:9px 4px;margin:13px 0}
+.creator-line{color:#fff;font-size:clamp(14px,3.8vw,17px);line-height:2}
+.creator-line strong{color:#f5d68e}
+#intro .actions{display:grid;grid-template-columns:1fr;gap:10px;margin-top:18px}
+#intro .actions button{width:100%;font-size:18px;min-height:48px}
+#guide{padding:10px;overflow:hidden}
+.guide-shell{width:min(96vw,760px);height:min(94dvh,900px);max-height:calc(100vh - 20px);display:flex;flex-direction:column;background:#111d19;border:1px solid #d5b66b;border-radius:18px;box-shadow:0 16px 55px #000b;overflow:hidden}
+.guide-head{padding:12px 14px;background:#20392e;border-bottom:1px solid #d5b66b66;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.guide-head strong{color:#f4d78e;font-size:18px}
+.guide-body{padding:12px;overflow:auto;overscroll-behavior:contain}
+.guide-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.enemy-card{background:linear-gradient(145deg,#26362e,#18221e);border:1px solid #637765;border-radius:12px;padding:10px;display:grid;grid-template-columns:62px 1fr;gap:9px;align-items:center;min-height:98px}
+.enemy-art{width:62px;height:62px;border-radius:10px;background:#0d1713;display:grid;place-items:center;border:1px solid #8a9b8066}
+.enemy-art svg{width:54px;height:54px}
+.enemy-copy strong{display:block;color:#f4d78e;font-size:14px;margin-bottom:4px}
+.enemy-copy span{display:block;color:#e2e9e2;font-size:11px;line-height:1.7}
+.guide-note{margin-top:12px;padding:12px;border:1px solid #8b7850;border-radius:12px;background:#302b20;color:#f2e6c8;font-size:12px;line-height:1.9}
+.guide-foot{padding:9px 12px;background:#17241e;border-top:1px solid #d5b66b55}
+.guide-foot button{width:100%}
+body:not(.playing) #ui,body:not(.playing) #help,body:not(.playing) #volumeBox{display:none}
+@media(max-width:480px){#ui{top:7px;left:6px;font-size:15px;gap:7px;padding:5px 8px}#volumeBox{top:7px;right:6px;gap:4px;padding:6px 7px;font-size:12px}#volume{width:58px}.panel{font-size:25px;padding:14px 12px}button{font-size:15px;padding:9px 12px}.guide-grid{grid-template-columns:1fr}.enemy-card{min-height:84px;grid-template-columns:54px 1fr;padding:8px}.enemy-art{width:54px;height:54px}.enemy-art svg{width:48px;height:48px}.enemy-copy strong{font-size:13px}.enemy-copy span{font-size:11px}}
+@media(max-height:620px){#intro .panel{padding:12px 16px}.brand-mark{width:52px;height:52px;font-size:29px;margin-bottom:5px}.festival-title{margin:7px 0;padding:5px}.creator-line{line-height:1.6}#intro .actions{margin-top:8px;gap:6px}#intro .actions button{min-height:40px}.guide-shell{height:96dvh}.guide-head{padding:8px 10px}.guide-body{padding:8px}.enemy-card{min-height:72px}.enemy-art{width:48px;height:48px}.enemy-art svg{width:43px;height:43px}}
 </style>
 </head>
 <body>
 <div id="ui"><div>جان: <span id="hp">❤️❤️❤️</span></div><div>| امتیاز: <span id="score">۰</span></div></div>
 <div id="help"> • حمله کنید...</div>
 <div id="volumeBox"><span id="volumeIcon">🔊</span><label for="volume">صدا</label><input id="volume" type="range" min="0" max="100" value="100" aria-label="تنظیم بلندی صدا"><span id="volumeValue">۱۰۰٪</span></div>
-<div id="over" class="overlay"><div class="panel">باختی! 💥<small>تانک آبی از بین رفت. این بار با آمادگی بیشتر دوباره وارد نبرد شو!</small><div class="actions"><button onclick="restartGame()">شروع دوباره</button><button class="secondary" onclick="showHome()">بازگشت به صفحه آغاز</button></div></div></div>
+<div id="intro" class="overlay" style="display:grid"><div class="panel"><div class="brand-mark">🛡️</div><div style="font-size:clamp(25px,7vw,36px);font-weight:900;color:#fff">قلمرو کوچک تانک</div><div class="festival-title">جشنواره فرهنگی و هنری ۱۴۰۵</div><div class="creator-line">تهیه‌کننده: <strong>علی نوری</strong><br>شاهرود</div><div class="actions"><button onclick="startGame()">شروع بازی</button><button class="secondary" onclick="openGuide()">راهنما و معرفی دشمنان</button></div></div></div>
+<div id="guide" class="overlay"><div class="guide-shell"><div class="guide-head"><strong>راهنمای میدان نبرد</strong><button class="secondary" onclick="closeGuide()">بازگشت</button></div><div class="guide-body"><div id="guideGrid" class="guide-grid"></div><div class="guide-note"><strong>موانع و تجهیزات میدان:</strong><br>سنگر: جلوی عبور گلوله‌ها را می‌گیرد. سیم خاردار: حرکت تانک شما را متوقف می‌کند. مین: با برخورد، جان تانک را از بین می‌برد. جعبه کمک‌های اولیه: در صورت داشتن کمتر از ۳ جان، یک جان اضافه می‌کند.</div></div><div class="guide-foot"><button onclick="closeGuide()">بازگشت به صفحه آغاز</button></div></div></div>
+<div id="over" class="overlay"><div class="panel"><div style="font-size:34px;color:#f4d78e">✦</div><div style="font-weight:900;color:#ffe4a0">پایان نبرد</div><small>تانک آبی از میدان خارج شد؛ هر شکست، تجربه‌ای برای پیروزی بعدی است.</small><div class="festival-title">جشنواره فرهنگی و هنری ۱۴۰۵</div><div class="creator-line">علی نوری · شاهرود</div><div class="actions"><button onclick="restartGame()">شروع دوباره</button><button class="secondary" onclick="showHome()">صفحه آغاز</button></div></div></div>
 <div id="home" class="overlay"><div class="panel">قلمرو کوچک تانک 🛡️<small id="homeMessage">بازی متوقف شده است. می‌توانی دوباره نبرد را آغاز کنی.</small><div class="actions"><button onclick="restartGame()">شروع بازی</button><button class="secondary" onclick="hideHome()">بازگشت به بازی</button></div></div></div>
 <canvas id="c"></canvas>
 <script>
-const c=document.getElementById('c'),ctx=c.getContext('2d'),hp=document.getElementById('hp'),scoreEl=document.getElementById('score'),over=document.getElementById('over'),home=document.getElementById('home');
+const c=document.getElementById('c'),ctx=c.getContext('2d'),hp=document.getElementById('hp'),scoreEl=document.getElementById('score'),over=document.getElementById('over'),home=document.getElementById('home'),intro=document.getElementById('intro'),guide=document.getElementById('guide');
 const volumeSlider=document.getElementById('volume'),volumeValue=document.getElementById('volumeValue'),volumeIcon=document.getElementById('volumeIcon');
-let W=innerWidth,H=innerHeight,D=Math.min(devicePixelRatio||1,2),last=0,gameOver=false,paused=false,lives=3,score=0;
+let W=innerWidth,H=innerHeight,D=Math.min(devicePixelRatio||1,2),last=0,gameOver=false,paused=false,gameStarted=false,lives=3,score=0;
 let player={x:W/2,y:H/2,tx:W/2,ty:H/2,speed:4,fireLock:0};
 let foes=[],shots=[],pShot=null,releasedShots=[],mines=[],fx=[],healBoxes=[],barbed=[],bunkers=[];
 let lastTap=0,tapX=0,tapY=0,spawnClock=0,mineClock=0,healClock=0,barbedClock=0,bunkerClock=0,clock=0;
@@ -43,6 +70,21 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const distance=(a,b,x,y)=>Math.hypot(a-x,b-y);
 const MOBILE_FIRE_RANGE=350;
 const BLACK_TANK_KEEP=220;
+const ENEMY_GUIDE=[[0,"جالوت","تانک بسیار سریع و مهاجم؛ مستقیم به سمت تانک شما می‌آید و برخورد نزدیک آن ۲ جان کم می‌کند.","tank","#d2a900"],[1,"تانک قرمز","در فاصله زیاد به سمت شما حرکت می‌کند و هر ۳ ثانیه گلوله شلیک می‌کند.","tank","#b52f2f"],[2,"تانک سنگین سیاه","کند اما مقاوم؛ گلوله سنگین آن ۲ جان کم می‌کند.","tank","#252a27"],[3,"توپ ضدتانک","در جای خود هدف‌گیری می‌کند؛ گلوله‌اش شلیک شما را برای ۳ ثانیه متوقف می‌کند.","cannon","#a94338"],[4,"مسلسل ماکسیم","سه گلوله را به‌صورت پخش‌شونده شلیک می‌کند و محدوده بیشتری را تهدید می‌کند.","cannon","#426d8a"],[5,"خمپاره‌انداز","گلوله قوسی و انفجاری پرتاب می‌کند؛ برخورد آن ۲ جان کم می‌کند و تانک را به عقب می‌راند.","cannon","#487d48"],[6,"نفربر زرهی","در میدان گشت می‌زند؛ با نابودی آن سه جالوت در محل انفجار ظاهر می‌شوند.","truck","#c5a51c"],[7,"جیپ ویلیز","با حرکت سریع در میدان می‌چرخد و نیروی کششی آن تانک شما را به سمت خود می‌کشد.","truck","#55714a"],[8,"موتورسیکلت","نیروهای متحرک اطراف را جمع می‌کند؛ پس از تکمیل همراهی، به سمت شما می‌آید و شلیک می‌کند.","bike","#4d8b55"],[9,"رادار پشتیبانی","به‌تنهایی شلیک نمی‌کند؛ حضورش سرعت نیروهای متحرک دشمن را افزایش می‌دهد.","radar","#4d8e78"],[12,"کاتیوشا","پس از آماده‌سازی، چند موشک هدایت‌شونده به سمت تانک شما پرتاب می‌کند.","rocket","#687b58"],[13,"پانزر ۱","گلوله‌های شما را جذب و ذخیره می‌کند؛ هنگام نابودی، گلوله‌های ذخیره‌شده را در اطراف آزاد می‌کند.","tank","#303b36"],[14,"تانک BT","تانکی سریع و مقاوم؛ هر بار که به آن آسیب بزنید، یک تانک قرمز کوچک ایجاد می‌کند.","tank","#a83c31"],[15,"کامیون GMC","به نیروهای متحرک نزدیک می‌شود و پس از رسیدن، قدرت شلیک دوگانه به آن‌ها می‌دهد.","truck","#657c52"]];
+function enemyArt(kind,color){
+ const common='<ellipse cx="32" cy="51" rx="25" ry="5" fill="#000" opacity=".35"/>';
+ let shape='';
+ if(kind==='tank')shape='<rect x="7" y="20" width="50" height="27" rx="7" fill="'+color+'" stroke="#b8c5b5" stroke-width="2"/><rect x="11" y="16" width="42" height="7" rx="3" fill="#202820"/><rect x="11" y="44" width="42" height="7" rx="3" fill="#202820"/><circle cx="32" cy="32" r="10" fill="#263329" stroke="#aab5a5" stroke-width="2"/><path d="M32 32 L58 32" stroke="#c5d0c3" stroke-width="5" stroke-linecap="round"/>';
+ else if(kind==='cannon')shape='<rect x="10" y="30" width="44" height="14" rx="5" fill="'+color+'" stroke="#b8c5b5" stroke-width="2"/><circle cx="32" cy="34" r="10" fill="#29332c"/><path d="M32 34 L59 14" stroke="#b8c5b5" stroke-width="6" stroke-linecap="round"/><circle cx="18" cy="48" r="5" fill="#242b26"/><circle cx="46" cy="48" r="5" fill="#242b26"/>';
+ else if(kind==='truck')shape='<rect x="7" y="26" width="25" height="19" rx="4" fill="'+color+'" stroke="#b8c5b5" stroke-width="2"/><rect x="31" y="19" width="24" height="26" rx="3" fill="'+color+'" stroke="#b8c5b5" stroke-width="2"/><rect x="36" y="22" width="13" height="8" rx="2" fill="#8eaaa0"/><circle cx="18" cy="47" r="6" fill="#202720" stroke="#9eaa9d" stroke-width="2"/><circle cx="46" cy="47" r="6" fill="#202720" stroke="#9eaa9d" stroke-width="2"/>';
+ else if(kind==='bike')shape='<circle cx="14" cy="43" r="9" fill="none" stroke="#aeb9aa" stroke-width="4"/><circle cx="50" cy="43" r="9" fill="none" stroke="#aeb9aa" stroke-width="4"/><path d="M14 43 L25 27 L36 43 L50 43 L38 25 L30 25" fill="none" stroke="'+color+'" stroke-width="5" stroke-linejoin="round"/><circle cx="30" cy="17" r="7" fill="#d2b58a"/>';
+ else if(kind==='radar')shape='<rect x="14" y="36" width="36" height="12" rx="4" fill="'+color+'" stroke="#b8c5b5" stroke-width="2"/><path d="M32 36 V15 M17 15 Q32 3 47 15" fill="none" stroke="#b8c5b5" stroke-width="3"/><ellipse cx="32" cy="15" rx="19" ry="6" fill="'+color+'" stroke="#d4dfd1" stroke-width="2"/>';
+ else shape='<rect x="8" y="29" width="48" height="17" rx="5" fill="'+color+'" stroke="#b8c5b5" stroke-width="2"/><circle cx="17" cy="48" r="5" fill="#202720"/><circle cx="47" cy="48" r="5" fill="#202720"/><path d="M14 25 L18 12 M24 25 L28 12 M34 25 L38 12 M44 25 L48 12" stroke="#d6dfd0" stroke-width="4" stroke-linecap="round"/>';
+ return '<svg viewBox="0 0 64 58" role="img" aria-label="تصویر '+kind+'">'+common+shape+'</svg>';
+}
+function renderEnemyGuide(){document.getElementById('guideGrid').innerHTML=ENEMY_GUIDE.map(e=>'<article class="enemy-card"><div class="enemy-art">'+enemyArt(e[3],e[4])+'</div><div class="enemy-copy"><strong>'+e[1]+'</strong><span>'+e[2]+'</span></div></article>').join('')}
+renderEnemyGuide();
+
 
 function resize(){
  W=innerWidth;H=innerHeight;D=Math.min(devicePixelRatio||1,2);
@@ -70,9 +112,12 @@ function defeat(){
  tone(55,.8,'sawtooth',.09,.95);tone(41,1.05,'sine',.08,1.12);
 }
 function restartGame(){location.reload()}
-function showHome(){over.style.display='none';home.style.display='grid';document.getElementById('homeMessage').textContent='نبرد پایان یافت. برای شروع دوباره، دکمه شروع بازی را بزن.';document.querySelector('#home .actions button.secondary').textContent='شروع دوباره'}
+function startGame(){if(gameOver){restartGame();return}if(gameStarted)return;gameStarted=true;document.body.classList.add('playing');intro.style.display='none';audioContext();add(1)}
+function openGuide(){intro.style.display='none';guide.style.display='grid'}
+function closeGuide(){guide.style.display='none';intro.style.display='grid'}
+function showHome(){over.style.display='none';home.style.display='none';intro.style.display='grid'}
 function hideHome(){home.style.display='none';if(gameOver){restartGame();return}paused=false;document.querySelector('#home .actions button.secondary').textContent='بازگشت به بازی'}
-function handleBack(){if(home.style.display==='grid'){if(gameOver){showHome();return}home.style.display='none';if(paused)paused=false;return}if(gameOver){showHome();return}paused=true;over.style.display='none';home.style.display='grid';document.getElementById('homeMessage').textContent='بازی متوقف شد. برای ادامه، دکمه بازگشت به بازی را بزن.';document.querySelector('#home .actions button.secondary').textContent='ادامه بازی';}
+function handleBack(){if(guide.style.display==='grid'){closeGuide();return}if(intro.style.display==='grid')return;if(home.style.display==='grid'){home.style.display='none';if(paused)paused=false;return}if(gameOver){showHome();return}paused=true;over.style.display='none';home.style.display='grid';document.getElementById('homeMessage').textContent='بازی متوقف شد. برای ادامه، دکمه بازگشت به بازی را بزن.';document.querySelector('#home .actions button.secondary').textContent='ادامه بازی';}
 window.addEventListener('keydown',e=>{if(e.key==='Escape'||e.key==='Backspace'||e.keyCode===4){e.preventDefault();handleBack()}},{passive:false});
 window.addEventListener('popstate',()=>{handleBack();try{history.pushState({tankGame:true},'','#tank-game')}catch(e){}});
 try{history.pushState({tankGame:true},'','#tank-game')}catch(e){}
@@ -345,7 +390,7 @@ function fire(x,y){
  shotSound();
 }
 c.addEventListener('pointerdown',e=>{
- if(gameOver||paused||home.style.display==='grid')return;
+ if(!gameStarted||gameOver||paused||home.style.display==='grid'||intro.style.display==='grid'||guide.style.display==='grid')return;
  audioContext();
  let t=performance.now(),x=e.clientX,y=e.clientY;
  if(t-lastTap<330&&distance(x,y,tapX,tapY)<48){player.tx=x;player.ty=y;lastTap=0}
@@ -453,7 +498,7 @@ function updateSmoke(dt){
 
 function frame(ts){
  if(gameOver){render();return}
- if(paused){render();requestAnimationFrame(frame);return}
+ if(!gameStarted||paused){render();requestAnimationFrame(frame);return}
  clock=ts;
  let dt=Math.min(32,ts-(last||ts));last=ts;
  updateSmoke(dt);
@@ -703,7 +748,6 @@ function katyushaDraw(e){
 }
 
 resize();
-add(1);
 requestAnimationFrame(frame);
 </script>
 </body>
