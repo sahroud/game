@@ -295,6 +295,47 @@ html{scroll-padding-top:calc(var(--pardis-head-offset) + 14px)!important}
  .head .festivalTitle{font-size:10px!important}
 }
 
+
+/* PARDIS home accessibility: larger, responsive typography */
+#home .prayerHead{font-size:20px!important;line-height:1.8!important}
+#home .prayerHead small{font-size:15px!important;line-height:1.8!important}
+#home .prayerTimes small{font-size:15px!important;line-height:1.7!important}
+#home .prayerTimes b{font-size:21px!important;line-height:1.6!important}
+#home .calendarHead{font-size:19px!important;line-height:1.8!important}
+#home .todayCalendar .calendarLine,
+#home .todayCalendar .calendarLine span,
+#home .todayCalendar .calendarLine b{font-size:16px!important;line-height:1.9!important}
+#home .homeLabel{font-size:20px!important;line-height:1.9!important}
+#home .tile{min-height:158px!important;padding:15px!important}
+#home .tile>span{font-size:34px!important;width:44px!important;height:44px!important}
+#home .tile b{font-size:19px!important;line-height:1.8!important}
+#home .tile small{font-size:15px!important;line-height:1.9!important}
+#home .pardisFooter{font-size:16px!important;line-height:2!important}
+@media(max-width:600px){
+ #home .prayerHead{font-size:18px!important}
+ #home .prayerHead small{font-size:13px!important}
+ #home .prayerTimes{gap:5px!important}
+ #home .prayerTimes>div{padding:9px 2px!important}
+ #home .prayerTimes small{font-size:12px!important;white-space:normal!important}
+ #home .prayerTimes b{font-size:18px!important}
+ #home .calendarHead{font-size:17px!important}
+ #home .todayCalendar .calendarLine,
+ #home .todayCalendar .calendarLine span,
+ #home .todayCalendar .calendarLine b{font-size:14px!important}
+ #home .homeLabel{font-size:19px!important}
+ #home .homeGrid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+ #home .tile{min-height:158px!important;padding:12px 10px!important}
+ #home .tile>span{font-size:31px!important;width:40px!important;height:40px!important}
+ #home .tile b{font-size:17px!important;line-height:1.8!important}
+ #home .tile small{font-size:13px!important;line-height:1.85!important}
+ #home .pardisFooter{font-size:15px!important}
+}
+@media(max-width:360px){
+ #home .tile b{font-size:16px!important}
+ #home .tile small{font-size:12px!important}
+ #home .prayerTimes small{font-size:11px!important}
+}
+
 </style></head><body><main class="app"><header class="head"><div class="brand"><div class="brandLine"><span class="brandName">پردیس</span><span class="festivalTitle">جشنواره فرهنگی و هنری ۱۴۰۵</span></div><small>همراه هوشمند عبادت، تلاوت و تدبر</small></div><div class="seal">﷽</div></header>
 <section id="home" class="page active">
 <div class="homeVerseBg" aria-hidden="true"><div>أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ</div><small>آگاه باشید که با یاد خدا دل‌ها آرام می‌گیرد</small></div><div class="homeInfoRow"><section class="panel prayerPanel" id="prayerPanel"><div class="prayerHead"><span>🕌 اوقات شرعی محل شما</span><small id="prayerPlace">در انتظار تعیین موقعیت</small></div><div class="prayerTimes"><div><small>اذان صبح</small><b id="pFajr">—:—</b></div><div><small>طلوع آفتاب</small><b id="pSunrise">—:—</b></div><div><small>اذان ظهر</small><b id="pDhuhr">—:—</b></div><div><small>اذان مغرب</small><b id="pMaghrib">—:—</b></div></div></section><section class="panel todayCalendar" id="todayCalendar" aria-label="تقویم امروز"><div class="calendarHead">📅 تقویم امروز</div><div class="calendarLine"><span>روز هفته</span><b id="todayWeekday">—</b></div><div class="calendarLine"><span>تاریخ شمسی</span><b id="todaySolar">—</b></div><div class="calendarLine"><span>تاریخ قمری</span><b id="todayLunar">—</b></div></section></div>
