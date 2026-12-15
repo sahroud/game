@@ -1548,6 +1548,456 @@ refresh();helpTo('basic');setInterval(updateChestUI,15000);setInterval(()=>{cons
 /* v22: targeted fixes only. Frozen-state search keys are complete and bounded. */
 function v22PieceStateKey(p){
  if(!p)return null;
+ }
+};
+
+/* تاس رزگلد فقط تاس‌های خاص حریف را تضعیف می‌کند و معجون‌ها را هدف نمی‌گیرد. */
+applyBluePotion=function(host,potion){
+ if(!match||!host||!potion||isPotion(host))return false;
+ const potionOwner=potion.owner;
+ if(host.code==='sp_rosegold'){
+  removeFromHand(potionOwner,potion);
+  const targets=match.board.map((p,i)=>p&&p.owner!==host.owner&&typeOf(p)==='special'?i:-1).filter(i=>i>=0);
+  const power=Math.max(1,potion.hp||1);
+  addGameLog('تاس رزگلد معجون آبی '+fa(power)+' را فوراً نابود کرد و از تمام تاس‌های خاص حریف '+fa(power)+' جان کم کرد.',host.owner);
+  for(const i of targets){if(match.board[i])reduceNumber(match.board[i],power,host);if(match.over)break;}
+  triggerEnemyPotionExecution(potionOwner);
+  return true;
+ }
+ if(host.shield)return false;
+ removeFromHand(potionOwner,potion);host.shield=potion;
+ triggerEnemyPotionExecution(potionOwner);
+ const hunters=match.board.filter(p=>p&&p.owner!==host.owner&&typeOf(host)!=='king'&&!isPotion(host)&&p.code==='sp_deepteal'&&!isFrozen(p));
+ if(hunters.length){const index=safeIndexOf(host);if(index>=0){addGameLog('تاس سبزآبی تیره، دریافت سپر توسط نیروی دشمن را دید و آن را فوراً کشت.',hunters[0].owner);removeFromBoard(index,'death');}}
+ return true;
+};
+
+/* مرگ و بازگشت به دسته از هم جدا می‌مانند: اثرهای مرگ حفظ می‌شوند، اما معجون خاکی فقط قبرستان‌روها می‌گیرد. */
+returnToHand=function(piece,died=false,wasOnBoard=false){
+ if(!piece||!match)return;const owner=piece.owner;
+ if(piece.code==='sp_brown')removeBrownAura(owner);
+ detachAttachments(piece);
+ if(piece.shield&&!piece.shield.boundToHost){const sh=piece.shield;piece.shield=null;returnToHand(sh,died,false);}
+ if(died&&piece.shield?.noGrave)piece.shield=null;
+ piece.hp=null;piece.presetHp=null;piece.aura=0;
+ piece.abilityStopped=piece.code==='sp_silver'?piece.abilityStopped:false;
+ match.sides[owner].hand.push(piece);
+ addGameLog(codeTitle(piece.code)+' به دسته '+(owner===0?'بازیکن':'ربات')+(died?' برگشت؛ مرگ محسوب شد و قابلیت خروج فعال شد.':' برگشت.'),owner);
+ if(died)triggerExitEffects(piece);
+ triggerOilyDeparture(owner,piece);
+};
+
+/* سپرهای بی‌قبرستان هنگام مرگ میزبان کاملاً محو می‌شوند؛ بنفش بادمجانی نیز پس از هر خروج از دسته برای همیشه خاموش می‌شود. */
+const _fixSendToGrave=sendToGrave;
+sendToGrave=function(piece,wasOnBoard=false){
+ if(piece?.code==='sp_eggplant')piece.eggplantAbilityStopped=true;
+ if(piece?.shield?.noGrave)piece.shield=null;
+ return _fixSendToGrave(piece,wasOnBoard);
+};
+
+/* پر شدن خانهٔ شانزدهم قبل از فعال شدن اثر ورود بررسی می‌شود. */
+returnFullBoardToHands=function(){
+ if(!match||match.over||!match.board.every(Boolean))return false;
+ const pieces=match.board.slice();match.board.fill(null);
+ if(match._lineResolveTimer){clearTimeout(match._lineResolveTimer);match._lineResolveTimer=null;}
+ match._lineResolveNotBefore=0;match.resolvedLines={};
+ for(const piece of pieces){if(piece){returnToHand(piece,false,true);if(typeOf(piece)==='king')match.sides[piece.owner].kingPlaced=false;}}
+ match.message='هر ۱۶ خانه پر شد؛ همهٔ تاس‌ها بدون مرگ و بدون رفتن به قبرستان به دسته‌های خود برگشتند.';
+ syncJade();return true;
+};
+const _fixOnEnter=onEnter;
+onEnter=function(piece,index){if(match&&!match.over&&match.board.every(Boolean)){returnFullBoardToHands();return;}_fixOnEnter(piece,index);};
+const _fixOnEnterNewBase=_v19OnEnterNewEffects;
+onEnterNewEffects=function(piece,index){
+ if(match&&!match.over&&match.board.every(Boolean)){returnFullBoardToHands();return;}
+ if(!match||match.over||safeIndexOf(piece)<0)return;
+ applyEggplantShieldOnEntry(piece);
+ _fixOnEnterNewBase(piece,index);
+ if(!match||match.over||safeIndexOf(piece)<0)return;
+ if(piece.code==='sp_canary'&&!isFrozen(piece)){
+  const candidates=match.board.map((p,i)=>p&&p.owner!==piece.owner&&!isPotion(p)&&typeOf(p)!=='king'?i:-1).filter(i=>i>=0);
+  const lastAttack=!!match.lastTurnNormalAttack?.[piece.owner];
+  if(piece.owner===0&&aiSimulationDepth===0&&candidates.length>=2){
+   actionMode={kind:'canary_targets',sourceUid:piece.uid,selectedTargets:[]};
+   match.message='تاس زرد قناری وارد شد؛ دو تاس حریفِ غیرپادشاه و غیرمعجون را انتخاب کن.';
+  }else if(candidates.length>=2){
+   const priority=p=>((p.hp||0)<=1?12:0)+(typeOf(p)==='special'?4:0)+(p.code==='sp_deepteal'?5:0);
+   candidates.sort((a,b)=>priority(match.board[b])-priority(match.board[a]));
+   const chosen=candidates.slice(0,2);applyCanaryTargets(piece.uid,chosen);
+  }else if(lastAttack){
+   const ci=safeIndexOf(piece);if(ci>=0){match.board[ci]=null;returnToHand(piece,false,true);match.forceEndTurn=true;match.actions=0;}
+  }
+ }
+ if(piece.code==='pot_skyblue'){
+  const candidates=match.board.map((p,i)=>p&&p.owner!==piece.owner&&typeOf(p)!=='king'&&p.code!=='normal'?i:-1).filter(i=>i>=0);
+  const pi=safeIndexOf(piece);if(pi>=0)match.board[pi]=null;
+  if(candidates.length>=2){
+   if(piece.owner===0&&aiSimulationDepth===0){actionMode={kind:'skyblue_targets',sourceUid:piece.uid,selectedTargets:[]};match.message='معجون آبی آسمانی را فعال کن؛ دو تاس خاص حریف را برای دو نوبت یخ‌زدن انتخاب کن.';}
+   else{const score=p=>({sp_deepteal:18,sp_coffee:14,sp_turquoise:14,sp_oil:13,sp_lilac:12,sp_eggplant:12,sp_canary:12,sp_grass:11,sp_smoke:11,sp_rosegold:10}[p.code]||5);candidates.sort((a,b)=>score(match.board[b])-score(match.board[a]));for(const i of candidates.slice(0,2)){const t=match.board[i];if(t){t.freezeTurnsRemaining=2;t._freezeAnimation=true;}}}
+  }else addGameLog('معجون آبی آسمانی دو هدف واجد شرایط پیدا نکرد و ناپدید شد.',piece.owner);
+  triggerEnemyPotionExecution(piece.owner);addGameLog('معجون آبی آسمانی پس از اجرا بدون قبرستان ناپدید شد.',piece.owner);
+ }
+};
+const _fixCheckLines=checkLines;
+checkLines=function(){if(match&&!match.over&&match.board.every(Boolean)){returnFullBoardToHands();return;}_fixCheckLines();};
+
+/* اثر قناری تنها پس از انتخاب اهداف کامل می‌شود؛ سپس در صورت حملهٔ معمولیِ نوبت قبلی، نوبت فوراً واگذار می‌شود. */
+applyCanaryTargets=function(sourceUid,indices){
+ const source=match?.board?.find(p=>p&&p.uid===sourceUid&&p.code==='sp_canary');
+ if(!source||!Array.isArray(indices)||indices.length!==2)return false;
+ const targets=indices.map(i=>match.board[i]);
+ if(targets.some(p=>!p||p.owner===source.owner||isPotion(p)||typeOf(p)==='king'))return false;
+ for(const i of indices){if(match.board[i])damageAt(i,1,source);if(match.over)return true;}
+ const owner=source.owner;
+ if(match.lastTurnNormalAttack?.[owner]){const si=safeIndexOf(source);if(si>=0){match.board[si]=null;returnToHand(source,false,true);}match.forceEndTurn=true;match.actions=0;}
+ return true;
+};
+
+/* هر نوع اجرای معجون، سفید یخیِ حریف را فعال می‌کند. */
+const _fixAttachPotion=attachPotion;
+const _fixOnEnterForPotions=onEnter;
+onEnter=function(piece,index){
+ const owner=piece?.owner;
+ const redSources=match&&piece&&!isPotion(piece)&&typeOf(piece)!=='king'&&piece.hp>=4&&piece.hp<=6?match.board.filter(p=>p&&p.owner!==owner&&p.code==='pot_red'&&!isFrozen(p)):[];
+ _fixOnEnterForPotions(piece,index);
+ for(const red of redSources)triggerEnemyPotionExecution(red.owner);
+};
+const _fixOnEnterEffectsForPotions=onEnterNewEffects;
+onEnterNewEffects=function(piece,index){
+ const code=piece?.code,owner=piece?.owner;
+ _fixOnEnterEffectsForPotions(piece,index);
+ if(code==='pot_purple')triggerEnemyPotionExecution(owner);
+};
+const _fixYellowEndTurn=applyYellowEndTurn;
+applyYellowEndTurn=function(owner){const count=match?match.board.filter(p=>p&&p.owner===owner&&p.code==='pot_yellow'&&!isFrozen(p)).length:0;_fixYellowEndTurn(owner);for(let n=0;n<count;n++)triggerEnemyPotionExecution(owner);};
+const _fixTimedEffects=applyTimedDieEffects;
+applyTimedDieEffects=function(owner){
+ const effects=match?match.board.flatMap(host=>(host?.attachments||[]).filter(p=>p.owner===owner&&((p.code==='pot_white'&&!p.inert&&(p.durationRemaining||0)>0)||(p.code==='pot_black'&&(p.durationRemaining||0)>0))).map(p=>p)):[];
+ const oranges=match?match.board.filter(p=>p&&p.owner===owner&&p.code==='pot_orange'&&!isFrozen(p)&&match.sides[owner].turnCount>(p.enteredTurnCount??match.sides[owner].turnCount)).length:0;
+ _fixTimedEffects(owner);
+ for(let n=0;n<effects.length+oranges;n++)triggerEnemyPotionExecution(owner);
+};
+const _fixTriggerBlack=triggerBlackAttachment;
+triggerBlackAttachment=function(piece){const black=piece?.attachments?.find(p=>p.code==='pot_black');const owner=black?.owner;const result=_fixTriggerBlack(piece);if(black&&result)triggerEnemyPotionExecution(owner);return result;};
+const _fixTransferEarth=transferDeadPieceToEarth;
+transferDeadPieceToEarth=function(piece,captor){if(captor)triggerEnemyPotionExecution(captor.owner);return _fixTransferEarth(piece,captor);};
+const _fixTriggerExit=triggerExitEffects;
+triggerExitEffects=function(piece){if(piece?.code==='pot_yellow')triggerEnemyPotionExecution(piece.owner);_fixTriggerExit(piece);};
+
+/* معجون سبز کوچک در هر دو سمت، از جمله اجرای ربات و شبیه‌سازی، برای سفید یخی قابل مشاهده است. */
+const _fixOnCell=onCell;
+const _fixAiExecute=aiExecute;
+aiExecute=function(action){const card=action&&match?.sides?.[1]?.hand?.find(p=>p.uid===action.uid),green=card?.code==='pot_green';const ok=_fixAiExecute(action);if(green&&ok)triggerEnemyPotionExecution(1);return ok;};
+const _fixAiApplyCandidateRaw=aiApplyCandidateRaw;
+
+/* اثر سپر چمنی برای هر ضربه، فقط به یک نیروی خاص خودیِ زنده. */
+const _fixTriggerGrassOnHit=triggerGrassOnHit;
+triggerGrassOnHit=function(){
+ if(!match||match.over)return;
+ const grasses=match.board.filter(p=>p&&p.code==='sp_grass'&&!isFrozen(p));
+ for(const grass of grasses){
+  if(safeIndexOf(grass)<0)continue;
+  const targets=match.board.map((p,i)=>p&&p.owner===grass.owner&&typeOf(p)==='special'&&p.code!=='sp_grass'&&!p.shield?i:-1).filter(i=>i>=0);
+  if(!targets.length)continue;
+  targets.sort((a,b)=>(match.board[a].hp||0)-(match.board[b].hp||0));
+  const target=match.board[targets[0]];if(!target||target.hp<=0)continue;
+  increaseHp(target,1);
+  if(!target.shield)applyBluePotion(target,makeBluePotion(grass.owner,1,true,true));
+  addGameLog('تاس سبز چمنی به '+codeTitle(target.code)+' یک جان و سپر آبی ۱ داد.',grass.owner);
+ }
+};
+
+/* تاس دودی فقط کارت دستِ حریف را تا پایان مسابقه یخ می‌زند. */
+triggerSmokeMovement=function(piece){
+ if(!match||match.over||!piece||piece.code!=='sp_smoke'||isFrozen(piece))return;
+ const owner=piece.owner,enemy=1-owner;
+ const targets=match.sides[enemy].hand.filter(p=>(isPotion(p)||typeOf(p)==='king')&&!isFrozen(p));
+ if(targets.length){const target=randomOf(targets);target.matchFrozen=true;target.freezeTurnsRemaining=999999;addGameLog('تاس دودی '+codeTitle(target.code)+' را در دستهٔ حریف تا پایان مسابقه یخ زد.',owner);return;}
+ if(aiSimulationDepth>0||owner===1){const n=autoSmokeBoost(owner);if(n)addGameLog('چون معجون یا پادشاهی در دستهٔ حریف نبود، تاس دودی دو تاس خاص را برای ورود با عدد ۶ تقویت کرد.',owner);return;}
+ match.pendingSmokeBoosts=match.pendingSmokeBoosts||[];match.pendingSmokeBoosts.push({owner,sourceUid:piece.uid});openNextSmokeBoost();
+};
+const _fixSmokeBoostPick=selectSmokeBoost;
+selectSmokeBoost=function(uid){const p=match?.sides?.[0]?.hand?.find(x=>x.uid===uid);if(p&&isFrozen(p)){match.message='این تاس یخ‌زده است و نمی‌تواند تقویت شود.';renderGame();return;}_fixSmokeBoostPick(uid);};
+
+/* پایان بازی نباید کارت‌های یخ‌زدهٔ موقتاً جداشده از دست ربات را گم‌شده حساب کند. */
+checkMatchEnd=function(){
+ if(!match||match.over)return true;
+ const frozen=match.frozenHand||[[],[]];
+ const handCount=owner=>match.sides[owner].hand.length+(frozen[owner]?.length||0);
+ if(handCount(0)===0&&handCount(1)===0){finishMatch(-1);return true;}
+ const lost=[0,1].map(owner=>{
+  const hand=match.sides[owner].hand.filter(p=>typeOf(p)!=='king').length+(frozen[owner]||[]).filter(p=>typeOf(p)!=='king').length;
+  const field=match.board.filter(p=>p&&p.owner===owner&&typeOf(p)!=='king').length;
+  return hand+field===0;
+ });
+ if(lost[0]&&lost[1]){finishMatch(-1);return true;}
+ if(lost[0]){finishMatch(1);return true;}
+ if(lost[1]){finishMatch(0);return true;}
+ return false;
+};
+
+/* قانون جریمهٔ زمان: اگر تنها کارت غیرپادشاه در دست یخ‌زده باشد، همان نیز می‌تواند جریمه شود. */
+handleTurnTimeout=function(){
+ if(!match||match.over||!match.turnDeadline||Date.now()<match.turnDeadline)return;
+ const owner=match.turn,side=match.sides[owner];match.turnDeadline=0;actionMode=null;selectedPiece=null;
+ const candidates=match.board.map((p,i)=>p&&p.owner===owner&&typeOf(p)!=='king'?{p,i}:null).filter(Boolean);
+ let victim=null;
+ if(candidates.length){candidates.sort((a,b)=>(a.p.hp||0)-(b.p.hp||0));victim=candidates[0].p;const i=safeIndexOf(victim);if(i>=0){match.board[i]=null;sendToGrave(victim,true);}}
+ else{const hand=side.hand.filter(p=>typeOf(p)!=='king');if(hand.length){victim=hand.sort((a,b)=>(a.hp||6)-(b.hp||6))[0];removeFromHand(owner,victim);sendToGrave(victim,false);}}
+ addGameLog('زمان ۶۰ ثانیه‌ای تمام شد؛ '+(victim?codeTitle(victim.code)+' به‌عنوان جریمه به قبرستان رفت.':'نیروی قابل‌جریمه‌ای وجود نداشت.')+' نوبت فوراً به حریف واگذار شد.',owner);
+ if(checkMatchEnd())return;match.actions=0;match.forceEndTurn=false;endSideTurn(owner);
+};
+
+/* رابط کاربری و راهنما */
+const _fixRenderGame=renderGame;
+renderGame=function(){_fixRenderGame();if(!match)return;const timer=document.getElementById('turnTimer');if(timer){const rem=Math.max(0,Math.ceil(((match.turnDeadline||Date.now())-Date.now())/1000));timer.textContent='⏱ '+fa(rem)+' ثانیه';timer.style.color=rem<=10?'#ff8b82':'#ffe09a';}const kingButton=document.getElementById('kingButton');if(kingButton&&!isKingInCross(0))kingButton.disabled=true;};
+function setDieDescription(code,desc){const item=catalog.special.find(x=>x[0]===code)||catalog.potion.find(x=>x[0]===code);if(item)item[2]=desc;}
+setDieDescription('sp_deepteal','هرگاه یک تاس حریف به‌جز پادشاه یا معجون سپر بگیرد و این تاس در زمین باشد، آن تاس حریف فوراً کشته می‌شود.');
+setDieDescription('sp_rosegold','هرگاه معجون آبی دریافت کند، آن را فوراً نابود می‌کند و به‌اندازه عدد معجون از تمام تاس‌های خاص حریف درون زمین کم می‌کند؛ معجون‌های حریف آسیب نمی‌بینند.');
+setDieDescription('sp_smoke','هر بار که حرکت کند، یک معجون یا پادشاه حریف را که در دسته است به‌صورت شانسی انتخاب می‌کند و تا پایان مسابقه یخ می‌زند. اگر چنین کارتی در دسته حریف نباشد، دو تاس خاص از دسته خودی انتخاب می‌شوند تا همیشه با عدد ۶ وارد زمین شوند.');
+setDieDescription('sp_iceblack','هر بار قابلیت یک معجون حریف اجرا شود، این تاس ۲ یاقوت از حریف و ۲ یاقوت از صاحبش کم می‌کند.');
+setDieDescription('sp_eggplant','تا زمانی که در دسته باشد، هر تاس خودی یا حریفِ غیرمعجون که وارد زمین شود یک سپر معجون آبی با عدد ۲ می‌گیرد. با خروج این تاس از دسته، این قابلیت برای همیشه متوقف می‌شود؛ سپرهای داده‌شده باقی می‌مانند و با نابودی میزبانشان بدون قبرستان محو می‌شوند.');
+setDieDescription('sp_tomato','در آغاز هر نوبت صاحبش، یک تاس خودی یا حریفِ غیرپادشاه در زمین انتخاب می‌شود و یک ضربه می‌خورد؛ سپس کار اصلی نوبت انجام می‌شود.');
+setDieDescription('sp_canary','با ورود به زمین، دو تاس حریفِ غیرپادشاه و غیرمعجون را انتخاب می‌کند و به هرکدام یک ضربه می‌زند. اگر صاحبش در نوبت قبلی خودش با تاس معمولی حمله کرده باشد، پس از این اثر فوراً به دسته برمی‌گردد و نوبت حریف آغاز می‌شود.');
+setDieDescription('sp_grass','هر بار هر تاسی ضربه بخورد، اگر این تاس زنده باشد، به یک تاس خاص خودی در زمین ۱ جان و یک سپر آبی با عدد ۱ می‌دهد.');
+setDieDescription('sp_emeraldgold','اگر بمیرد، ۱ یاقوت از حریف کم می‌کند و به یاقوت صاحبش می‌افزاید.');
+
+/* سکهٔ ۴ساعته جدا از صندوق تاسی ۶ساعته می‌ماند تا تغییر درخواست‌شده، پاداش صندوق‌ها را ناخواسته تغییر ندهد. */
+if(typeof lastDiceChestAt==='undefined')lastDiceChestAt=Date.now();
+const _fixSaveGameState=saveGameState;
+saveGameState=function(){try{const raw=localStorage.getItem('hamleTasiSave');let v={};try{v=raw?JSON.parse(raw)||{}:{}}catch(e){}v.lastDiceChestAt=lastDiceChestAt;localStorage.setItem('hamleTasiSave',JSON.stringify({...v,coins,owned,wins,losses,rank,chestPending,chestReadyAt,chestQueue,lastCoinAt,lastKingChestAt,lastDiceChestAt,preferred}));}catch(e){}};
+const _fixLoadGameState=loadGameState;
+loadGameState=function(){_fixLoadGameState();try{const v=JSON.parse(localStorage.getItem('hamleTasiSave')||'{}');lastDiceChestAt=Number(v.lastDiceChestAt)||Number(v.lastCoinAt)||Date.now();}catch(e){lastDiceChestAt=Date.now();}};
+applyTimedCoins=function(){
+ const coinPeriod=4*60*60*1000,chestPeriod=6*60*60*1000,day=24*60*60*1000,now=Date.now();let changed=false;
+ if(now-lastCoinAt>=coinPeriod){const count=Math.floor((now-lastCoinAt)/coinPeriod);coins=Math.min(20,coins+count);lastCoinAt+=count*coinPeriod;changed=true;}
+ if(now-lastDiceChestAt>=chestPeriod){const count=Math.floor((now-lastDiceChestAt)/chestPeriod);for(let i=0;i<count;i++)chestQueue.push({type:'dice',readyAt:now+30*60000});lastDiceChestAt+=count*chestPeriod;changed=true;}
+ if(now-lastKingChestAt>=day){const count=Math.floor((now-lastKingChestAt)/day);for(let i=0;i<count;i++)chestQueue.push({type:'king',readyAt:now+60*60000});lastKingChestAt+=count*day;changed=true;}
+ if(changed){chestPending=chestQueue.length>0;saveGameState();}
+};
+
+/* زمان‌سنج نوبت با اولین رندر و پس از هر اکشن به‌روز می‌شود. */
+
+/* پایان پچ */
+
+
+/* v20: bounded, staged AI-4 search. Existing evaluators, tactical modules and move generators remain active. */
+const _v20AiChooseMove=aiChooseMove;
+const _v20AiCreateYieldController=aiCreateYieldController;
+const _v20BotTurn=botTurn;
+const _v20AiEvalUncached=aiEvaluateUncached;
+const _v20SearchCache=new Map();
+aiCreateYieldController=function(activeMatch){
+ const deadline=Date.now()+1400;let ticks=0;
+ return async function(){if(!aiStillThinking(activeMatch)||Date.now()>=deadline)return false;if(++ticks%4===0)await new Promise(resolve=>setTimeout(resolve,0));return aiStillThinking(activeMatch)&&Date.now()<deadline;};
+};
+function v20StateKey(state){
+ const board=state.board.map(p=>p?[p.uid,p.owner,p.code,p.hp,p.shield?.hp||0,p.freezeTurnsRemaining||0,p.abilityStopped?1:0,(p.attachments||[]).map(a=>[a.code,a.owner,a.durationRemaining||0])]:null);
+ const sides=state.sides.map(s=>[s.hand.map(p=>[p.uid,p.code,p.hp]),s.grave.map(p=>p.code),s.rubies,s.kingUses,s.turnCount]);
+ return JSON.stringify([board,sides,state.turn,state.actions,state.lastTurnNormalAttack,state.normalAttackThisTurn,state.freeAttackUsed,state.humanHistory]);
+}
+function v20Yield(deadline){return new Promise(resolve=>setTimeout(()=>resolve(Date.now()<deadline),0));}
+aiEvaluateUncached=function(state){
+ if(state?.over)return state.winner===1?1000000:state.winner===0?-1000000:0;let score=_v20AiEvalUncached(state);
+ for(let owner=0;owner<2;owner++){
+  const sg=owner===1?1:-1,hand=state.sides[owner].hand,board=state.board;
+  if(hand.some(p=>p.code==='sp_eggplant'))score+=sg*24;
+  if(hand.some(p=>p.code==='pot_skyblue')){
+   const targets=board.filter(p=>p&&p.owner!==owner&&typeOf(p)==='special');
+   score+=sg*Math.min(22,targets.length*5);
+  }
+  const tomato=board.filter(p=>p&&p.owner===owner&&p.code==='sp_tomato').length;
+  const canary=board.filter(p=>p&&p.owner===owner&&p.code==='sp_canary').length;
+  const grass=board.filter(p=>p&&p.owner===owner&&p.code==='sp_grass').length;
+  score+=sg*(tomato*8+canary*10+grass*12);
+ }
+ return score;
+};
+aiChooseMove=async function(level,yieldControl,activeMatch){
+ if(level!==4)return _v20AiChooseMove(level,yieldControl,activeMatch);
+ const started=Date.now(),deadline=started+5200,root=aiClone(),actions=aiCandidates(root,1);
+ if(!actions.length)return null;
+ let bestAction=actions[0],bestScore=-Infinity,nodes=0,aborted=false;
+ const shortlist=[];
+ for(const action of actions){
+  if(Date.now()>=deadline){aborted=true;break;}
+  const next=aiApplyCandidate(root,action,1);
+  if(next){
+   let score=aiEvaluate(next);
+   if(action.kind==='place'||action.kind==='king')score+=ai4PlacementBias(root,action,next);
+   shortlist.push({action,next,score});
+   if(score>bestScore){bestScore=score;bestAction=action;}
+  }
+  if(++nodes%3===0){if(!await v20Yield(deadline)){aborted=true;break;}if(!aiStillThinking(activeMatch))return null;}
+ }
+ if(!shortlist.length)return null;
+ shortlist.sort((a,b)=>b.score-a.score);
+ const roots=shortlist.slice(0,7);
+ async function rank(state,owner,limit){
+  const list=[],moves=aiCandidates(state,owner);
+  for(const action of moves){
+   if(Date.now()>=deadline){aborted=true;break;}
+   const next=aiApplyCandidate(state,action,owner);
+   if(next)list.push({next,score:aiEvaluate(next)});
+   if(++nodes%3===0){if(!await v20Yield(deadline)){aborted=true;break;}}
+  }
+  list.sort((a,b)=>owner===1?b.score-a.score:a.score-b.score);
+  return list.slice(0,limit);
+ }
+ async function search(state,depth,maximizing,alpha,beta){
+  if(Date.now()>=deadline){aborted=true;return null;}
+  if(depth<=0)return aiEvaluate(state);
+  const key=v20StateKey(state)+'|'+depth+'|'+(maximizing?1:0);
+  if(_v20SearchCache.has(key))return _v20SearchCache.get(key);
+  const owner=maximizing?1:0,ranked=await rank(state,owner,maximizing?4:4);
+  if(aborted)return null;
+  if(!ranked.length)return aiEvaluate(state);
+  let best=maximizing?-Infinity:Infinity;
+  for(const item of ranked){
+   const value=await search(item.next,depth-1,!maximizing,alpha,beta);
+   if(value===null||aborted)return null;
+   if(maximizing){best=Math.max(best,value);alpha=Math.max(alpha,best);}
+   else{best=Math.min(best,value);beta=Math.min(beta,best);}
+   if(beta<=alpha)break;
+  }
+  if(_v20SearchCache.size>3500)_v20SearchCache.clear();
+  _v20SearchCache.set(key,best);
+  return best;
+ }
+ /* Shallow tactical ranking first; deepen only the strongest candidates. */
+ for(const item of roots.slice(0,6)){
+  if(Date.now()>=deadline||!aiStillThinking(activeMatch))break;
+  const value=await search(item.next,2,false,-Infinity,Infinity);
+  if(value!==null&&!aborted){
+   const adjusted=value+item.score*.06;
+   if(adjusted>bestScore){bestScore=adjusted;bestAction=item.action;}
+  }
+  if(!await v20Yield(deadline)){aborted=true;break;}
+ }
+ /* A final deeper pass is reserved for the top three choices. */
+ if(!aborted&&Date.now()<deadline){
+  for(const item of roots.slice(0,3)){
+   const value=await search(item.next,3,false,-Infinity,Infinity);
+   if(value!==null&&!aborted){
+    const adjusted=value+item.score*.04;
+    if(adjusted>bestScore){bestScore=adjusted;bestAction=item.action;}
+   }
+   if(!await v20Yield(deadline)){aborted=true;break;}
+  }
+ }
+ /* Return the best fully simulated legal move even when the time budget expires. */
+ if(!aiStillThinking(activeMatch))return null;
+ const card=activeMatch.sides[1].hand.find(p=>p.uid===bestAction.uid);
+ if(['place','potion','potion_enemy','skyblue'].includes(bestAction.kind)&&!card)return shortlist[0]?.action||actions[0];
+ if(bestAction.kind==='place'&&activeMatch.board[bestAction.index])return shortlist[0]?.action||actions[0];
+ return bestAction;
+};
+botTurn=async function(){
+ if(!match||match.over||match.turn!==1||actionMode)return;
+ if(match._botThinking)return;
+ const active=match;active._botThinking=true;
+ try{await _v20BotTurn();}
+ finally{if(match===active)active._botThinking=false;}
+};
+/* Grass grants its heal and shield when a die successfully deals damage, not when it receives damage. */
+const _v20DamageBase=_v19DamageAt;
+damageAt=function(index,amount,source=null){
+ const target=match?.board?.[index],before=target?(target.shield?.hp??target.hp??0):0;
+ _v20DamageBase(index,amount,source);
+ const after=target?(target.shield?.hp??target.hp??0):0;
+ if(match&&!match.over&&source&&source.owner!=null&&safeIndexOf(source)>=0&&after<before)triggerGrassOnHit();
+};
+
+triggerGrassOnHit=function(){
+ if(!match||match.over)return;
+ const grasses=match.board.filter(p=>p&&p.code==='sp_grass'&&!isFrozen(p));
+ for(const grass of grasses){
+  if(safeIndexOf(grass)<0)continue;
+  const targets=match.board.map((p,i)=>p&&p.owner===grass.owner&&typeOf(p)==='special'&&p.code!=='sp_grass'&&p.hp>0?i:-1).filter(i=>i>=0);
+  if(!targets.length)continue;
+  targets.sort((a,b)=>(match.board[a].hp||0)-(match.board[b].hp||0));
+  const target=match.board[targets[0]];
+  if(!target||target.hp<=0)continue;
+  increaseHp(target,1);
+  if(!target.shield)applyBluePotion(target,makeBluePotion(grass.owner,1,true,true));
+  addGameLog('تاس سبز چمنی به '+codeTitle(target.code)+' یک جان و سپر آبی ۱ داد.',grass.owner);
+ }
+};
+
+/* اصلاح محدود: حافظهٔ تحلیل ربات ۴، ماشهٔ سبز چمنی و رایگان‌بودن معجون آبی آسمانی. */
+/* حافظهٔ تحلیل: وضعیت یخ‌زدگیِ موقت و دائمیِ مهره‌های روی زمین و کارت‌های موقتاً جداشده از دست، صریحاً در ارزیابی ثبت می‌شود. */
+const _v21AiEvaluateUncached=aiEvaluateUncached;
+aiEvaluateUncached=function(state){
+ let score=_v21AiEvaluateUncached(state);
+ if(!state||!Array.isArray(state.board)||!Array.isArray(state.sides))return score;
+ const sign=owner=>owner===1?1:-1;
+ const value={sp_coffee:5,sp_turquoise:5,sp_oil:4.5,sp_lilac:4.5,sp_eggplant:4,sp_canary:4,sp_grass:3.5,sp_deepteal:4,sp_brown:3.5,sp_silver:3,sp_gum:3.5,pot_blue:2.5,pot_skyblue:0};
+ const seen=new Set();
+ const remember=(piece,owner,zone)=>{
+  if(!piece||piece.owner!==owner||seen.has(piece.uid))return;
+  seen.add(piece.uid);
+  const turns=Math.max(0,Number(piece.freezeTurnsRemaining)||0);
+  const permanent=!!piece.matchFrozen;
+  if(!turns&&!permanent)return;
+  const weight=value[piece.code]??(typeOf(piece)==='king'?5:2.5);
+  const duration=permanent?1.65:Math.min(2,turns)*0.55;
+  const zoneFactor=zone==='board'?0.45:1;
+  score-=sign(owner)*weight*duration*zoneFactor;
+ };
+ for(let owner=0;owner<2;owner++){
+  state.board.forEach(piece=>remember(piece,owner,'board'));
+  (state.sides[owner].hand||[]).forEach(piece=>remember(piece,owner,'hand'));
+  (state.frozenHand?.[owner]||[]).forEach(piece=>remember(piece,owner,'hand'));
+ }
+ return score;
+};
+
+/* تاس سبز چمنی: هر ضربهٔ موفقِ هر یک از دو طرف، حتی اگر تاس مهاجم همان رویداد از زمین خارج شود، اثر را اجرا می‌کند. */
+const _v21DamageAt=_v20DamageBase;
+damageAt=function(index,amount,source=null){
+ const target=match?.board?.[index]||null;
+ const hadShield=!!target?.shield;
+ const shieldBefore=hadShield?(Number(target.shield.hp)||0):0;
+ const hpBefore=target?(Number(target.hp)||0):0;
+ _v21DamageAt(index,amount,source);
+ if(!match||match.over||!target)return;
+ const shieldAfter=target.shield?(Number(target.shield.hp)||0):0;
+ const hpAfter=Number(target.hp)||0;
+ const successfulHit=hadShield?shieldAfter<shieldBefore:(hpAfter<hpBefore);
+ if(successfulHit)triggerGrassOnHit();
+};
+
+/* معجون آبی آسمانی: قرارگیری و انتخاب دو هدف رایگان است و اکشن اصلی بازیکن حفظ می‌شود. */
+const _v21DeployCard=deployCard;
+deployCard=function(owner,card,index){
+ _v21DeployCard(owner,card,index);
+ if(owner===0&&aiSimulationDepth===0&&match&&match.turn===0&&card?.code==='pot_skyblue')match._freeSkyblueActionPending=true;
+};
+const _v21AfterHumanAction=afterHumanAction;
+afterHumanAction=function(){
+ if(match&&match.turn===0&&match._freeSkyblueActionPending){
+  match._freeSkyblueActionPending=false;
+  logCurrentMessage(0);
+  if(checkMatchEnd())return;
+  match.message='معجون آبی آسمانی رایگان استفاده شد؛ کار اصلی نوبت همچنان باقی است.';
+  renderGame();
+  return;
+ }
+ _v21AfterHumanAction();
+};
+
+/* Corrected descriptions and potion rules. */
+setDieDescription('sp_grass','هر بار هر تاسی ضربه بزند، اگر این تاس زنده باشد، به یک تاس خاص خودیِ زنده در زمین ۱ جان و یک سپر آبی با عدد ۱ می‌دهد.');
+setDieDescription('pot_skyblue','با قربانی‌کردن رایگان این معجون، دو تاس خاص حریفِ غیرپادشاه و غیرمعمولی برای ۲ نوبت خودی یخ می‌زنند؛ سپس معجون به قبرستان می‌رود و کار اصلی نوبت مصرف نمی‌شود.');
+
+refresh();helpTo('basic');setInterval(updateChestUI,15000);setInterval(()=>{const before=coins,beforeChests=chestQueue.length;applyTimedCoins();if(coins!==before||chestQueue.length!==beforeChests)refresh();},60000);setInterval(()=>{if(!match||match.over)return;handleTurnTimeout();const timer=document.getElementById('turnTimer');if(timer&&match){const rem=Math.max(0,Math.ceil(((match.turnDeadline||Date.now())-Date.now())/1000));timer.textContent='⏱ '+fa(rem)+' ثانیه';timer.style.color=rem<=10?'#ff8b82':'#ffe09a';}},250);
+
+
+
+
+/* v22: targeted fixes only. Frozen-state search keys are complete and bounded. */
+function v22PieceStateKey(p){
+ if(!p)return null;
  return [p.uid,p.owner,p.code,p.hp,p.shield?[p.shield.uid,p.shield.owner,p.shield.code,p.shield.hp,!!p.shield.noGrave]:null,
   Number(p.freezeTurnsRemaining)||0,!!p.matchFrozen,!!p.abilityStopped,
   (p.attachments||[]).map(a=>[a.uid,a.owner,a.code,Number(a.durationRemaining)||0,!!a.inert])];
