@@ -66,10 +66,21 @@ jobs:
             exit 1
           fi
           printf '%s' "$KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/hamletasi-release.jks"
-          echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/hamletasi-release.jks" >> "$GITHUB_ENV"
-          echo "ANDROID_KEYSTORE_PASSWORD=$STORE_PASSWORD" >> "$GITHUB_ENV"
-          echo "ANDROID_KEY_ALIAS=${KEY_ALIAS:-hamletasi}" >> "$GITHUB_ENV"
-          echo "ANDROID_KEY_PASSWORD=$KEY_PASSWORD" >> "$GITHUB_ENV"
+          # Use GitHub's multiline environment-file syntax so secrets containing
+          # line breaks (for example a wrapped Base64 value) cannot corrupt GITHUB_ENV.
+          write_env() {
+            local name="$1" value="$2" delimiter
+            delimiter="GH_ENV_$(openssl rand -hex 16)"
+            {
+              printf '%s<<%s\n' "$name" "$delimiter"
+              printf '%s\n' "$value"
+              printf '%s\n' "$delimiter"
+            } >> "$GITHUB_ENV"
+          }
+          write_env ANDROID_KEYSTORE_PATH "$RUNNER_TEMP/hamletasi-release.jks"
+          write_env ANDROID_KEYSTORE_PASSWORD "$STORE_PASSWORD"
+          write_env ANDROID_KEY_ALIAS "${KEY_ALIAS:-hamletasi}"
+          write_env ANDROID_KEY_PASSWORD "$KEY_PASSWORD"
 
       - name: Copy current game into Android assets
         run: |
