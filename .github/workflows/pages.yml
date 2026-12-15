@@ -1,7 +1,7 @@
 name: Publish SAHROUD Site with Book, PARDIS and Tank 2 (unique artifact) (unique artifact)
 on:
   push:
-    branches: [ali, book, tank2]
+    branches: [ali, book, tank2, tank-small-kingdom]
     paths:
       - 'index.html'
       - 'pro/**'
