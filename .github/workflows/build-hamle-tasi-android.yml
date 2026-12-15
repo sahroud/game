@@ -1,0 +1,88 @@
+name: Build Hamle Tasi Android APK
+
+on:
+  push:
+    branches: [ali]
+    paths:
+      - 'hamle-tasi/index.html'
+      - 'hamle-tasi-android/**'
+      - '.github/workflows/build-hamle-tasi-android.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Validate game JavaScript
+        run: |
+          node <<'NODE'
+          const fs = require('fs');
+          const html = fs.readFileSync('hamle-tasi/index.html', 'utf8');
+          const scripts = [...html.matchAll(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/gi)]
+            .map(match => match[1]).filter(script => script.trim());
+          if (!scripts.length) throw new Error('No inline game JavaScript found');
+          fs.writeFileSync('/tmp/hamle-tasi-inline.js', scripts.join('\\n;\\n'));
+          NODE
+          node --check /tmp/hamle-tasi-inline.js
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android 35 build tools
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Prepare previous release signing key
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_B64" ] || [ -z "$STORE_PASSWORD" ] || [ -z "$KEY_PASSWORD" ]; then
+            echo "::error::Missing previous release signing secrets. Add the four ANDROID_KEYSTORE_* / ANDROID_KEY_* repository secrets to produce an update that installs over the existing app."
+            exit 1
+          fi
+          printf '%s' "$KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/hamletasi-release.jks"
+          echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/hamletasi-release.jks" >> "$GITHUB_ENV"
+          echo "ANDROID_KEYSTORE_PASSWORD=$STORE_PASSWORD" >> "$GITHUB_ENV"
+          echo "ANDROID_KEY_ALIAS=${KEY_ALIAS:-hamletasi}" >> "$GITHUB_ENV"
+          echo "ANDROID_KEY_PASSWORD=$KEY_PASSWORD" >> "$GITHUB_ENV"
+
+      - name: Copy current game into Android assets
+        run: |
+          mkdir -p hamle-tasi-android/app/src/main/assets
+          cp hamle-tasi/index.html hamle-tasi-android/app/src/main/assets/index.html
+
+      - name: Build signed release APK
+        working-directory: hamle-tasi-android
+        run: gradle --no-daemon clean assembleRelease
+
+      - name: Verify APK signature
+        run: |
+          APK="hamle-tasi-android/app/build/outputs/apk/release/app-release.apk"
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$APK"
+
+      - name: Upload signed APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Hamle-Tasi-Android-API24-v1.1
+          path: hamle-tasi-android/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
+          retention-days: 30

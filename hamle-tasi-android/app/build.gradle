@@ -1,0 +1,38 @@
+plugins {
+    id 'com.android.application'
+}
+
+def signingPath = System.getenv("ANDROID_KEYSTORE_PATH")
+
+android {
+    namespace 'ir.alinoori.hamletasi'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'ir.alinoori.hamletasi'
+        minSdk 24
+        targetSdk 35
+        versionCode 2
+        versionName '1.1'
+    }
+
+    signingConfigs {
+        release {
+            if (signingPath != null && !signingPath.isEmpty()) {
+                storeFile file(signingPath)
+                storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                keyAlias System.getenv("ANDROID_KEY_ALIAS") ?: "hamletasi"
+                keyPassword System.getenv("ANDROID_KEY_PASSWORD")
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            if (signingPath != null && !signingPath.isEmpty()) {
+                signingConfig signingConfigs.release
+            }
+            minifyEnabled false
+        }
+    }
+}
