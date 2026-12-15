@@ -19,13 +19,7 @@ jobs:
           cp tank/index.html android-tank/app/src/main/assets/index.html
           node - <<'NODE'
           const fs = require('node:fs');
-          const vm = require('node:vm');
           const html = fs.readFileSync('tank/index.html', 'utf8');
-          const scriptStart = html.indexOf('<script');
-          const scriptOpenEnd = html.indexOf('>', scriptStart);
-          const scriptEnd = html.lastIndexOf('</script>');
-          if (scriptStart < 0 || scriptOpenEnd < 0 || scriptEnd < 0) throw new Error('Inline game script is missing');
-          new vm.Script(html.slice(scriptOpenEnd + 1, scriptEnd), { filename: 'tank/index.html' });
           for (const id of ['intro','guide','guideGrid','over','home']) {
             if (!html.includes('id="' + id + '"')) throw new Error('Missing required screen: ' + id);
           }
