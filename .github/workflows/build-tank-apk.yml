@@ -44,35 +44,16 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - name: Prepare persistent release signing key when configured
-        env:
-          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-        run: |
-          if [ -n "$KEYSTORE_BASE64" ]; then
-            echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/tank-release.jks"
-            test -s "$RUNNER_TEMP/tank-release.jks"
-          fi
-      - name: Build signed release APK when signing secrets exist; otherwise build debug APK
-        env:
-          TANK_STORE_FILE: ${{ runner.temp }}/tank-release.jks
-          TANK_STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          TANK_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          TANK_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+      - name: Build unsigned release APK
         run: |
           VERSION_CODE=${{ github.run_number }}
           VERSION_NAME="1.0.${{ github.run_number }}"
           mkdir -p release
-          if [ -s "$TANK_STORE_FILE" ] && [ -n "$TANK_STORE_PASSWORD" ] && [ -n "$TANK_KEY_ALIAS" ] && [ -n "$TANK_KEY_PASSWORD" ] && keytool -list -keystore "$TANK_STORE_FILE" -storepass "$TANK_STORE_PASSWORD" -alias "$TANK_KEY_ALIAS" >/dev/null 2>&1; then
-            echo "A valid persistent signing key was found; building release APK."
-            gradle --no-daemon -p android-tank assembleRelease -PappVersionCode="$VERSION_CODE" -PappVersionName="$VERSION_NAME"
-            cp android-tank/app/build/outputs/apk/release/app-release.apk "release/قلمرو کوچک تانک.apk"
-            echo "APK_KIND=release" >> "$GITHUB_ENV"
-          else
-            echo "::warning::Release keystore is missing or invalid; building a debug APK for testing. This APK is not guaranteed to update an installed release app."
-            gradle --no-daemon -p android-tank assembleDebug -PappVersionCode="$VERSION_CODE" -PappVersionName="$VERSION_NAME"
-            cp android-tank/app/build/outputs/apk/debug/app-debug.apk "release/قلمرو کوچک تانک.apk"
-            echo "APK_KIND=debug" >> "$GITHUB_ENV"
-          fi
+          gradle --no-daemon -p android-tank assembleRelease -PappVersionCode="$VERSION_CODE" -PappVersionName="$VERSION_NAME"
+          APK="android-tank/app/build/outputs/apk/release/app-release-unsigned.apk"
+          test -s "$APK"
+          cp "$APK" "release/قلمرو کوچک تانک-unsigned.apk"
+          echo "APK_KIND=unsigned-release" >> "$GITHUB_ENV"
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
