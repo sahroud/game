@@ -174,16 +174,6 @@ jobs:
       - name: Publish Tank 2 as a separate page
         run: |
           cp tank2-source/tank2.html site/tank2.html
-      - name: Checkout Tank Kingdom game (tank-small-kingdom branch)
-        uses: actions/checkout@v4
-        with:
-          ref: tank-small-kingdom
-          path: tank-source
-      - name: Publish Tank Kingdom as a separate page
-        run: |
-          rm -rf site/tank
-          mkdir -p site/tank
-          cp -a tank-source/tank/. site/tank/
       - name: Checkout Tank Kingdom (tank-small-kingdom branch)
         uses: actions/checkout@v4
         with:
