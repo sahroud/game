@@ -61,14 +61,15 @@ jobs:
         run: |
           VERSION_CODE=${{ github.run_number }}
           VERSION_NAME="1.0.${{ github.run_number }}"
-          if [ -s "$TANK_STORE_FILE" ] && [ -n "$TANK_STORE_PASSWORD" ] && [ -n "$TANK_KEY_ALIAS" ] && [ -n "$TANK_KEY_PASSWORD" ]; then
+          mkdir -p release
+          if [ -s "$TANK_STORE_FILE" ] && [ -n "$TANK_STORE_PASSWORD" ] && [ -n "$TANK_KEY_ALIAS" ] && [ -n "$TANK_KEY_PASSWORD" ] && keytool -list -keystore "$TANK_STORE_FILE" -storepass "$TANK_STORE_PASSWORD" -alias "$TANK_KEY_ALIAS" >/dev/null 2>&1; then
+            echo "A valid persistent signing key was found; building release APK."
             gradle --no-daemon -p android-tank assembleRelease -PappVersionCode="$VERSION_CODE" -PappVersionName="$VERSION_NAME"
-            mkdir -p release
             cp android-tank/app/build/outputs/apk/release/app-release.apk "release/قلمرو کوچک تانک.apk"
             echo "APK_KIND=release" >> "$GITHUB_ENV"
           else
+            echo "::warning::Release keystore is missing or invalid; building a debug APK for testing. This APK is not guaranteed to update an installed release app."
             gradle --no-daemon -p android-tank assembleDebug -PappVersionCode="$VERSION_CODE" -PappVersionName="$VERSION_NAME"
-            mkdir -p release
             cp android-tank/app/build/outputs/apk/debug/app-debug.apk "release/قلمرو کوچک تانک.apk"
             echo "APK_KIND=debug" >> "$GITHUB_ENV"
           fi
