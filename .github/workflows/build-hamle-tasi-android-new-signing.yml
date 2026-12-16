@@ -93,6 +93,14 @@ jobs:
             gradle --no-daemon clean assembleDebug
           fi
 
+      - name: Give the APK a clear versioned filename
+        run: |
+          if [ "$SIGNING_READY" = "true" ]; then
+            cp hamle-tasi-android/app/build/outputs/apk/release/app-release.apk hamle-tasi-android/app/build/outputs/apk/release/Hamle-Tasi-v1.4.2-Android.apk
+          else
+            cp hamle-tasi-android/app/build/outputs/apk/debug/app-debug.apk hamle-tasi-android/app/build/outputs/apk/debug/Hamle-Tasi-v1.4.2-Android-TEST.apk
+          fi
+
       - name: Verify signed release APK
         if: env.SIGNING_READY == 'true'
         run: |
@@ -103,8 +111,8 @@ jobs:
         if: env.SIGNING_READY == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: Hamle-Tasi-Android-v1.4.1-signed
-          path: hamle-tasi-android/app/build/outputs/apk/release/app-release.apk
+          name: Hamle-Tasi-Android-v1.4.2-signed
+          path: hamle-tasi-android/app/build/outputs/apk/release/Hamle-Tasi-v1.4.2-Android.apk
           if-no-files-found: error
           retention-days: 30
 
@@ -112,7 +120,7 @@ jobs:
         if: env.SIGNING_READY != 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: Hamle-Tasi-Android-v1.4.1-debug-TEST-ONLY
-          path: hamle-tasi-android/app/build/outputs/apk/debug/app-debug.apk
+          name: Hamle-Tasi-Android-v1.4.2-debug-TEST-ONLY
+          path: hamle-tasi-android/app/build/outputs/apk/debug/Hamle-Tasi-v1.4.2-Android-TEST.apk
           if-no-files-found: error
           retention-days: 7
