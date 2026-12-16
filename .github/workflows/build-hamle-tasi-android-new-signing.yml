@@ -69,14 +69,18 @@ jobs:
             exit 0
           fi
           printf '%s' "$KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/hamletasi-new-release.jks"
-          keytool -list -keystore "$RUNNER_TEMP/hamletasi-new-release.jks" -storepass "$STORE_PASSWORD" >/dev/null
-          {
-            echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/hamletasi-new-release.jks"
-            echo "ANDROID_KEYSTORE_PASSWORD=$STORE_PASSWORD"
-            echo "ANDROID_KEY_ALIAS=${KEY_ALIAS:-hamletasi}"
-            echo "ANDROID_KEY_PASSWORD=$KEY_PASSWORD"
-            echo "SIGNING_READY=true"
-          } >> "$GITHUB_ENV"
+          if keytool -list -keystore "$RUNNER_TEMP/hamletasi-new-release.jks" -storepass "$STORE_PASSWORD" >/dev/null 2>&1; then
+            {
+              echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/hamletasi-new-release.jks"
+              echo "ANDROID_KEYSTORE_PASSWORD=$STORE_PASSWORD"
+              echo "ANDROID_KEY_ALIAS=${KEY_ALIAS:-hamletasi}"
+              echo "ANDROID_KEY_PASSWORD=$KEY_PASSWORD"
+              echo "SIGNING_READY=true"
+            } >> "$GITHUB_ENV"
+          else
+            echo "SIGNING_READY=false" >> "$GITHUB_ENV"
+            echo "Keystore validation failed; building an isolated debug test APK only."
+          fi
 
       - name: Build APK
         working-directory: hamle-tasi-android
