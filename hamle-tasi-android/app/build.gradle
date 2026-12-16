@@ -28,6 +28,10 @@ android {
     }
 
     buildTypes {
+        debug {
+            applicationIdSuffix ".test"
+            versionNameSuffix "-test"
+        }
         release {
             if (signingPath != null && !signingPath.isEmpty()) {
                 signingConfig signingConfigs.release
