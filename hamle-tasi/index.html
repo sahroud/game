@@ -1341,7 +1341,7 @@ saveGameState=function(){try{const raw=localStorage.getItem('hamleTasiSave');let
 const _fixLoadGameState=loadGameState;
 loadGameState=function(){_fixLoadGameState();try{const v=JSON.parse(localStorage.getItem('hamleTasiSave')||'{}');lastDiceChestAt=Number(v.lastDiceChestAt)||Number(v.lastCoinAt)||Date.now();}catch(e){lastDiceChestAt=Date.now();}};
 applyTimedCoins=function(){
- const coinPeriod=4*60*60*1000,chestPeriod=6*60*60*1000,day=24*60*60*1000,now=Date.now();let changed=false;
+ const coinPeriod=2.5*60*60*1000,chestPeriod=6*60*60*1000,day=24*60*60*1000,now=Date.now();let changed=false;
  if(now-lastCoinAt>=coinPeriod){const count=Math.floor((now-lastCoinAt)/coinPeriod);coins=Math.min(20,coins+count);lastCoinAt+=count*coinPeriod;changed=true;}
  if(now-lastDiceChestAt>=chestPeriod){const count=Math.floor((now-lastDiceChestAt)/chestPeriod);for(let i=0;i<count;i++)chestQueue.push({type:'dice',readyAt:now+30*60000});lastDiceChestAt+=count*chestPeriod;changed=true;}
  if(now-lastKingChestAt>=day){const count=Math.floor((now-lastKingChestAt)/day);for(let i=0;i<count;i++)chestQueue.push({type:'king',readyAt:now+60*60000});lastKingChestAt+=count*day;changed=true;}
