@@ -195,7 +195,7 @@ function openGuide(){intro.style.display='none';guide.style.display='grid'}
 function closeGuide(){guide.style.display='none';intro.style.display='grid'}
 function showHome(){over.style.display='none';home.style.display='none';intro.style.display='grid'}
 function hideHome(){home.style.display='none';if(gameOver){restartGame();return}paused=false;document.querySelector('#home .actions button.secondary').textContent='بازگشت به بازی'}
-function handleBack(){if(guide.style.display==='grid'){closeGuide();return}if(intro.style.display==='grid')return;if(home.style.display==='grid'){home.style.display='none';if(paused)paused=false;return}if(gameOver){showHome();return}paused=true;over.style.display='none';home.style.display='grid';document.getElementById('homeMessage').textContent='بازی متوقف شد. برای ادامه، دکمه بازگشت به بازی را بزن.';document.querySelector('#home .actions button.secondary').textContent='ادامه بازی';}
+function handleBack(){engineSound(false);if(guide.style.display==='grid'){closeGuide();return}if(intro.style.display==='grid')return;if(home.style.display==='grid'){home.style.display='none';if(paused)paused=false;return}if(gameOver){showHome();return}paused=true;over.style.display='none';home.style.display='grid';document.getElementById('homeMessage').textContent='بازی متوقف شد. برای ادامه، دکمه بازگشت به بازی را بزن.';document.querySelector('#home .actions button.secondary').textContent='ادامه بازی';}
 window.addEventListener('keydown',e=>{if(e.key==='Escape'||e.key==='Backspace'||e.keyCode===4){e.preventDefault();handleBack()}},{passive:false});
 window.addEventListener('popstate',()=>{handleBack();try{history.pushState({tankGame:true},'','#tank-game')}catch(e){}});
 try{history.pushState({tankGame:true},'','#tank-game')}catch(e){}
@@ -494,12 +494,12 @@ function kill(i){
  if(e.type===6){for(let k=0;k<3;k++)spawnGoliath(e.x+rand(-14,14),e.y+rand(-14,14))}
  foes.splice(i,1);
 }
-function end(){if(gameOver)return;gameOver=true;defeat();over.style.display='grid';home.style.display='none'}
+function end(){if(gameOver)return;engineSound(false);gameOver=true;defeat();over.style.display='grid';home.style.display='none'}
 function nearBunker(x,y,r){return bunkers.some(b=>{let dx=Math.abs(x-b.x),dy=Math.abs(y-b.y);return dx<b.w/2+r&&dy<b.h/2+r})}
 function nearWire(x,y,r){return barbed.some(w=>{let ca=Math.cos(w.ang),sa=Math.sin(w.ang),dx=x-w.x,dy=y-w.y,lx=dx*ca+dy*sa,ly=-dx*sa+dy*ca;return Math.abs(lx)<w.len/2+r&&Math.abs(ly)<12+r})}
 const PLAYER_HULL_RADIUS=26;
 function hullRadius(e){const radii={0:21,1:30,2:54,3:32,4:31,5:31,6:39,7:28,8:23,9:29,12:43,13:30,14:54,15:38};return radii[e.type]||24}
-function collisionPairIsIntentional(a,b){if(a.type===15||b.type===15)return true;if(a.type===8&&(a.motorTargets||[]).includes(b))return true;if(b.type===8&&(b.motorTargets||[]).includes(a))return true;return false}
+function collisionPairIsIntentional(a,b){if(a.type===8&&(a.motorTargets||[]).includes(b))return true;if(b.type===8&&(b.motorTargets||[]).includes(a))return true;return false}
 function resolveVehicleCollisions(){
  for(let pass=0;pass<2;pass++)for(let i=0;i<foes.length;i++)for(let j=i+1;j<foes.length;j++){
   const a=foes[i],b=foes[j];if(collisionPairIsIntentional(a,b))continue;
@@ -619,7 +619,7 @@ function frame(ts){
  let motor=foes.find(e=>e.type===8);
  if(motor&&!motor.active){
   let targets=motor.motorTargets||[];
-  let complete=targets.every(t=>!foes.includes(t)||distance(t.x,t.y,motor.x,motor.y)<75);
+  let complete=targets.every(t=>!foes.includes(t)||distance(t.x,t.y,motor.x,motor.y)<hullRadius(t)+hullRadius(motor)+8);
   if(complete)motor.active=true;
  }
 
@@ -645,7 +645,7 @@ function frame(ts){
 
   if(isMobileType(e.type)&&e.type!==15&&motor&&!motor.active&&(motor.motorTargets||[]).includes(e)){
    let ax=motor.x-e.x,ay=motor.y-e.y,ad=Math.hypot(ax,ay)||1;e.ang=Math.atan2(ay,ax);
-   if(ad>65){e.x+=ax/ad*2.5*dt/16.67;e.y+=ay/ad*2.5*dt/16.67}
+   if(ad>hullRadius(e)+hullRadius(motor)+8){e.x+=ax/ad*2.5*dt/16.67;e.y+=ay/ad*2.5*dt/16.67}
    continue;
   }
 
@@ -737,7 +737,7 @@ function frame(ts){
     e.truckTarget=target;
     let ax=target.x-e.x,ay=target.y-e.y,ad=Math.hypot(ax,ay)||1;e.ang=Math.atan2(ay,ax);
     e.x+=ax/ad*e.speed*dt/16.67;e.y+=ay/ad*e.speed*dt/16.67;
-    if(distance(e.x,e.y,target.x,target.y)<(e.size+target.size)*.43){
+    if(distance(e.x,e.y,target.x,target.y)<hullRadius(e)+hullRadius(target)+5){
      target.doubleFire=true;particles(e.x,e.y,12);boom();foes.splice(i,1);continue;
     }
    }else{
