@@ -1712,6 +1712,7 @@ const _v25BotTurn=botTurn;
 botTurn=async function(){
  if(!match||match.over||match.turn!==1||actionMode)return;
  const active=match;
+ if(active._botThinking)return;
  active._aiLastStart=Date.now();
  try{
   await _v25BotTurn();
