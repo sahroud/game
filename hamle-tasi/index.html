@@ -7,7 +7,7 @@
 :root{--wood:#59371f;--cream:#f3dfb4;--gold:#e9bd58;--green:#3f9a55;--red:#c94a43}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(#80603e,#2e2017);color:var(--cream);font-family:Tahoma,Arial,sans-serif;min-height:100vh}.app{max-width:520px;min-height:100vh;margin:auto;padding:12px;background:linear-gradient(135deg,#49301f,#211811);box-shadow:0 0 30px #0008}
 header{text-align:center;padding:12px 8px 16px;border:4px ridge #b17a3d;border-radius:14px;background:repeating-linear-gradient(90deg,#684326,#684326 18px,#754b2b 19px,#754b2b 37px);box-shadow:inset 0 0 18px #1a0d06}
-h1{margin:0;color:#ffe3a0;font-size:clamp(28px,8vw,42px);text-shadow:2px 3px #281509}.sub{font-size:12px;color:#f0d3a0;margin-top:5px}
+h1{margin:0;color:#ffe3a0;font-size:clamp(28px,8vw,42px);text-shadow:2px 3px #281509}.sub{font-size:12px;color:#f0d3a0;margin-top:5px}.app-version{display:inline-block;margin-top:7px;padding:3px 10px;border:1px solid #d6ad69;border-radius:20px;background:#2c1a10;color:#ffe3a0;font-size:11px;font-weight:bold;letter-spacing:.2px}
 .screen{display:none;padding-top:14px}.screen.active{display:block}.panel{background:linear-gradient(145deg,#7b4c2b,#4d2d19);border:3px ridge #c08a4b;border-radius:13px;padding:13px;box-shadow:inset 0 0 12px #291507,0 5px 12px #0005}
 .menu{display:grid;gap:11px;margin-top:16px}
 button{font:bold 16px Tahoma;cursor:pointer;color:#3a210f;border:3px ridge #e1b56e;border-radius:10px;padding:12px;background:linear-gradient(#ffe4a4,#c98d43);box-shadow:0 4px 0 #39200f}button:active{transform:translateY(2px);box-shadow:0 2px 0 #39200f}button:disabled{opacity:.45;cursor:not-allowed}
@@ -115,7 +115,7 @@ footer{text-align:center;color:#c9a77a;font-size:10px;margin:16px 0 4px}
 .free-attack-note{font-size:11px;text-align:center;color:#d9f8ce;margin:3px 0}
 </style></head>
 <body><main class="app">
-<header><h1>حمله تاسی</h1><div class="sub">نبردی از جنس شانس و استراتژی</div></header>
+<header><h1>حمله تاسی</h1><div class="sub">نبردی از جنس شانس و استراتژی</div><div class="app-version">نسخه ۱.۴.۱</div></header>
 
 <section id="home" class="screen active">
  <div class="panel" style="text-align:center;margin-top:14px"><div style="font-size:40px">🎲 ⚔️ 🎲</div><div>به میدان حمله تاسی خوش آمدی!</div><div class="small">نبرد آفلاین با چهار ربات</div></div>
@@ -177,7 +177,7 @@ footer{text-align:center;color:#c9a77a;font-size:10px;margin:16px 0 4px}
  <div id="finishPanel"></div>
  <button class="secondary" onclick="exitMatch()">بازگشت به منو</button>
  </div></section>
-<footer>حمله تاسی | نسخه آفلاین چهارهوشی v18 | زمین ۴×۴</footer></main>
+<footer>حمله تاسی | نسخه ۱.۴.۱ | موتور بازی v20 | زمین ۴×۴</footer></main>
 <div class="die-info-modal" id="dieInfoModal" onclick="if(event.target===this)closeDieInfo()"><div class="die-info-card"><div class="row"><h2 id="dieInfoTitle">اطلاعات تاس</h2><button class="secondary" onclick="closeDieInfo()">بستن ✕</button></div><div id="dieInfoBody"></div><div id="dieInfoActions"></div></div></div>
 <div class="die-info-modal" id="chestRewardModal" onclick="if(event.target===this)closeChestRewards()"><div class="die-info-card"><div class="row"><h2 id="chestRewardTitle">جایزه صندوق</h2><button class="secondary" onclick="closeChestRewards()">بستن ✕</button></div><p style="text-align:center">این تاس‌ها به مجموعه‌ات اضافه شدند!</p><div id="chestRewardBody" class="chest-reward-grid"></div><button onclick="closeChestRewards()" style="width:100%;margin-top:12px">عالیه!</button></div></div>
 <script>
