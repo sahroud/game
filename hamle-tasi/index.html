@@ -1073,8 +1073,8 @@ renderGame=function(){_v19RenderGame();if(!match)return;const hand=document.getE
 /* تسلیم، پادشاه را برای همیشه در قبرستان ثبت می‌کند. */
 exitMatch=function(){if(!match){show('home');return;}if(!match.over){if(!confirm('با تسلیم، باخت ثبت می‌شود و پادشاهت نیز حذف خواهد شد. مطمئنی؟'))return;const kingOnBoard=match.board.findIndex(p=>p&&p.owner===0&&typeOf(p)==='king');if(kingOnBoard>=0){const king=match.board[kingOnBoard];match.board[kingOnBoard]=null;match.sides[0].grave.push(king);}else{const ki=match.sides[0].hand.findIndex(p=>typeOf(p)==='king');if(ki>=0)match.sides[0].grave.push(match.sides[0].hand.splice(ki,1)[0]);}finishMatch(1);}match=null;selectedPiece=null;actionMode=null;show('home');};
 
-/* سکهٔ زمان‌دار هر ۴ ساعت؛ پاداش صندوق پادشاهی ۲۴ساعته حفظ می‌شود. */
-applyTimedCoins=function(){const period=4*60*60*1000,day=24*60*60*1000,now=Date.now();let changed=false;if(now-lastCoinAt>=period){const count=Math.floor((now-lastCoinAt)/period);coins=Math.min(20,coins+count);for(let i=0;i<count;i++)chestQueue.push({type:'dice',readyAt:now+30*60000});lastCoinAt+=count*period;changed=true;}if(now-lastKingChestAt>=day){const count=Math.floor((now-lastKingChestAt)/day);for(let i=0;i<count;i++)chestQueue.push({type:'king',readyAt:now+60*60000});lastKingChestAt+=count*day;changed=true;}if(changed){chestPending=chestQueue.length>0;saveGameState();}};
+/* سکهٔ زمان‌دار هر ۲ ساعت و ۳۰ دقیقه؛ پاداش صندوق پادشاهی ۲۴ساعته حفظ می‌شود. */
+applyTimedCoins=function(){const period=2.5*60*60*1000,day=24*60*60*1000,now=Date.now();let changed=false;if(now-lastCoinAt>=period){const count=Math.floor((now-lastCoinAt)/period);coins=Math.min(20,coins+count);for(let i=0;i<count;i++)chestQueue.push({type:'dice',readyAt:now+30*60000});lastCoinAt+=count*period;changed=true;}if(now-lastKingChestAt>=day){const count=Math.floor((now-lastKingChestAt)/day);for(let i=0;i<count;i++)chestQueue.push({type:'king',readyAt:now+60*60000});lastKingChestAt+=count*day;changed=true;}if(changed){chestPending=chestQueue.length>0;saveGameState();}};
 
 /* ارزیابی راهبردی تازه برای ربات‌های ۳ و ۴؛ امتیازدهی قدیمی حفظ شده است. */
 const _v19AiSpecialAwareness=aiSpecialAwareness;
