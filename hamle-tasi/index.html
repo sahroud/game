@@ -699,7 +699,7 @@ async function aiChooseFreeAttack(yieldControl){if(!match||match.freeAttackUsed[
   const yieldControl=aiCreateYieldController(activeMatch);
   {const free=await aiChooseFreeAttack(yieldControl);if(!aiStillThinking(activeMatch))return;if(free){aiExecute(free);addGameLog('ربات پیش از حرکت اصلی از حملهٔ رایگان تاس معمولی استفاده کرد.',1);if(actionMode){renderGame();return;}if(checkMatchEnd())return;}}
   if(level!==4&&!mustPlaceKing(side)&&side.kingUses<3){const useChance=level===3?.78:.38;if(Math.random()<useChance&&botUseKing()){match.actions--;if(actionMode){renderGame();return;}if(checkMatchEnd())return;endSideTurn(1);return;}}
-  const move=await aiChooseMove(level,yieldControl,activeMatch);if(!aiStillThinking(activeMatch))return;if(!move){endSideTurn(1);return;}aiExecute(move);match.actions--;logCurrentMessage(1);if(actionMode){renderGame();return;}if(checkMatchEnd())return;endSideTurn(1);}
+  let move=await aiChooseMove(level,yieldControl,activeMatch);if(!aiStillThinking(activeMatch))return;if(!move)move=v26BestLegalAiAction(activeMatch);if(!move){endSideTurn(1);return;}if(!aiExecute(move)){move=v26BestLegalAiAction(activeMatch);if(!move||!aiExecute(move)){endSideTurn(1);return;}}match.actions--;logCurrentMessage(1);if(actionMode){renderGame();return;}if(checkMatchEnd())return;endSideTurn(1);}
 
  function awardRuby(owner,amount=1){if(!match||match.over)return;match.sides[owner].rubies=Math.min(7,match.sides[owner].rubies+amount);addGameLog((owner===0?'بازیکن':'ربات')+' یک یاقوت گرفت؛ مجموع یاقوت‌ها '+fa(match.sides[owner].rubies)+' شد.',owner);}
 function checkLines(){if(!match||match.over)return;if(match._lineResolveNotBefore&&Date.now()<match._lineResolveNotBefore)return;match.resolvedLines=match.resolvedLines||{};const completed=[];for(const line of boardLines()){const key=line.join(','),row=line.map(i=>match.board[i]);if(!row.every(Boolean)){delete match.resolvedLines[key];continue;}if(row.some(p=>isPotion(p)||p.shield)){delete match.resolvedLines[key];match.message='این ردیف یا ستون معجون/سپر دارد؛ محاسبه انجام نمی‌شود و تاس‌ها همان‌جا می‌مانند.';continue;}const signature=row.map(p=>p.uid).join(',');if(match.resolvedLines[key]===signature)continue;const totals=[0,0];row.forEach(p=>totals[p.owner]+=p.hp||0);completed.push({key,signature,line:line.slice(),row:row.slice(),totals,winner:totals[0]===totals[1]?-1:(totals[0]>totals[1]?0:1),orientation:Math.floor(line[0]/4)===Math.floor(line[1]/4)?'h':'v'});}
@@ -1801,6 +1801,7 @@ botTurn=async function(){
  },limit+1200);
  try{
   await _v26BotTurn();
+  if(match===activeMatch&&activeMatch.turn===1&&!activeMatch.over&&!actionMode&&!activeMatch._aiRecoveryDone){v26RecoverRobotTurn(activeMatch,'ربات پیش از تکمیل نوبت متوقف شد؛');}
  }catch(error){
   v26RecoverRobotTurn(activeMatch,'خطای داخلی در تحلیل ربات رخ داد؛');
  }finally{
