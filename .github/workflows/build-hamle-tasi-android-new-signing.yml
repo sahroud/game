@@ -58,10 +58,10 @@ jobs:
 
       - name: Prepare new private signing key when configured
         env:
-          KEYSTORE_B64: ${{ secrets.ANDROID_NEW_KEYSTORE_BASE64 }}
-          STORE_PASSWORD: ${{ secrets.ANDROID_NEW_KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.ANDROID_NEW_KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.ANDROID_NEW_KEY_PASSWORD }}
+          KEYSTORE_B64: ${{ secrets.ANDROID_NEW_KEYSTORE_BASE64 || secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_NEW_KEYSTORE_PASSWORD || secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_NEW_KEY_ALIAS || secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_NEW_KEY_PASSWORD || secrets.ANDROID_KEY_PASSWORD }}
         run: |
           if [ -z "$KEYSTORE_B64" ] || [ -z "$STORE_PASSWORD" ] || [ -z "$KEY_PASSWORD" ]; then
             echo "SIGNING_READY=false" >> "$GITHUB_ENV"
