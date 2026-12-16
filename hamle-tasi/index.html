@@ -1387,7 +1387,7 @@ aiEvaluateUncached=function(state){
 };
 aiChooseMove=async function(level,yieldControl,activeMatch){
  if(level!==4)return _v20AiChooseMove(level,yieldControl,activeMatch);
- const started=Date.now(),deadline=started+5200,root=aiClone(),actions=aiCandidates(root,1);
+ const started=Date.now(),deadline=Math.min(started+45000,activeMatch?._aiDeadline||started+45000),root=aiClone(),actions=aiCandidates(root,1);
  if(!actions.length)return null;
  let bestAction=actions[0],bestScore=-Infinity,nodes=0,aborted=false;
  const shortlist=[];
