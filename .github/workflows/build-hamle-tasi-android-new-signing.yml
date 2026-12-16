@@ -1,0 +1,114 @@
+name: Build Hamle Tasi Android (New Signing)
+
+on:
+  push:
+    branches: [ali-new-signing]
+    paths:
+      - 'hamle-tasi/index.html'
+      - 'hamle-tasi-android/**'
+      - '.github/workflows/build-hamle-tasi-android-new-signing.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Validate game JavaScript
+        run: |
+          node <<'NODE'
+          const fs = require('fs');
+          const html = fs.readFileSync('hamle-tasi/index.html', 'utf8');
+          const scripts = [...html.matchAll(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/gi)]
+            .map(match => match[1]).filter(script => script.trim());
+          if (!scripts.length) throw new Error('No inline game JavaScript found');
+          fs.writeFileSync('/tmp/hamle-tasi-inline.js', scripts.join('\\n;\\n'));
+          NODE
+          node --check /tmp/hamle-tasi-inline.js
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Verify Android SDK
+        run: |
+          echo "ANDROID_HOME=${ANDROID_HOME}"
+          SDKMANAGER="$(find "${ANDROID_HOME}/cmdline-tools" -name sdkmanager -type f | head -n 1)"
+          test -n "$SDKMANAGER"
+          echo "SDKMANAGER=$SDKMANAGER" >> "$GITHUB_ENV"
+          yes | "$SDKMANAGER" --licenses >/dev/null || true
+          "$SDKMANAGER" "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Copy current game into Android assets
+        run: |
+          mkdir -p hamle-tasi-android/app/src/main/assets
+          cp hamle-tasi/index.html hamle-tasi-android/app/src/main/assets/index.html
+
+      - name: Prepare new private signing key when configured
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_NEW_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_NEW_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_NEW_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_NEW_KEY_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_B64" ] || [ -z "$STORE_PASSWORD" ] || [ -z "$KEY_PASSWORD" ]; then
+            echo "SIGNING_READY=false" >> "$GITHUB_ENV"
+            echo "No new signing secrets configured; building a debug APK for testing only."
+            exit 0
+          fi
+          printf '%s' "$KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/hamletasi-new-release.jks"
+          keytool -list -keystore "$RUNNER_TEMP/hamletasi-new-release.jks" -storepass "$STORE_PASSWORD" >/dev/null
+          {
+            echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/hamletasi-new-release.jks"
+            echo "ANDROID_KEYSTORE_PASSWORD=$STORE_PASSWORD"
+            echo "ANDROID_KEY_ALIAS=${KEY_ALIAS:-hamletasi}"
+            echo "ANDROID_KEY_PASSWORD=$KEY_PASSWORD"
+            echo "SIGNING_READY=true"
+          } >> "$GITHUB_ENV"
+
+      - name: Build APK
+        working-directory: hamle-tasi-android
+        env:
+          SIGNING_READY: ${{ env.SIGNING_READY }}
+        run: |
+          if [ "$SIGNING_READY" = "true" ]; then
+            gradle --no-daemon clean assembleRelease
+          else
+            gradle --no-daemon clean assembleDebug
+          fi
+
+      - name: Verify signed release APK
+        if: env.SIGNING_READY == 'true'
+        run: |
+          APK="hamle-tasi-android/app/build/outputs/apk/release/app-release.apk"
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$APK"
+
+      - name: Upload signed release APK
+        if: env.SIGNING_READY == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: Hamle-Tasi-Android-v1.2-signed
+          path: hamle-tasi-android/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload debug APK for testing only
+        if: env.SIGNING_READY != 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: Hamle-Tasi-Android-v1.2-debug-TEST-ONLY
+          path: hamle-tasi-android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 7
