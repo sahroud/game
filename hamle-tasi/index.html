@@ -1697,3 +1697,48 @@ reduceNumber=function(piece,amount,source=null){
 };
 
 </script></body></html>
+
+
+/* v25: bounded AI turns and automatic recovery from a stalled robot. */
+aiCreateYieldController=function(activeMatch){
+ const deadline=Date.now()+4000;let ticks=0;
+ return async function(){
+  if(!aiStillThinking(activeMatch)||Date.now()>=deadline)return false;
+  if(++ticks%3===0)await new Promise(resolve=>setTimeout(resolve,0));
+  return aiStillThinking(activeMatch)&&Date.now()<deadline;
+ };
+};
+const _v25BotTurn=botTurn;
+botTurn=async function(){
+ if(!match||match.over||match.turn!==1||actionMode)return;
+ const active=match;
+ active._aiLastStart=Date.now();
+ try{
+  await _v25BotTurn();
+ }catch(error){
+  if(match===active&&!active.over&&active.turn===1&&!actionMode){
+   addGameLog('خطای داخلی در تحلیل ربات شناسایی شد؛ برای جلوگیری از توقف بازی، نوبت ربات به‌صورت ایمن پایان یافت.',1);
+   active._botThinking=false;
+   endSideTurn(1);
+  }
+ }
+};
+if(!window._v25AiWatchdogInstalled){
+ window._v25AiWatchdogInstalled=true;
+ setInterval(function(){
+  if(!match||match.over||match.turn!==1||actionMode)return;
+  const now=Date.now(),started=match._aiLastStart||((match.turnDeadline||now)-60000);
+  if(match._botThinking&&now-started>15000){
+   /* The search algorithms yield regularly and AI-4 has a 5.2s hard budget.
+      Reaching this guard means the turn is no longer making safe progress. */
+   match._botThinking=false;
+   addGameLog('زمان ایمن تحلیل ربات به پایان رسید؛ برای جلوگیری از هنگ، نوبت بدون جریمه واگذار شد.',1);
+   endSideTurn(1);
+   return;
+  }
+  if(!match._botThinking&&now-started>12000){
+   match._aiLastStart=now;
+   botTurn();
+  }
+ },2000);
+}
