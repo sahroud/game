@@ -190,7 +190,7 @@ let aiSimulationDepth=0;const aiEvalCache=new WeakMap();
 let aiLevel=2;
 const catalog={
  king:[['king_green','پادشاه سبز کم‌رنگ','در مسیر ضربدری خود، به خود یا نیروی خودی غیرمعجون در همان مسیر ۲ جان اضافه می‌کند.'],['king_color','پادشاه رنگارنگ','نیروی دشمن غیرمعجون و غیرپادشاه را در مسیر ضربدری خود جابه‌جا می‌کند؛ اگر خانه مقصد پر باشد جای دو تاس عوض می‌شود.'],['king_black','پادشاه سیاه','نیروی خودی غیرمعجون در مسیر ضربدری را انتخاب می‌کند، جانش را به خود می‌افزاید و آن نیرو به دسته برمی‌گردد.'],['king_yellow','پادشاه زرد','با آسیب دیدن نیروی خودی غیرمعجون، یک یاقوت می‌گیرد؛ با پرداخت ۲ یاقوت می‌تواند دو نیروی دیگر وارد کند.'],['king_white','پادشاه سفید','جان نیروی دشمن غیرمعجون و غیرپادشاه در مسیر ضربدری را به ۲ تبدیل می‌کند.'],['king_blue','پادشاه آبی پررنگ','یک نیروی مرده خودی غیرمعجون را با جان ۱ به دسته برمی‌گرداند.'],['king_red','پادشاه قرمز','به نیروی دشمن غیرمعجون و غیرپادشاه در مسیر ضربدری یک ضربه می‌زند.'],['king_smoky','پادشاه دودی با خطوط آبی','یک تاس خودی درون دسته را انتخاب می‌کند و یک معجون آبی با عدد ۲ به آن می‌دهد؛ این سپرِ ویژه تا پایان مسابقه همراه آن تاس می‌ماند و اگر نابود شود وارد قبرستان نمی‌شود.']],
- special:[['sp_cream','تاس کرمی','هرگاه یک تاس معمولی خودی وارد زمین شود، بلافاصله به‌طور شانسی یک ضربه به یکی از تاس‌های حریف می‌زند.'],['sp_purple','تاس بنفش','هنگام ورود به زمین، جان خود را با یک تاس خودی یا دشمن در زمین عوض می‌کند.'],['sp_brown','تاس قهوه‌ای','تا وقتی زنده است، به همه تاس‌های خودی به‌جز معجون‌ها ۱ جان اضافه می‌کند.'],['sp_orange','تاس نارنجی','هنگام مرگ، به تمام تاس‌های داخل زمین به‌جز پادشاهان ۲ جان کم می‌کند.'],['sp_stripe','تاس سبز با خطوط آبی و قرمز','با کلیک روی خودش فعال می‌شود و می‌تواند به یک نیروی دشمنِ غیرپادشاه در خانهٔ مجاور (فقط بالا، پایین، چپ و راست؛ نه گوشه‌ها) حمله کند. اگر جان خودش ۱ تا ۳ باشد، ۱ جان و اگر ۴ تا ۶ باشد، ۲ جان از دشمن کم می‌کند و به همان اندازه جان می‌گیرد. استفاده از این قابلیت محدودیت ۳ باره ندارد و کار اصلی نوبت را مصرف می‌کند.'],['sp_gray','تاس خاکستری','هنگام ورود، اگر حریف معجون داشته باشد یکی را شانسی از دسته حریف به دسته خود می‌آورد.'],['sp_darkgreen','تاس سبز پررنگ','با ورود هر نیروی خودی غیرمعجون، اگر عددش با این تاس برابر باشد، پادشاه خودی ۲ جان می‌گیرد.'],['sp_pink','تاس صورتی','هرگاه نیروی دشمن غیرمعجون بمیرد، جان این تاس ۶ می‌شود.'],['sp_maroon','تاس اسطوخودوسی','هنگام ورود، به‌ازای هر تاس خودی داخل زمین، یک جان از خودش کم می‌کند؛ اگر پادشاه بمیرد، در صورت زنده بودن جای او را می‌گیرد.'],['sp_jade','تاس یشمی','عددش همیشه با عدد پادشاه حریف برابر است و با تغییر جان پادشاه، تغییر می‌کند.'],['sp_gold','تاس طلایی','به‌محض ورود به زمین، به تمام تاس‌های خودی به‌جز پادشاه ۱ آسیب وارد می‌کند.'],['sp_coffee','تاس قهوه‌ای راه‌راه سیاه','در ابتدای هر نوبت خودی، به‌صورت تصادفی به دو تاس دشمن غیرپادشاه و غیرمعجون هرکدام ۲ آسیب می‌زند.'],['sp_lilac','تاس یاسی','هر بار که آسیب ببیند، به یک تاس دشمن غیرپادشاه و غیرمعجون ۲ آسیب می‌زند؛ اگر زنده بماند، یک کپی با همان عدد در خانه‌ای خالی می‌سازد.'],['sp_silver','تاس نقره‌ای','هرگاه تاس دشمنی وارد زمین شود، ۱ آسیب به آن می‌زند. اگر خود تاس نقره‌ای جابه‌جا شود، این قابلیت برای همیشه متوقف می‌شود.'],['sp_turquoise','تاس فیروزه‌ای','هرگاه عدد هر تاس غیرمعجون، خودی یا دشمن، افزایش یابد، به همان اندازه از عدد پادشاه دشمن کم می‌کند.'],['sp_copper','تاس مسی','با عدد اولیهٔ ۶ وارد زمین می‌شود. اگر آسیب ببیند و عددش کمتر از ۶ شود، ابتدای هر نوبت خودی به‌طور تصادفی به یکی از خانه‌های بالا، پایین، چپ یا راست خود می‌رود؛ اگر آن خانه پر باشد، جای دو تاس عوض می‌شود. با رسیدن عددش به ۶، جابه‌جایی متوقف می‌شود.'],['sp_navy','تاس سرمه‌ای خال‌سفید','هنگام مرگ، یک تاس از قبرستان خودی انتخاب کن و سپس یک تاس دشمن غیرمعجون و غیرپادشاه را انتخاب کن؛ عدد تاس قبرستان از عدد تاس دشمن کم می‌شود.'],['sp_oil','تاس آبی نفتی','هرگاه یکی از نیروهای خودی بمیرد یا به دسته برگردد، یک تاس دشمن غیرپادشاه به‌صورت تصادفی به دستهٔ خودش برمی‌گردد. این اثر برای پادشاه و معجون‌ها نیز فعال است.'],['sp_burgundy','تاس زرشکی','هنگام ورود، ۱ جان از پادشاه خودی کم می‌کند. وقتی بمیرد، اگر تاس معمولی خودی روی زمین باشد، یکی را تصادفی نابود می‌کند و عدد همان تاس را می‌گیرد و زنده می‌ماند.'],['sp_gum','تاس سبز آدامسی','هرگاه پادشاه خودی آسیب ببیند یا عددش به هر دلیلی کاهش یابد و هنوز زنده باشد، فوراً ۲ جان می‌گیرد.'],['sp_pastelpurple','تاس بنفش پاستیلی','در پایان هر نوبت خودی، به‌صورت شانسی به یک تاس معمولی خودی داخل زمین ۲ جان اضافه می‌کند. اگر چند تاس بنفش پاستیلی زنده باشند، هرکدام جداگانه این اثر را اجرا می‌کنند.'],['sp_neonpink','تاس صورتی نئونی','هنگام ورود به زمین، اگر بازیکن در نوبت قبلی خودش با تاس معمولی حمله کرده باشد، تمام تاس‌های معمولی خودی قبرستان را با عددهای تصادفی و به‌صورت شانسی وارد خانه‌های خالی زمین می‌کند؛ اگر خانه خالی کافی نباشد، بقیه در قبرستان می‌مانند.'],['sp_beige','تاس بژ روشن','هرگاه عدد یک تاس معمولی خودی کاهش پیدا کند و آن تاس زنده بماند، هر تاس بژ روشن زنده داخل زمین جداگانه ۱ جان به آن اضافه می‌کند؛ افزایش جان حداکثر تا ۶ است.'],['sp_coral','تاس مرجانی','هرگاه یک تاس معمولی به تاس معمولی دیگری ضربه بزند، هر تاس مرجانی زنده در زمین به صاحبش اجازه می‌دهد یک تاس از دسته حریف، به‌جز پادشاه و تاس معمولی، انتخاب کند و آن را کاملاً به تاس معمولی تبدیل کند.'],['sp_deepteal','تاس سبزآبی تیره','با فعال‌کردن قابلیت آن به‌عنوان کار اصلی نوبت، خودش قربانی می‌شود؛ سپس دو تاس حریف درون زمین، به‌جز پادشاه و تاس معمولی، انتخاب می‌شوند و به مدت ۲ نوبت خودیِ صاحب آن تاس‌ها یخ می‌زنند و تمام قابلیت‌هایشان غیرفعال می‌شود.'],['sp_olive','تاس زیتونی','هنگام ورود، یک تاس شامپاینی با عدد ۱ را در خانه‌ای خالی و شانسی می‌سازد. تاس شامپاینی از ابتدا سپر معجون آبی با عدد ۱ دارد؛ تاس شامپاینی تا زمانی که سپر داشته باشد زنده است؛ با شکستن این سپر، خود تاس شامپاینی هم کاملاً ناپدید می‌شود.'],['sp_rosegold','تاس رزگلد','هرگاه معجون آبی دریافت کند، آن را فوراً مصرف می‌کند و به‌اندازه عدد معجون از تمام تاس‌های خاص و معجون‌های حریف کم می‌کند.'],['sp_plum','تاس آلویی با لکه‌های سیاه','یک بار در هر نوبت با انتخاب یک تاس خودی یا حریفِ غیرمعجون، یک سپر معجون آبی با عدد ۲ به آن می‌دهد؛ این کار، کار اصلی نوبت را مصرف می‌کند. سپر ویژه با نابودی به قبرستان نمی‌رود.'],['sp_brick','تاس آجری','هرگاه یک تاس خودی غیر از پادشاه آسیب ببیند، آن تاس به دسته خودش برمی‌گردد.'],['sp_peach','تاس گلبهی','هنگام ورود، یک تاس حریف غیرپادشاه را انتخاب می‌کند تا فوراً بمیرد؛ سپس یک تاس شانسی از دسته حریف با همان عددِ تاس کشته‌شده در همان خانه وارد می‌شود.'],['sp_lemon','تاس لیمویی','هرگاه یک تاس خودی حرکت کند، ۲ جان به آن تاس و ۱ جان به تاس لیمویی اضافه می‌شود.'],['sp_lapis','تاس لاجوردی','هنگام مرگ، یک معجون آبی با عدد شانسی به پادشاه خودی می‌دهد؛ این سپر با نابودی به قبرستان نمی‌رود.'],['sp_mint','تاس نعنایی','هرگاه تاس حریف بمیرد، یک تاس معمولی موقتی به دسته خودی اضافه می‌کند؛ اگر این تاس موقتی پس از ورود به زمین کشته شود، کاملاً از بین می‌رود و به قبرستان نمی‌رود.'],['sp_charcoal','تاس زغالی','هنگام مرگ، یک تاس شانسی از دسته حریف را می‌کشد، یک تاس شانسی از قبرستان حریف را به دسته‌اش برمی‌گرداند و یک تاس شانسی از دسته خودی را با عدد ۲ در خانه‌ای خالی وارد می‌کند.'],['sp_mustard','تاس خردلی','هنگام ورود، تمام تاس‌های خودی و حریف با جان ۱ یا ۲ به دسته صاحب خود برمی‌گردند.'],['sp_smoke','تاس دودی','هر بار که حرکت کند، به تمام معجون‌های روی زمین و پادشاه حریف ۱ آسیب می‌زند. اگر هیچ معجون یا پادشاه حریفی روی زمین نباشد، به بازیکن اجازه می‌دهد دو تاس خاص از دسته خود را انتخاب کند تا از این پس همیشه با عدد ۶ وارد زمین شوند.'],['sp_champagne','تاس شامپاینی (ویژه تاس زیتونی)','با عدد ۱ و سپر معجون آبیِ عدد ۱ ساخته می‌شود؛ اگر سپر آبی آن نابود شود، خود تاس هم بدون رفتن به قبرستان ناپدید می‌شود.']],
+ special:[['sp_cream','تاس کرمی','هرگاه یک تاس معمولی خودی وارد زمین شود، بلافاصله به‌طور شانسی یک ضربه به یکی از تاس‌های حریف می‌زند.'],['sp_purple','تاس بنفش','هنگام ورود به زمین، جان خود را با یک تاس خودی یا دشمن در زمین عوض می‌کند.'],['sp_brown','تاس قهوه‌ای','تا وقتی زنده است، به همه تاس‌های خودی به‌جز معجون‌ها ۱ جان اضافه می‌کند.'],['sp_orange','تاس نارنجی','هنگام مرگ، به تمام تاس‌های داخل زمین به‌جز پادشاهان ۲ جان کم می‌کند.'],['sp_stripe','تاس سبز با خطوط آبی و قرمز','با کلیک روی خودش فعال می‌شود و می‌تواند به یک نیروی دشمنِ غیرپادشاه در خانهٔ مجاور (فقط بالا، پایین، چپ و راست؛ نه گوشه‌ها) حمله کند. اگر جان خودش ۱ تا ۳ باشد، ۱ جان و اگر ۴ تا ۶ باشد، ۲ جان از دشمن کم می‌کند و به همان اندازه جان می‌گیرد. استفاده از این قابلیت محدودیت ۳ باره ندارد و کار اصلی نوبت را مصرف می‌کند.'],['sp_gray','تاس خاکستری','هنگام ورود، اگر حریف معجون داشته باشد یکی را شانسی از دسته حریف به دسته خود می‌آورد.'],['sp_darkgreen','تاس سبز پررنگ','با ورود هر نیروی خودی غیرمعجون، اگر عددش با این تاس برابر باشد، پادشاه خودی ۲ جان می‌گیرد.'],['sp_pink','تاس صورتی','هرگاه نیروی دشمن غیرمعجون بمیرد، جان این تاس ۶ می‌شود.'],['sp_maroon','تاس اسطوخودوسی','هنگام ورود، به‌ازای هر تاس خودی داخل زمین، یک جان از خودش کم می‌کند؛ اگر پادشاه بمیرد، در صورت زنده بودن جای او را می‌گیرد.'],['sp_jade','تاس یشمی','عددش همیشه با عدد پادشاه حریف برابر است و با تغییر جان پادشاه، تغییر می‌کند.'],['sp_gold','تاس طلایی','به‌محض ورود به زمین، به تمام تاس‌های خودی به‌جز پادشاه ۱ آسیب وارد می‌کند.'],['sp_coffee','تاس قهوه‌ای راه‌راه سیاه','در ابتدای هر نوبت خودی، به‌صورت تصادفی به دو تاس دشمن غیرپادشاه و غیرمعجون هرکدام ۲ آسیب می‌زند.'],['sp_lilac','تاس یاسی','هر بار که آسیب ببیند، به یک تاس دشمن غیرپادشاه و غیرمعجون ۲ آسیب می‌زند؛ اگر زنده بماند، یک کپی با همان عدد در خانه‌ای خالی می‌سازد.'],['sp_silver','تاس نقره‌ای','هرگاه تاس دشمنی وارد زمین شود، ۱ آسیب به آن می‌زند. اگر خود تاس نقره‌ای جابه‌جا شود، این قابلیت برای همیشه متوقف می‌شود.'],['sp_turquoise','تاس فیروزه‌ای','هرگاه عدد هر تاس غیرمعجون، خودی یا دشمن، افزایش یابد، به همان اندازه از عدد پادشاه دشمن کم می‌کند.'],['sp_copper','تاس مسی','با عدد اولیهٔ ۶ وارد زمین می‌شود. اگر آسیب ببیند و عددش کمتر از ۶ شود، ابتدای هر نوبت خودی به‌طور تصادفی به یکی از خانه‌های بالا، پایین، چپ یا راست خود می‌رود؛ اگر آن خانه پر باشد، جای دو تاس عوض می‌شود. با رسیدن عددش به ۶، جابه‌جایی متوقف می‌شود.'],['sp_navy','تاس سرمه‌ای خال‌سفید','هنگام مرگ، یک تاس از قبرستان خودی انتخاب کن و سپس یک تاس دشمن غیرمعجون و غیرپادشاه را انتخاب کن؛ عدد تاس قبرستان از عدد تاس دشمن کم می‌شود.'],['sp_oil','تاس آبی نفتی','هرگاه یکی از نیروهای خودی بمیرد یا به دسته برگردد، یک تاس دشمن غیرپادشاه به‌صورت تصادفی به دستهٔ خودش برمی‌گردد. این اثر برای پادشاه و معجون‌ها نیز فعال است.'],['sp_burgundy','تاس زرشکی','هنگام ورود، ۱ جان از پادشاه خودی کم می‌کند. وقتی بمیرد، اگر تاس معمولی خودی روی زمین باشد، یکی را تصادفی نابود می‌کند و عدد همان تاس را می‌گیرد و زنده می‌ماند.'],['sp_gum','تاس سبز آدامسی','هرگاه پادشاه خودی آسیب ببیند یا عددش به هر دلیلی کاهش یابد و هنوز زنده باشد، فوراً ۲ جان می‌گیرد.'],['sp_pastelpurple','تاس بنفش پاستیلی','در پایان هر نوبت خودی، به‌صورت شانسی به یک تاس معمولی خودی داخل زمین ۲ جان اضافه می‌کند. اگر چند تاس بنفش پاستیلی زنده باشند، هرکدام جداگانه این اثر را اجرا می‌کنند.'],['sp_neonpink','تاس صورتی نئونی','هنگام ورود به زمین، اگر بازیکن در نوبت قبلی خودش با تاس معمولی حمله کرده باشد، تمام تاس‌های معمولی خودی قبرستان را با عددهای تصادفی و به‌صورت شانسی وارد خانه‌های خالی زمین می‌کند؛ اگر خانه خالی کافی نباشد، بقیه در قبرستان می‌مانند.'],['sp_beige','تاس بژ روشن','هرگاه عدد یک تاس معمولی خودی کاهش پیدا کند و آن تاس زنده بماند، هر تاس بژ روشن زنده داخل زمین جداگانه ۱ جان به آن اضافه می‌کند؛ افزایش جان حداکثر تا ۶ است.'],['sp_coral','تاس مرجانی','هرگاه یک تاس معمولی به تاس معمولی دیگری ضربه بزند، هر تاس مرجانی زنده در زمین به صاحبش اجازه می‌دهد یک تاس از دسته حریف، به‌جز پادشاه و تاس معمولی، انتخاب کند و آن را کاملاً به تاس معمولی تبدیل کند.'],['sp_deepteal','تاس سبزآبی تیره','با فعال‌کردن قابلیت آن به‌عنوان کار اصلی نوبت، خودش قربانی می‌شود؛ سپس دو تاس حریف درون زمین، به‌جز پادشاه و تاس معمولی، انتخاب می‌شوند و به مدت ۲ نوبت خودیِ صاحب آن تاس‌ها یخ می‌زنند و تمام قابلیت‌هایشان غیرفعال می‌شود.'],['sp_olive','تاس زیتونی','هنگام ورود، یک تاس شامپاینی با عدد ۱ را در خانه‌ای خالی و شانسی می‌سازد. تاس شامپاینی از ابتدا سپر معجون آبی با عدد ۱ دارد؛ تاس شامپاینی تا زمانی که سپر داشته باشد زنده است؛ با شکستن این سپر، خود تاس شامپاینی هم کاملاً ناپدید می‌شود.'],['sp_rosegold','تاس رزگلد','هرگاه معجون آبی دریافت کند، آن را فوراً مصرف می‌کند و به‌اندازه عدد معجون از تمام تاس‌های خاص و معجون‌های حریف کم می‌کند.'],['sp_plum','تاس آلویی با لکه‌های سیاه','یک بار در هر نوبت با انتخاب یک تاس خودی یا حریفِ غیرمعجون، یک سپر معجون آبی با عدد ۲ به آن می‌دهد؛ این کار، کار اصلی نوبت را مصرف می‌کند. سپر ویژه با نابودی به قبرستان نمی‌رود.'],['sp_brick','تاس آجری','هرگاه یک تاس خودی غیر از پادشاه آسیب ببیند، آن تاس به دسته خودش برمی‌گردد.'],['sp_peach','تاس گلبهی','هنگام ورود، یک تاس حریف غیرپادشاه را انتخاب می‌کند تا فوراً بمیرد؛ سپس یک تاس شانسی از دسته حریف با همان عددِ تاس کشته‌شده در همان خانه وارد می‌شود.'],['sp_lemon','تاس لیمویی','هرگاه یک تاس خودی حرکت کند، ۲ جان به آن تاس و ۱ جان به تاس لیمویی اضافه می‌شود.'],['sp_lapis','تاس لاجوردی','هنگام مرگ، یک معجون آبی با عدد شانسی به پادشاه خودی می‌دهد؛ این سپر با نابودی به قبرستان نمی‌رود.'],['sp_mint','تاس نعنایی','هرگاه تاس حریف بمیرد، یک تاس معمولی موقتی به دسته خودی اضافه می‌کند؛ اگر این تاس موقتی پس از ورود به زمین کشته شود، کاملاً از بین می‌رود و به قبرستان نمی‌رود.'],['sp_charcoal','تاس زغالی','هنگام مرگ، یک تاس شانسی از دسته حریف را می‌کشد، یک تاس شانسی از قبرستان حریف را به دسته‌اش برمی‌گرداند و یک تاس شانسی از دسته خودی را با عدد ۲ در خانه‌ای خالی وارد می‌کند.'],['sp_mustard','تاس خردلی','هنگام ورود، تمام تاس‌های خودیِ غیرپادشاه به‌جز خود تاس خردلی که جان ۱ یا ۲ دارند، بدون مرگ به دسته صاحبشان برمی‌گردند.'],['sp_smoke','تاس دودی','هر بار که حرکت کند، به تمام معجون‌های روی زمین و پادشاه حریف ۱ آسیب می‌زند. اگر هیچ معجون یا پادشاه حریفی روی زمین نباشد، به بازیکن اجازه می‌دهد دو تاس خاص از دسته خود را انتخاب کند تا از این پس همیشه با عدد ۶ وارد زمین شوند.'],['sp_champagne','تاس شامپاینی (ویژه تاس زیتونی)','با عدد ۱ و سپر معجون آبیِ عدد ۱ ساخته می‌شود؛ اگر سپر آبی آن نابود شود، خود تاس هم بدون رفتن به قبرستان ناپدید می‌شود.']],
  potion:[['pot_green','معجون سبز کوچک','یک‌بار می‌توان آن را روی یک تاس خودی غیرمعجون کشید و به‌اندازه جان معجون به آن تاس جان افزود.'],['pot_red','معجون قرمز کوچک','اگر تاس حریف غیرپادشاه با جان ۴، ۵ یا ۶ وارد زمین شود، این معجون خودش را از بین می‌برد و به‌اندازه جانش از آن تاس کم می‌کند.'],['pot_yellow','معجون زرد کوچک','پایان هر نوبت خودی ۲ جان از دست می‌دهد؛ هنگام مرگ ۶ ضربه تصادفی به تاس‌های خودی و حریف غیرپادشاه می‌زند. هر ضربه ۱ جان کم می‌کند.'],['pot_blue','معجون آبی کوچک','سپر است و روی تاس خودی غیرمعجون قرار می‌گیرد؛ ضربه را به‌جای آن می‌گیرد و اگر تاس زیرین قرار باشد از زمین خارج شود، سپر به‌جای آن خارج می‌شود.'],['pot_white','معجون سفید با خال‌های سبزآبی','روی یک تاس دشمن قرار می‌گیرد. به تعداد عدد خودش، در پایان نوبت‌های خودی ۲ جان از تاس زیرین کم می‌کند. پس از پایان مدت، متصل می‌ماند اما بی‌اثر است. اگر تاس زیرین بمیرد یا به دسته/قبرستان برود، معجون هم از بین می‌رود.'],['pot_black','معجون سیاه','روی یک تاس دشمن قرار می‌گیرد؛ اگر آن تاس حرکت کند یا حمله کند، همان تاس کشته می‌شود. معجون پس از دو نوبت خودی از بین می‌رود.'],['pot_purple','معجون بنفش','به‌محض ورود، خودش از بین می‌رود و جای تمام تاس‌های خودی و دشمن روی زمین به‌جز پادشاهان را به‌صورت تصادفی جابه‌جا می‌کند.'],['pot_orange','معجون نارنجی','در پایان نوبت خودیِ بعدی پس از نوبت ورود، خودش را از بین می‌برد و دو تاس معمولی در خانه‌های خالی می‌سازد؛ اگر هنگام مرگ تنها نیروی خودی روی زمین باشد، تاس جدیدی نمی‌سازد. پادشاه هم نیروی دیگر محسوب می‌شود.'],['pot_earth','معجون خاکی','تا زمانی که روی زمین زنده است، هر تاس حریف که بمیرد به‌جای قبرستان به دسته شما افزوده می‌شود.']],
  normal:[['normal','تاس کرمی معمولی','نیروی پایه بازی؛ جان آن پیش از تعیین خانه به‌صورت تصادفی از ۱ تا ۶ تعیین می‌شود. هر نوبت یک بار می‌تواند به نیروی دشمنِ غیرپادشاه در خانهٔ مجاور (فقط بالا، پایین، چپ و راست؛ نه گوشه‌ها) حملهٔ رایگان کند؛ با جان ۱ تا ۳، یک جان و با جان ۴ تا ۶، دو جان از دشمن کم می‌کند و خودش جان اضافه نمی‌گیرد.']]
 };
@@ -213,7 +213,7 @@ basic:`<div class="help-section"><h3>🎯 هدف و زمین بازی</h3><p>ب�
 potion:`<div class="help-section"><h3>🧪 معجون‌ها</h3><ul>${catalog.potion.map(x=>`<li><b>${x[1]}:</b> ${x[2]}</li>`).join('')}</ul></div>`,
 special:`<div class="help-section"><h3>⭐ نیروهای تاس خاص</h3><ul>${catalog.special.map(x=>`<li><b>${x[1]}:</b> ${x[2]}</li>`).join('')}</ul></div>`,
 king:`<div class="help-section"><h3>👑 پادشاهان تاسی</h3><p>از قابلیت هر پادشاه در هر مسابقه حداکثر ۳ بار می‌توان استفاده کرد. قابلیت‌های وابسته به مسیر روی مسیر ضربدری پادشاه اثر می‌گذارند. در زمین ۴×۴، خانه‌های ۶، ۷، ۱۰ و ۱۱ همگی خانهٔ مرکزی محسوب می‌شوند و پادشاه در هرکدام از آن‌ها به هر دو قطر ضربدری تسلط دارد.</p><ul>${catalog.king.map(x=>`<li><b>${x[1]}:</b> ${x[2]}</li>`).join('')}</ul></div>`,
-economy:`<div class="help-section"><h3>💰 سکه و اردوگاه</h3><ul><li>بازیکن تازه‌وارد ۱۶ سکه و ۱۰ تاس معمولی دارد.</li><li>هر ۴ ساعت ۱ سکه، هر ۶ ساعت ۱ صندوق تاسی و هر ۲۴ ساعت ۱ صندوق پادشاهی دریافت می‌کند. سقف موجودی سکه ۲۰ است و سکه بیشتر ذخیره نمی‌شود.</li><li>خرید تاس معمولی ۲، نیروی خاص ۷، پادشاه ۱۲ و معجون ۵ سکه است.</li><li>فروش تاس معمولی ۱ سکه، معجون ۲ سکه، تاس خاص ۴ سکه و پادشاه ۹ سکه می‌دهد.</li><li>شروع هر مسابقه ۱ سکه هزینه دارد؛ با صفر سکه نمی‌توان بازی را شروع کرد.</li><li>برد: ۲ امتیاز رتبه و سکه بر اساس نیروهای دشمن در قبرستان (تاس معمولی ۱، تاس خاص ۴ و معجون ۲ سکه)؛ پاداش صندوق تاسی یا صندوق پادشاهی نیز جداگانه و به‌صورت شانسی حفظ شده است.</li><li>صندوق تاسی پس از ۳۰ دقیقه آماده می‌شود و با ۱ سکه می‌توانی آن را فوری باز کنی؛ یک تاس معمولی و یک نیروی شانسی (خاص یا معجون) می‌دهد. صندوق پادشاهی پس از ۱ ساعت آماده می‌شود و با ۲ سکه فوری باز می‌شود؛ سه تاس معمولی، دو نیروی شانسی و یک پادشاه می‌دهد.</li><li>از پیروزی در مسابقه حداکثر ۳ صندوق شانسی می‌توانی ذخیره کنی؛ اما صندوق‌های پاداش زمان‌دارِ هر ۶ و ۲۴ ساعت جداگانه اضافه می‌شوند و محدودیت این ۳ صندوق را ندارند. زمان آماده‌شدن صندوق تاسی ۳۰ دقیقه و صندوق پادشاهی ۱ ساعت است؛ بازکردن فوری آن‌ها به‌ترتیب ۱ و ۲ سکه هزینه دارد.</li></ul></div><div class="help-section"><h3>ترکیب مجاز برای مسابقه</h3><p>یک پادشاه، سه تاس معمولی و هفت انتخاب آزاد از میان نیروهای خاص، معجون‌ها و تاس معمولی. اگر سه تاس معمولی موجود نباشد، مسابقه آغاز نمی‌شود.</p></div>`
+economy:`<div class="help-section"><h3>💰 سکه و اردوگاه</h3><ul><li>بازیکن تازه‌وارد ۱۶ سکه و ۱۰ تاس معمولی دارد.</li><li>هر ۲ ساعت و ۳۰ دقیقه ۱ سکه، هر ۶ ساعت ۱ صندوق تاسی و هر ۲۴ ساعت ۱ صندوق پادشاهی دریافت می‌کند. سقف موجودی سکه ۲۰ است و سکه بیشتر ذخیره نمی‌شود.</li><li>خرید تاس معمولی ۲، نیروی خاص ۷، پادشاه ۱۲ و معجون ۵ سکه است.</li><li>فروش تاس معمولی ۱ سکه، معجون ۲ سکه، تاس خاص ۴ سکه و پادشاه ۹ سکه می‌دهد.</li><li>شروع هر مسابقه ۱ سکه هزینه دارد؛ با صفر سکه نمی‌توان بازی را شروع کرد.</li><li>برد: ۲ امتیاز رتبه و سکه بر اساس نیروهای دشمن در قبرستان (تاس معمولی ۱، تاس خاص ۴ و معجون ۲ سکه)؛ پاداش صندوق تاسی یا صندوق پادشاهی نیز جداگانه و به‌صورت شانسی حفظ شده است.</li><li>صندوق تاسی پس از ۳۰ دقیقه آماده می‌شود و با ۱ سکه می‌توانی آن را فوری باز کنی؛ یک تاس معمولی و یک نیروی شانسی (خاص یا معجون) می‌دهد. صندوق پادشاهی پس از ۱ ساعت آماده می‌شود و با ۲ سکه فوری باز می‌شود؛ سه تاس معمولی، دو نیروی شانسی و یک پادشاه می‌دهد.</li><li>از پیروزی در مسابقه حداکثر ۳ صندوق شانسی می‌توانی ذخیره کنی؛ اما صندوق‌های پاداش زمان‌دارِ هر ۶ و ۲۴ ساعت جداگانه اضافه می‌شوند و محدودیت این ۳ صندوق را ندارند. زمان آماده‌شدن صندوق تاسی ۳۰ دقیقه و صندوق پادشاهی ۱ ساعت است؛ بازکردن فوری آن‌ها به‌ترتیب ۱ و ۲ سکه هزینه دارد.</li></ul></div><div class="help-section"><h3>ترکیب مجاز برای مسابقه</h3><p>یک پادشاه، سه تاس معمولی و هفت انتخاب آزاد از میان نیروهای خاص، معجون‌ها و تاس معمولی. اگر سه تاس معمولی موجود نباشد، مسابقه آغاز نمی‌شود.</p></div>`
 };c.innerHTML=data[section]||data.basic}
 function startGame(){syncInventory();if(coins<1)return alert('برای شروع مسابقه حداقل ۱ سکه لازم است.');show('setup');renderSetup()}
 const allKingCodes=catalog.king.map(x=>x[0]);
@@ -343,7 +343,7 @@ function onEnterNewEffects(piece,index){
  if(piece.code==='pot_orange'){animateGlow(index,'blue');piece.enteredTurnCount=match.sides[piece.owner].turnCount;}
  if(piece.code==='sp_neonpink'&&match.lastTurnNormalAttack?.[piece.owner])reviveDeadNormalDice(piece.owner,piece);
  if(piece.code==='sp_olive'){const empty=match.board.map((p,i)=>!p?i:-1).filter(i=>i>=0);if(empty.length){const spot=randomOf(empty),champagne=makeCard('sp_champagne',piece.owner,1);champagne.hp=1;champagne.presetHp=1;champagne.fragileOnShieldBreak=true;champagne.shield=makeBluePotion(piece.owner,1,true,true);deployCard(piece.owner,champagne,spot);addGameLog('تاس زیتونی یک تاس شامپاینی با عدد ۱ و سپر آبی ۱ ساخت.',piece.owner);}}
- if(piece.code==='sp_mustard'){const victims=match.board.filter(p=>p&&(p.hp===1||p.hp===2));for(const victim of victims){const vi=safeIndexOf(victim);if(vi>=0){match.board[vi]=null;returnToHand(victim,true,true);}}addGameLog('تاس خردلی تمام نیروهای با جان ۱ یا ۲ را به دسته‌هایشان بازگرداند.',piece.owner);}
+ if(piece.code==='sp_mustard'){const victims=match.board.filter(p=>p&&p!==piece&&p.owner===piece.owner&&typeOf(p)!=='king'&&(Number(p.hp)===1||Number(p.hp)===2));for(const victim of victims){const vi=safeIndexOf(victim);if(vi>=0){match.board[vi]=null;returnToHand(victim,false,true);}}addGameLog('تاس خردلی نیروهای خودیِ غیرپادشاه با جان ۱ یا ۲ را به دسته صاحبشان بازگرداند.',piece.owner);}
  if(piece.code==='sp_peach'){const targets=match.board.filter(p=>p&&p.owner!==piece.owner&&typeOf(p)!=='king');if(targets.length){if(piece.owner===0&&aiSimulationDepth===0){actionMode={kind:'peach_target',sourceUid:piece.uid};match.message='تاس گلبهی وارد شد؛ یک تاس حریف غیرپادشاه را برای نابودی انتخاب کن.';}else choosePeachVictim(piece.owner);}}
 }
 function clearSelection(){if(!match||match.over||match.turn!==0)return;if(actionMode?.kind==='coral_choose'){match.message='برای ادامه اثر تاس مرجانی باید یکی از تاس‌های حریف را انتخاب کنی.';renderGame();return;}selectedPiece=null;if(actionMode?.kind==='smoke_boost'&&match.pendingSmokeBoosts?.length)match.pendingSmokeBoosts.shift();actionMode=null;match.message='انتخاب لغو شد؛ عددی که قبلاً برای تاس تعیین شده بود ثابت می‌ماند.';if(match.actions<=0)endSideTurn(0);else renderGame()}
@@ -816,7 +816,7 @@ function finishMatch(winner){
 function endTurn(){if(match&&match.turn===0&&match.actions===0)endSideTurn(0);}
 function saveGameState(){try{chestPending=chestQueue.length>0;chestReadyAt=chestQueue.length?Math.min(...chestQueue.map(c=>c.readyAt)):0;localStorage.setItem('hamleTasiSave',JSON.stringify({coins,owned,wins,losses,rank,chestPending,chestReadyAt,chestQueue,lastCoinAt,lastKingChestAt,preferred}));}catch(e){}}
 function loadGameState(){try{const raw=localStorage.getItem('hamleTasiSave');if(!raw)return;const v=JSON.parse(raw);if(v&&typeof v==='object'){coins=Math.max(0,Math.min(20,Number(v.coins)||0));owned=v.owned&&typeof v.owned==='object'?v.owned:{normal:10};wins=Number(v.wins)||0;losses=Number(v.losses)||0;rank=Number(v.rank)||0;chestQueue=Array.isArray(v.chestQueue)?v.chestQueue.filter(c=>c&&['dice','king'].includes(c.type)&&Number.isFinite(Number(c.readyAt))).map(c=>({type:c.type,readyAt:Number(c.readyAt)})):(Array.isArray(v.chestReadyTimes)?v.chestReadyTimes.map(Number).filter(x=>Number.isFinite(x)&&x>0).slice(0,3).map(t=>({type:'dice',readyAt:t})):(v.chestPending?[{type:'dice',readyAt:Number(v.chestReadyAt)||Date.now()}]:[]));chestPending=chestQueue.length>0;chestReadyAt=chestQueue.length?Math.min(...chestQueue.map(c=>c.readyAt)):0;lastCoinAt=Number(v.lastCoinAt)||Date.now();lastKingChestAt=Number(v.lastKingChestAt)||Date.now();preferred=v.preferred&&typeof v.preferred==='object'?{king:v.preferred.king||'',extra1:v.preferred.extra1||'',extra2:v.preferred.extra2||'',extra3:v.preferred.extra3||'',extra4:v.preferred.extra4||'',extra5:v.preferred.extra5||'',extra6:v.preferred.extra6||'',extra7:v.preferred.extra7||''}:{king:'',extra1:'',extra2:'',extra3:'',extra4:'',extra5:'',extra6:'',extra7:''};}}catch(e){}}
-function applyTimedCoins(){const period=6*60*60*1000,day=24*60*60*1000,now=Date.now();let changed=false;if(now-lastCoinAt>=period){const count=Math.floor((now-lastCoinAt)/period);coins=Math.min(20,coins+count);for(let i=0;i<count;i++)chestQueue.push({type:'dice',readyAt:now+30*60000});lastCoinAt+=count*period;changed=true;}if(now-lastKingChestAt>=day){const count=Math.floor((now-lastKingChestAt)/day);for(let i=0;i<count;i++)chestQueue.push({type:'king',readyAt:now+60*60000});lastKingChestAt+=count*day;changed=true;}if(changed){chestPending=chestQueue.length>0;saveGameState();}}
+function applyTimedCoins(){const period=2.5*60*60*1000,day=24*60*60*1000,now=Date.now();let changed=false;if(now-lastCoinAt>=period){const count=Math.floor((now-lastCoinAt)/period);coins=Math.min(20,coins+count);for(let i=0;i<count;i++)chestQueue.push({type:'dice',readyAt:now+30*60000});lastCoinAt+=count*period;changed=true;}if(now-lastKingChestAt>=day){const count=Math.floor((now-lastKingChestAt)/day);for(let i=0;i<count;i++)chestQueue.push({type:'king',readyAt:now+60*60000});lastKingChestAt+=count*day;changed=true;}if(changed){chestPending=chestQueue.length>0;saveGameState();}}
 function updateChestUI(){const box=document.getElementById('chestStatus'),btn=document.getElementById('chestButton');if(!box||!btn)return;chestPending=chestQueue.length>0;if(!chestPending){box.textContent='صندوقی نداری. هر ۶ ساعت صندوق تاسی و هر ۲۴ ساعت صندوق پادشاهی می‌گیری؛ با پیروزی هم ممکن است صندوق شانسی دریافت کنی.';btn.disabled=true;btn.textContent='باز کردن صندوق';return;}const now=Date.now(),ready=chestQueue.filter(c=>c.readyAt<=now).length,next=chestQueue.slice().sort((a,b)=>a.readyAt-b.readyAt)[0],diceCount=chestQueue.filter(c=>c.type==='dice').length,kingCount=chestQueue.filter(c=>c.type==='king').length,remaining=Math.max(0,next.readyAt-now),mins=Math.ceil(remaining/60000);box.textContent='🎁 صندوق‌ها: '+fa(chestQueue.length)+' | تاسی: '+fa(diceCount)+' | پادشاهی: '+fa(kingCount)+(ready?' | آماده باز شدن: '+fa(ready):' | زمان صندوق بعدی: '+fa(Math.floor(mins/60))+' ساعت و '+fa(mins%60)+' دقیقه');const chosen=chestQueue.find(c=>c.readyAt<=now)||next,cost=chosen.type==='dice'?1:2;btn.disabled=ready===0&&coins<cost;btn.textContent=ready?'باز کردن صندوق آماده':'بازکردن فوری '+(chosen.type==='dice'?'صندوق تاسی | ۱ سکه':'صندوق پادشاهی | ۲ سکه');}
 function showChestRewards(title,codes){const modal=document.getElementById('chestRewardModal'),body=document.getElementById('chestRewardBody');document.getElementById('chestRewardTitle').textContent=title;body.innerHTML='';codes.forEach(code=>{const entry=[...catalog.king,...catalog.special,...catalog.potion,...catalog.normal].find(x=>x[0]===code);const die=document.createElement('div');die.className='die unit-'+code+(code.startsWith('king_')?' king':'')+(code.startsWith('pot_')?' potion':'');die.textContent=code.startsWith('king_')?'♛':code==='normal'?'🎲':code.startsWith('pot_')?'✦':'◆';const wrap=document.createElement('div');wrap.className='chest-reward-item';wrap.append(die);const label=document.createElement('div');label.textContent=entry?entry[1]:codeTitle(code);wrap.append(label);body.append(wrap);});modal.classList.add('open');}
 function closeChestRewards(){document.getElementById('chestRewardModal').classList.remove('open');}
@@ -831,7 +831,7 @@ loadGameState();applyTimedCoins();syncInventory();saveGameState();
 /* تاس‌ها و معجون‌های جدید */
 catalog.special.push(
  ['sp_eggplant','تاس بنفش بادمجانی','تا وقتی در دسته باقی مانده باشد، هر تاس خودی یا حریفِ غیرمعجون که وارد زمین شود یک سپر معجون آبی با عدد ۲ می‌گیرد. وقتی این تاس از دسته خارج شود، اثرش برای همیشه متوقف می‌شود؛ سپرهای داده‌شده باقی می‌مانند و با نابودی بدون قبرستان حذف می‌شوند.'],
- ['sp_tomato','تاس قرمز گوجه‌ای','در آغاز هر نوبت خودی، یک تاس خودی یا حریفِ غیرپادشاه در زمین انتخاب می‌شود و یک ضربه می‌خورد.'],
+ ['sp_tomato','تاس قرمز گوجه‌ای','در آغاز هر نوبت صاحبش، یک تاس حریفِ غیرپادشاه در زمین انتخاب می‌شود و یک ضربه می‌خورد؛ سپس کار اصلی نوبت انجام می‌شود.'],
  ['sp_canary','تاس زرد قناری','با ورود به زمین، دو تاس حریفِ غیرپادشاه و غیرمعجون را انتخاب می‌کند و از هرکدام یک جان کم می‌کند. اگر صاحب آن در نوبت قبلی خودش با تاس معمولی حمله کرده باشد، پس از اجرای اثر به دسته برمی‌گردد و نوبت حریف آغاز می‌شود.'],
  ['sp_grass','تاس سبز چمنی','هر بار هر تاسی ضربه بخورد، اگر این تاس زنده باشد، به یک تاس خاص خودی در زمین ۱ جان و یک سپر آبی با عدد ۱ می‌دهد.'],
  ['sp_iceblack','تاس سفید یخی با لکه‌های سیاه','هر بار قابلیت یک معجون حریف اجرا شود، ۲ یاقوت از هر دو بازیکن کم می‌کند.'],
@@ -1004,7 +1004,7 @@ const _v19HandleModeCell=handleModeCell;
 handleModeCell=function(i){
  const mode=actionMode;if(mode?.kind==='tomato_target'){
   const p=match.board[i],source=match.board.find(x=>x&&x.uid===mode.sourceUid&&x.code==='sp_tomato');if(!source){actionMode=null;return;}
-  if(!p||typeOf(p)==='king'){match.message='یک تاس خودی یا حریفِ غیرپادشاه را انتخاب کن.';renderGame();return;}
+  if(!p||p.owner!==1||typeOf(p)==='king'){match.message='فقط یک تاس حریفِ غیرپادشاه را انتخاب کن.';renderGame();return;}
   const owner=source.owner;damageAt(i,1,source);const q=match.pendingTomato||[];q.shift();actionMode=null;if(q.length)openNextTomatoPrompt(owner);else{if(owner===0)openNextSmokeBoost();if(!actionMode)match.message='ضربهٔ تاس گوجه‌ای انجام شد؛ حالا کار اصلی نوبت را انجام بده.';}renderGame();return;
  }
  if(mode?.kind==='canary_targets'){
@@ -1017,7 +1017,30 @@ handleModeCell=function(i){
 };
 
 /* تاس گوجه‌ای: حملهٔ پیش از کار اصلی در ابتدای نوبت. */
-function openNextTomatoPrompt(owner){if(!match||match.over)return;const queue=match.pendingTomato||[];while(queue.length){const uid=queue[0],die=match.board.find(p=>p&&p.uid===uid&&p.code==='sp_tomato'&&!isFrozen(p));if(!die){queue.shift();continue;}const targets=match.board.filter(p=>p&&typeOf(p)!=='king');if(!targets.length){queue.shift();continue;}if(owner===0){actionMode={kind:'tomato_target',sourceUid:uid};match.message='شروع نوبت: تاس قرمز گوجه‌ای باید یک تاس خودی یا حریفِ غیرپادشاه را یک ضربه بزند.';renderGame();return;}const enemies=match.board.map((p,i)=>({p,i})).filter(x=>x.p&&x.p.owner!==owner&&typeOf(x.p)!=='king');const own=match.board.map((p,i)=>({p,i})).filter(x=>x.p&&x.p.owner===owner&&typeOf(x.p)!=='king');const choices=enemies.length?enemies:own;choices.sort((a,b)=>((a.p.hp||0)<=1?10:0)+(a.p.code.startsWith('sp_')?4:0)-(((b.p.hp||0)<=1?10:0)+(b.p.code.startsWith('sp_')?4:0)));const t=choices[0];if(t)damageAt(t.i,1,die);queue.shift();}if(owner===0)openNextSmokeBoost();}
+function openNextTomatoPrompt(owner){
+ if(!match||match.over)return;
+ const queue=match.pendingTomato||[];
+ while(queue.length){
+  const uid=queue[0],die=match.board.find(p=>p&&p.uid===uid&&p.code==='sp_tomato'&&!isFrozen(p));
+  if(!die){queue.shift();continue;}
+  const enemies=match.board.map((p,i)=>({p,i})).filter(x=>x.p&&x.p.owner!==owner&&typeOf(x.p)!=='king');
+  if(!enemies.length){queue.shift();continue;}
+  if(owner===0){
+   actionMode={kind:'tomato_target',sourceUid:uid};
+   match.message='شروع نوبت: یک تاس حریفِ غیرپادشاه را انتخاب کن تا یک ضربه بخورد؛ سپس کار اصلی نوبت انجام می‌شود.';
+   renderGame();return;
+  }
+  enemies.sort((a,b)=>{
+   const av=(Number(a.p.hp)||0)+(a.p.shield?(Number(a.p.shield.hp)||0):0);
+   const bv=(Number(b.p.hp)||0)+(b.p.shield?(Number(b.p.shield.hp)||0):0);
+   return av-bv;
+  });
+  const target=enemies[0];
+  if(target&&match.board[target.i]===target.p)damageAt(target.i,1,die);
+  queue.shift();
+ }
+ if(owner===0)openNextSmokeBoost();
+}
 const _v19StartSideTurn=startSideTurn;
 startSideTurn=function(owner){
  if(!match||match.over)return;match.turnDeadline=Date.now()+60000;match.turnToken=(match.turnToken||0)+1;
@@ -1696,50 +1719,96 @@ reduceNumber=function(piece,amount,source=null){
  return actual;
 };
 
-</script></body></html>
 
-
-/* v25: bounded AI turns and automatic recovery from a stalled robot. */
+/* v26: stable square dice, corrected tomato/mustard effects, bounded AI search with legal fallback. */
+(function(){
+ const style=document.createElement('style');
+ style.textContent=
+  '.board .cell .die:not(.potion){width:76%;height:76%;min-width:0;min-height:0;max-width:100%;max-height:100%;aspect-ratio:1/1;flex:0 0 auto;box-sizing:border-box;}'+
+  '.board .cell .die.potion{width:58%;height:58%;aspect-ratio:1/1;border-radius:50%;flex:0 0 auto;}';
+ document.head.appendChild(style);
+})();
+const _v26AiChooseMove=aiChooseMove;
+function v26RankLegalAiActions(activeMatch){
+ if(!activeMatch||match!==activeMatch||activeMatch.over||activeMatch.turn!==1)return [];
+ const root=aiClone(),actions=aiCandidates(root,1),ranked=[];
+ for(const action of actions){
+  const next=aiApplyCandidate(root,action,1);
+  if(!next)continue;
+  let score=aiEvaluate(next);
+  if((action.kind==='place'||action.kind==='king')&&typeof ai4PlacementBias==='function'){
+   score+=ai4PlacementBias(root,action,next);
+  }
+  ranked.push({action,score});
+ }
+ ranked.sort((a,b)=>b.score-a.score);
+ return ranked;
+}
+function v26BestLegalAiAction(activeMatch){
+ const ranked=v26RankLegalAiActions(activeMatch);
+ return ranked.length?ranked[0].action:null;
+}
 aiCreateYieldController=function(activeMatch){
- const deadline=Date.now()+4000;let ticks=0;
+ const limit=activeMatch&&activeMatch.aiLevel===4?45000:20000;
+ const deadline=activeMatch?._aiDeadline||Date.now()+limit;
+ let ticks=0;
  return async function(){
   if(!aiStillThinking(activeMatch)||Date.now()>=deadline)return false;
   if(++ticks%3===0)await new Promise(resolve=>setTimeout(resolve,0));
   return aiStillThinking(activeMatch)&&Date.now()<deadline;
  };
 };
-const _v25BotTurn=botTurn;
+aiChooseMove=async function(level,yieldControl,activeMatch){
+ let chosen=null;
+ try{chosen=await _v26AiChooseMove(level,yieldControl,activeMatch);}catch(error){chosen=null;}
+ if(!aiStillThinking(activeMatch))return null;
+ if(chosen)return chosen;
+ /* Search deadline reached: return the highest-scoring legal root action found now. */
+ return v26BestLegalAiAction(activeMatch);
+};
+const _v26BotTurn=botTurn;
+function v26RecoverRobotTurn(activeMatch,reason){
+ if(!activeMatch||match!==activeMatch||activeMatch.over||activeMatch.turn!==1||actionMode||activeMatch._aiRecoveryDone)return;
+ activeMatch._aiRecoveryDone=true;
+ const ranked=v26RankLegalAiActions(activeMatch);
+ for(const item of ranked){
+  if(match!==activeMatch||activeMatch.turn!==1||activeMatch.over||actionMode) return;
+  let ok=false;
+  try{ok=aiExecute(item.action);}catch(error){ok=false;}
+  if(ok){
+   match.actions=Math.max(0,(Number(match.actions)||1)-1);
+   addGameLog(reason+' بهترین حرکت قانونیِ پیدا‌شده اجرا شد.',1);
+   if(!actionMode&&!match.over)endSideTurn(1);
+   else renderGame();
+   return;
+  }
+ }
+ if(match===activeMatch&&activeMatch.turn===1&&!activeMatch.over&&!actionMode){
+  addGameLog(reason+' حرکت قانونی دیگری پیدا نشد؛ نوبت پایان یافت.',1);
+  endSideTurn(1);
+ }
+}
 botTurn=async function(){
  if(!match||match.over||match.turn!==1||actionMode)return;
- const active=match;
- if(active._botThinking)return;
- active._aiLastStart=Date.now();
+ const activeMatch=match;
+ if(activeMatch._botThinking)return;
+ const limit=activeMatch.aiLevel===4?45000:20000;
+ activeMatch._aiDeadline=Date.now()+limit;
+ activeMatch._aiRecoveryDone=false;
+ activeMatch._botThinking=true;
+ const recoveryTimer=setTimeout(()=>{
+  v26RecoverRobotTurn(activeMatch,'مهلت تحلیل ربات به پایان رسید؛');
+ },limit+1200);
  try{
-  await _v25BotTurn();
+  await _v26BotTurn();
  }catch(error){
-  if(match===active&&!active.over&&active.turn===1&&!actionMode){
-   addGameLog('خطای داخلی در تحلیل ربات شناسایی شد؛ برای جلوگیری از توقف بازی، نوبت ربات به‌صورت ایمن پایان یافت.',1);
-   active._botThinking=false;
-   endSideTurn(1);
+  v26RecoverRobotTurn(activeMatch,'خطای داخلی در تحلیل ربات رخ داد؛');
+ }finally{
+  clearTimeout(recoveryTimer);
+  if(match===activeMatch){
+   activeMatch._botThinking=false;
+   delete activeMatch._aiDeadline;
   }
  }
 };
-if(!window._v25AiWatchdogInstalled){
- window._v25AiWatchdogInstalled=true;
- setInterval(function(){
-  if(!match||match.over||match.turn!==1||actionMode)return;
-  const now=Date.now(),started=match._aiLastStart||((match.turnDeadline||now)-60000);
-  if(match._botThinking&&now-started>15000){
-   /* The search algorithms yield regularly and AI-4 has a 5.2s hard budget.
-      Reaching this guard means the turn is no longer making safe progress. */
-   match._botThinking=false;
-   addGameLog('زمان ایمن تحلیل ربات به پایان رسید؛ برای جلوگیری از هنگ، نوبت بدون جریمه واگذار شد.',1);
-   endSideTurn(1);
-   return;
-  }
-  if(!match._botThinking&&now-started>12000){
-   match._aiLastStart=now;
-   botTurn();
-  }
- },2000);
-}
+</script></body></html>
