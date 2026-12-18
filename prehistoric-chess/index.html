@@ -55,9 +55,24 @@ function sound(type){if(!audio)return;try{audioCtx=audioCtx||new (window.AudioCo
 function buildEnvironment(){
  const env=new THREE.Group();environmentGroup=env;world.add(env);
  const mat=(color,roughness=1)=>new THREE.MeshStandardMaterial({color,roughness});
- const trunk=mat(0x493323),leafA=mat(0x263c2d),leafB=mat(0x59613a),rockA=mat(0x57594d),rockB=mat(0x88765a),mountain=mat(0x343f38),bone=mat(0xc4b18a),hideA=mat(0x9b5934),hideB=mat(0x465b3c);
+ const trunk=mat(0x493323),leafA=mat(0x263c2d),leafB=mat(0x59613a),rockA=pbrMaterial('stone',0x57594d,.98),rockB=pbrMaterial('stone',0x88765a,.96),mountain=pbrMaterial('earth',0x343f38,1),bone=pbrMaterial('ivory',0xc4b18a,.62),hideA=pbrMaterial('leather',0x9b5934,.93),hideB=pbrMaterial('leather',0x465b3c,.95);
  for(let i=0;i<20;i++){const a=i/20*Math.PI*2,r=18+(i%4)*1.1,h=4+(i%5)*1.15;const m=new THREE.Mesh(new THREE.ConeGeometry(3.5+(i%3)*.35,h,5),mountain);m.position.set(Math.cos(a)*r,h/2-.6,Math.sin(a)*r);m.rotation.y=a*.43;m.receiveShadow=true;env.add(m);}
- for(let i=0;i<14;i++){const a=i*2.399,r=7.9+(i%4)*.9,x=Math.cos(a)*r,z=Math.sin(a)*r;const t=new THREE.Mesh(new THREE.CylinderGeometry(.16,.27,1.65,6),trunk);t.position.set(x,.35,z);t.castShadow=true;env.add(t);for(let k=0;k<3;k++){const crown=new THREE.Mesh(new THREE.ConeGeometry(.9-k*.13,1.45,5),i%2?leafA:leafB);crown.position.set(x,1.1+k*.56,z);crown.rotation.y=a+k*.8;crown.castShadow=true;env.add(crown);}}
+ // Irregular old-growth trees: tapered trunks, exposed roots, branching limbs and clustered leaf masses.
+ const bark=pbrMaterial('wood',0x493323,.96), foliage1=pbrMaterial('foliage',0x263c2d,.98),foliage2=pbrMaterial('foliage',0x59613a,.97);
+ for(let i=0;i<14;i++){
+   const a=i*2.399,r=7.9+(i%4)*.9,x=Math.cos(a)*r,z=Math.sin(a)*r;
+   const trunkCurve=new THREE.CatmullRomCurve3([new THREE.Vector3(x,0,z),new THREE.Vector3(x+.10*Math.sin(a),.75,z),new THREE.Vector3(x+.16*Math.sin(a+1),1.55,z+.08)]);
+   const stem=new THREE.Mesh(new THREE.TubeGeometry(trunkCurve,8,.16,7,false),bark);stem.castShadow=true;stem.receiveShadow=true;env.add(stem);
+   for(let root=0;root<4;root++){const q=root*Math.PI/2+a,rootCurve=new THREE.CatmullRomCurve3([new THREE.Vector3(x, .12,z),new THREE.Vector3(x+Math.cos(q)*.24,.035,z+Math.sin(q)*.24),new THREE.Vector3(x+Math.cos(q)*.48,.025,z+Math.sin(q)*.48)]);const rt=new THREE.Mesh(new THREE.TubeGeometry(rootCurve,5,.055,5,false),bark);rt.castShadow=true;env.add(rt);}
+   for(let branch=0;branch<3;branch++){
+     const q=a+branch*2.094-.8, end=new THREE.Vector3(x+Math.cos(q)*(.65+branch*.12),1.65+branch*.22,z+Math.sin(q)*(.65+branch*.12));
+     const curve=new THREE.CatmullRomCurve3([new THREE.Vector3(x+.12,1.12,z),new THREE.Vector3(x+Math.cos(q)*.34,1.48,z+Math.sin(q)*.34),end]);
+     const limb=new THREE.Mesh(new THREE.TubeGeometry(curve,7,.065,5,false),bark);limb.castShadow=true;env.add(limb);
+     const leafGeo=new THREE.IcosahedronGeometry(.72+(branch%2)*.12,1);
+     const leaf=new THREE.Mesh(leafGeo,branch%2?foliage1:foliage2);leaf.position.copy(end).add(new THREE.Vector3(0,.27,0));leaf.scale.set(1.05,1.16,.94);leaf.rotation.set(.15*branch,q,.08*branch);leaf.castShadow=true;leaf.receiveShadow=true;env.add(leaf);
+     const lower=new THREE.Mesh(new THREE.IcosahedronGeometry(.48,1),branch%2?foliage2:foliage1);lower.position.copy(end).add(new THREE.Vector3(-Math.cos(q)*.28,-.34,-Math.sin(q)*.28));lower.scale.set(1,.95,.9);lower.castShadow=true;env.add(lower);
+   }
+ }
  for(let i=0;i<18;i++){const a=i/18*Math.PI*2,r=6.1+(i%3)*.12,h=1.05+(i%4)*.32;const p=new THREE.Mesh(new THREE.DodecahedronGeometry(.48+(i%2)*.12,0),i%2?rockA:rockB);p.scale.y=h;p.position.set(Math.cos(a)*r,h*.43,Math.sin(a)*r);p.rotation.set(.08*Math.sin(a),a,.12*Math.cos(a));p.castShadow=true;p.receiveShadow=true;env.add(p);}
  for(const side of [-1,1]){const x=side*7.0,z=-4.9;const tent=new THREE.Mesh(new THREE.ConeGeometry(1.05,1.75,5),side<0?hideA:hideB);tent.position.set(x,.82,z);tent.rotation.y=side*.3;tent.castShadow=true;env.add(tent);const door=new THREE.Mesh(new THREE.CircleGeometry(.34,7),trunk);door.position.set(x,.32,z+.82);door.rotation.x=-.12;env.add(door);for(let q=-1;q<=1;q++){const pole=new THREE.Mesh(new THREE.CylinderGeometry(.035,.05,1.95,5),bone);pole.position.set(x+q*.58,.9,z-.05);pole.rotation.z=q*.2;env.add(pole);}}
  for(const side of [-1,1])for(const z of [-5.5,5.5]){const x=side*5.55;const shaft=new THREE.Mesh(new THREE.CylinderGeometry(.22,.3,1.75,7),rockB);shaft.position.set(x,.88,z);shaft.castShadow=true;env.add(shaft);for(let y of [.35,.82,1.3]){const band=new THREE.Mesh(new THREE.TorusGeometry(.24,.045,5,8),bone);band.position.set(x,y,z);band.rotation.x=Math.PI/2;env.add(band);}const skull=new THREE.Mesh(new THREE.SphereGeometry(.31,7,6),bone);skull.position.set(x,1.9,z);skull.scale.set(1,.75,.72);env.add(skull);for(const q of [-1,1]){const horn=new THREE.Mesh(new THREE.ConeGeometry(.12,.58,5),bone);horn.position.set(x+q*.27,2.13,z);horn.rotation.z=-q*.48;env.add(horn);}}
