@@ -62,9 +62,9 @@ jobs:
           assert.match(html, /sceneEl\.requestFullscreen\(\)/, 'The fullscreen control must request fullscreen on the chess scene');
           assert.match(html, /fullscreenchange/, 'The viewport must resize and update the fullscreen control after state changes');
           assert.match(html, /id="exportPgn"/, 'A downloadable PGN export control must be available');
-          assert.match(html, /function exportPGN\\(\\)/, 'The PGN export handler must be defined');
-          assert.match(html, /\\$\\('exportPgn'\\)\\.onclick=exportPGN/, 'The PGN export control must invoke its handler');
-          assert.match(html, /copy\\.pgn\\(\\{max_width:80,newline_char:/, 'PGN export must use standard chess notation with readable line wrapping');
+          assert.match(html, /function exportPGN\(\)/, 'The PGN export handler must be defined');
+          assert.match(html, /\$\('exportPgn'\)\.onclick=exportPGN/, 'The PGN export control must invoke its handler');
+          assert.match(html, /copy\.pgn\(\{max_width:80,newline_char:/, 'PGN export must use standard chess notation with readable line wrapping');
           assert.match(html, /group\.rotation\.y=white\?0:Math\.PI/, 'Each prehistoric army must face the opposing camp');
           assert.match(html, /function classicPieceMesh\(piece,sq\)/, 'Classic chess pieces must use their own 3D models');
           assert.match(html, /function setVisualStyle\(style\)/, 'Visual style must switch the board and environment together');
