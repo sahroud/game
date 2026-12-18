@@ -226,6 +226,19 @@ function pbrMaterial(kind,color,roughness=0.82,metalness=0){
  return new THREE.MeshStandardMaterial({color:0xffffff,map,bumpMap:map,bumpScale:kind==='wood'?.035:.055,roughness,metalness});
 }
 
+// Shared immutable sculpted sphere geometry: every body part uses mesh scaling,
+// so generating identical sphere vertices for every detail wastes GPU memory.
+const prehistoricSphereGeometry=(()=>{
+  const g=new THREE.SphereGeometry(1,24,18),p=g.attributes.position;
+  for(let i=0;i<p.count;i++){
+    const x=p.getX(i),y=p.getY(i),z=p.getZ(i);
+    const n=1+.0035*(Math.sin(x*19+y*13+z*17)+Math.sin(x*31-z*11+y*7));
+    p.setXYZ(i,x*n,y*n,z*n);
+  }
+  g.computeVertexNormals();
+  return g;
+})();
+
 function pieceMesh(piece,sq){
   const group=new THREE.Group(),white=piece===piece.toUpperCase();
   const stone=pbrMaterial('stone',white?0xc6a06a:0x454d43,.91);
@@ -235,7 +248,7 @@ function pieceMesh(piece,sq){
   const skin=pbrMaterial('skin',white?0xb9855c:0x74634e,.94);
   const eye=new THREE.MeshStandardMaterial({color:0x17130f,roughness:.5});
   const add=(geo,mat,x,y,z,rx=0,ry=0,rz=0)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.rotation.set(rx,ry,rz);m.castShadow=true;m.receiveShadow=true;group.add(m);return m;};
-  const sph=(x,y,z,sx,sy,sz,mat)=>{const g=new THREE.SphereGeometry(1,24,18);const p=g.attributes.position;for(let i=0;i<p.count;i++){const x0=p.getX(i),y0=p.getY(i),z0=p.getZ(i),n=1+.0035*(Math.sin(x0*19+y0*13+z0*17)+Math.sin(x0*31-z0*11+y0*7));p.setXYZ(i,x0*n,y0*n,z0*n);}g.computeVertexNormals();const m=add(g,mat,x,y,z);m.scale.set(sx,sy,sz);return m;};
+  const sph=(x,y,z,sx,sy,sz,mat)=>{const m=add(prehistoricSphereGeometry,mat,x,y,z);m.scale.set(sx,sy,sz);return m;};
   const cyl=(x,y,z,rt,rb,h,mat,rz=0,seg=16)=>add(new THREE.CylinderGeometry(rt,rb,h,seg),mat,x,y,z,0,0,rz);
   const tube=(pts,r,mat,steps=14,radial=7)=>{const path=new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(p[0],p[1],p[2])));return add(new THREE.TubeGeometry(path,steps,r,radial,false),mat,0,0,0);};
   // Layered carved-stone base and small decorative studs.
