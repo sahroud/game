@@ -64,7 +64,7 @@ jobs:
           assert.match(html, /id="exportPgn"/, 'A downloadable PGN export control must be available');
           assert.match(html, /function exportPGN\\(\\)/, 'The PGN export handler must be defined');
           assert.match(html, /\\$\\('exportPgn'\\)\\.onclick=exportPGN/, 'The PGN export control must invoke its handler');
-          assert.match(html, /copy\\.pgn\\(\\{maxWidth:80,newline:/, 'PGN export must use standard chess notation with readable line wrapping');
+          assert.match(html, /copy\\.pgn\\(\\{max_width:80,newline_char:/, 'PGN export must use standard chess notation with readable line wrapping');
           assert.match(html, /group\.rotation\.y=white\?0:Math\.PI/, 'Each prehistoric army must face the opposing camp');
           assert.match(html, /function classicPieceMesh\(piece,sq\)/, 'Classic chess pieces must use their own 3D models');
           assert.match(html, /function setVisualStyle\(style\)/, 'Visual style must switch the board and environment together');
@@ -154,7 +154,7 @@ jobs:
           pgnGame.move('e4'); pgnGame.move('e5'); pgnGame.move('Nf3');
           pgnGame.header('Event', 'SAHROUD Prehistoric Chess');
           pgnGame.header('Result', '*');
-          const exportedPgn = pgnGame.pgn({ maxWidth: 80, newline: '\\n' });
+          const exportedPgn = pgnGame.pgn({ max_width: 80, newline_char: '\\n' });
           assert.match(exportedPgn, /\\[Event "SAHROUD Prehistoric Chess"\\]/, 'PGN export must include game metadata');
           assert.match(exportedPgn, /1\\. e4 e5 2\\. Nf3/, 'PGN export must preserve the complete move sequence');
 
