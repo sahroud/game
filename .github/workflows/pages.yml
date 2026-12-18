@@ -66,7 +66,7 @@ jobs:
           assert.match(html, /available\.find\(move=>!move\.promotion\|\|move\.promotion===m\.promotion\)/, 'The selected promotion piece must match the legal move');
           assert.match(html, /makeMove\(\{from:pending\.from,to:pending\.to,promotion:type\}\)/, 'Promotion choice must execute from the saved source and destination squares');
           assert.match(html, /position:fixed;left:50%;top:50%/, 'Promotion choices must remain visible as a centered mobile-friendly dialog');
-          assert.match(html, /@keyframes promoteReveal\\{from\\{opacity:0;transform:translate\\(-50%,-44%\\).*?to\\{opacity:1;transform:translate\\(-50%,-50%\\)/, 'Promotion dialog animation must preserve its centered position');
+          assert.ok(html.includes('@keyframes promoteReveal{from{opacity:0;transform:translate(-50%,-44%) scale(.98)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}'), 'Promotion dialog animation must preserve its centered position');
           assert.match(html, /function closePromotion\(\)/, 'Promotion state must be cleared when the dialog closes');
           assert.match(html, /\$\('undo'\)\.onclick=\(\)=>\{botThinkId\+\+;busy=false;closePromotion\(\);/, 'Undo must close and clear a pending promotion dialog');
           assert.match(html, /id="exportPgn"/, 'A downloadable PGN export control must be available');
