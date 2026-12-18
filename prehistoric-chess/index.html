@@ -59,6 +59,7 @@ function buildEnvironment(){
  for(let i=0;i<20;i++){const a=i/20*Math.PI*2,r=18+(i%4)*1.1,h=4+(i%5)*1.15;const m=new THREE.Mesh(new THREE.ConeGeometry(3.5+(i%3)*.35,h,5),mountain);m.position.set(Math.cos(a)*r,h/2-.6,Math.sin(a)*r);m.rotation.y=a*.43;m.receiveShadow=true;env.add(m);}
  // Irregular old-growth trees: tapered trunks, exposed roots, branching limbs and clustered leaf masses.
  const bark=pbrMaterial('wood',0x493323,.96), foliage1=pbrMaterial('foliage',0x263c2d,.98),foliage2=pbrMaterial('foliage',0x59613a,.97);
+ const canopyGeo=new THREE.IcosahedronGeometry(.78,1),underCanopyGeo=new THREE.IcosahedronGeometry(.48,1);
  for(let i=0;i<14;i++){
    const a=i*2.399,r=7.9+(i%4)*.9,x=Math.cos(a)*r,z=Math.sin(a)*r;
    const trunkCurve=new THREE.CatmullRomCurve3([new THREE.Vector3(x,0,z),new THREE.Vector3(x+.10*Math.sin(a),.75,z),new THREE.Vector3(x+.16*Math.sin(a+1),1.55,z+.08)]);
@@ -68,9 +69,8 @@ function buildEnvironment(){
      const q=a+branch*2.094-.8, end=new THREE.Vector3(x+Math.cos(q)*(.65+branch*.12),1.65+branch*.22,z+Math.sin(q)*(.65+branch*.12));
      const curve=new THREE.CatmullRomCurve3([new THREE.Vector3(x+.12,1.12,z),new THREE.Vector3(x+Math.cos(q)*.34,1.48,z+Math.sin(q)*.34),end]);
      const limb=new THREE.Mesh(new THREE.TubeGeometry(curve,7,.065,5,false),bark);limb.castShadow=true;env.add(limb);
-     const leafGeo=new THREE.IcosahedronGeometry(.72+(branch%2)*.12,1);
-     const leaf=new THREE.Mesh(leafGeo,branch%2?foliage1:foliage2);leaf.position.copy(end).add(new THREE.Vector3(0,.27,0));leaf.scale.set(1.05,1.16,.94);leaf.rotation.set(.15*branch,q,.08*branch);leaf.castShadow=true;leaf.receiveShadow=true;env.add(leaf);
-     const lower=new THREE.Mesh(new THREE.IcosahedronGeometry(.48,1),branch%2?foliage2:foliage1);lower.position.copy(end).add(new THREE.Vector3(-Math.cos(q)*.28,-.34,-Math.sin(q)*.28));lower.scale.set(1,.95,.9);lower.castShadow=true;env.add(lower);
+     const leaf=new THREE.Mesh(canopyGeo,branch%2?foliage1:foliage2);leaf.position.copy(end).add(new THREE.Vector3(0,.27,0));leaf.scale.set(1.05,1.16,.94);leaf.rotation.set(.15*branch,q,.08*branch);leaf.castShadow=true;leaf.receiveShadow=true;env.add(leaf);
+     const lower=new THREE.Mesh(underCanopyGeo,branch%2?foliage2:foliage1);lower.position.copy(end).add(new THREE.Vector3(-Math.cos(q)*.28,-.34,-Math.sin(q)*.28));lower.scale.set(1,.95,.9);lower.castShadow=false;env.add(lower);
    }
  }
  for(let i=0;i<18;i++){const a=i/18*Math.PI*2,r=6.1+(i%3)*.12,h=1.05+(i%4)*.32;const p=new THREE.Mesh(new THREE.DodecahedronGeometry(.48+(i%2)*.12,0),i%2?rockA:rockB);p.scale.y=h;p.position.set(Math.cos(a)*r,h*.43,Math.sin(a)*r);p.rotation.set(.08*Math.sin(a),a,.12*Math.cos(a));p.castShadow=true;p.receiveShadow=true;env.add(p);}
