@@ -466,7 +466,7 @@ function exportPGN(){
   copy.header('Black',mode==='ai'&&human==='w'?'رایانه':'سیاه');
   const result=claimedDraw?'1/2-1/2':game.in_checkmate()?(game.turn()==='w'?'0-1':'1-0'):game.game_over()?'1/2-1/2':'*';
   copy.header('Result',result);
-  const pgn=copy.pgn({maxWidth:80,newline:'\n'});
+  const pgn=copy.pgn({max_width:80,newline_char:'\n'});
   const blob=new Blob(['\uFEFF',pgn],{type:'application/x-chess-pgn;charset=utf-8'});
   const url=URL.createObjectURL(blob),link=document.createElement('a');
   link.href=url;link.download='SAHROUD-Prehistoric-Chess.pgn';
