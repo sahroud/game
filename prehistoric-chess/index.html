@@ -56,6 +56,17 @@ function buildEnvironment(){
  const env=new THREE.Group();environmentGroup=env;world.add(env);
  const mat=(color,roughness=1)=>new THREE.MeshStandardMaterial({color,roughness});
  const trunk=mat(0x493323),leafA=mat(0x263c2d),leafB=mat(0x59613a),rockA=pbrMaterial('stone',0x57594d,.98),rockB=pbrMaterial('stone',0x88765a,.96),mountain=pbrMaterial('earth',0x343f38,1),bone=pbrMaterial('ivory',0xc4b18a,.62),hideA=pbrMaterial('leather',0x9b5934,.93),hideB=pbrMaterial('leather',0x465b3c,.95);
+ const makeRockGeometry=(radius,seed=1)=>{
+   const geo=new THREE.IcosahedronGeometry(radius,1),pos=geo.attributes.position;
+   for(let v=0;v<pos.count;v++){
+     const x=pos.getX(v),y=pos.getY(v),z=pos.getZ(v);
+     const wave=Math.sin(x*17+seed*2.1)*Math.sin(y*13-seed)*Math.cos(z*15+seed*.7);
+     const broad=Math.sin(x*5+seed)*Math.cos(y*7+seed*.4)*Math.sin(z*6-seed);
+     const f=1+wave*.055+broad*.075;
+     pos.setXYZ(v,x*f,y*f,z*f);
+   }
+   geo.computeVertexNormals();return geo;
+ };
  for(let i=0;i<20;i++){const a=i/20*Math.PI*2,r=18+(i%4)*1.1,h=4+(i%5)*1.15;const m=new THREE.Mesh(new THREE.ConeGeometry(3.5+(i%3)*.35,h,5),mountain);m.position.set(Math.cos(a)*r,h/2-.6,Math.sin(a)*r);m.rotation.y=a*.43;m.receiveShadow=true;env.add(m);}
  // Irregular old-growth trees: tapered trunks, exposed roots, branching limbs and clustered leaf masses.
  const bark=pbrMaterial('wood',0x493323,.96), foliage1=pbrMaterial('foliage',0x263c2d,.98),foliage2=pbrMaterial('foliage',0x59613a,.97);
@@ -73,12 +84,12 @@ function buildEnvironment(){
      const lower=new THREE.Mesh(underCanopyGeo,branch%2?foliage2:foliage1);lower.position.copy(end).add(new THREE.Vector3(-Math.cos(q)*.28,-.34,-Math.sin(q)*.28));lower.scale.set(1,.95,.9);lower.castShadow=false;env.add(lower);
    }
  }
- for(let i=0;i<18;i++){const a=i/18*Math.PI*2,r=6.1+(i%3)*.12,h=1.05+(i%4)*.32;const p=new THREE.Mesh(new THREE.DodecahedronGeometry(.48+(i%2)*.12,0),i%2?rockA:rockB);p.scale.y=h;p.position.set(Math.cos(a)*r,h*.43,Math.sin(a)*r);p.rotation.set(.08*Math.sin(a),a,.12*Math.cos(a));p.castShadow=true;p.receiveShadow=true;env.add(p);}
+ for(let i=0;i<18;i++){const a=i/18*Math.PI*2,r=6.1+(i%3)*.12,h=1.05+(i%4)*.32;const p=new THREE.Mesh(makeRockGeometry(.48+(i%2)*.12,i+11),i%2?rockA:rockB);p.scale.y=h;p.position.set(Math.cos(a)*r,h*.43,Math.sin(a)*r);p.rotation.set(.08*Math.sin(a),a,.12*Math.cos(a));p.castShadow=true;p.receiveShadow=true;env.add(p);}
  for(const side of [-1,1]){const x=side*7.0,z=-4.9;const tent=new THREE.Mesh(new THREE.ConeGeometry(1.05,1.75,5),side<0?hideA:hideB);tent.position.set(x,.82,z);tent.rotation.y=side*.3;tent.castShadow=true;env.add(tent);const door=new THREE.Mesh(new THREE.CircleGeometry(.34,7),trunk);door.position.set(x,.32,z+.82);door.rotation.x=-.12;env.add(door);for(let q=-1;q<=1;q++){const pole=new THREE.Mesh(new THREE.CylinderGeometry(.035,.05,1.95,5),bone);pole.position.set(x+q*.58,.9,z-.05);pole.rotation.z=q*.2;env.add(pole);}}
  for(const side of [-1,1])for(const z of [-5.5,5.5]){const x=side*5.55;const shaft=new THREE.Mesh(new THREE.CylinderGeometry(.22,.3,1.75,7),rockB);shaft.position.set(x,.88,z);shaft.castShadow=true;env.add(shaft);for(let y of [.35,.82,1.3]){const band=new THREE.Mesh(new THREE.TorusGeometry(.24,.045,5,8),bone);band.position.set(x,y,z);band.rotation.x=Math.PI/2;env.add(band);}const skull=new THREE.Mesh(new THREE.SphereGeometry(.31,7,6),bone);skull.position.set(x,1.9,z);skull.scale.set(1,.75,.72);env.add(skull);for(const q of [-1,1]){const horn=new THREE.Mesh(new THREE.ConeGeometry(.12,.58,5),bone);horn.position.set(x+q*.27,2.13,z);horn.rotation.z=-q*.48;env.add(horn);}}
- for(let i=0;i<24;i++){const a=i*2.17,r=5.65+(i%5)*1.12,sz=.18+(i%4)*.09;const rock=new THREE.Mesh(new THREE.DodecahedronGeometry(sz,0),i%2?rockA:rockB);rock.position.set(Math.cos(a)*r,sz*.52,Math.sin(a)*r);rock.rotation.set(a*.4,a,a*.2);rock.castShadow=true;env.add(rock);}
+ for(let i=0;i<24;i++){const a=i*2.17,r=5.65+(i%5)*1.12,sz=.18+(i%4)*.09;const rock=new THREE.Mesh(makeRockGeometry(sz,i+31),i%2?rockA:rockB);rock.position.set(Math.cos(a)*r,sz*.52,Math.sin(a)*r);rock.rotation.set(a*.4,a,a*.2);rock.castShadow=true;env.add(rock);}
  for(const side of [-1,1]){const rib=new THREE.Mesh(new THREE.TorusGeometry(1.15,.095,6,12,Math.PI),bone);rib.position.set(side*7.3,1.15,1.7);rib.rotation.z=side*.22;rib.castShadow=true;env.add(rib);}
- for(const side of [-1,1]){const x=side*5.65,z=-5.45;for(let k=0;k<7;k++){const a=k/7*Math.PI*2,stone=new THREE.Mesh(new THREE.DodecahedronGeometry(.2,0),rockB);stone.position.set(x+Math.cos(a)*.42,.06,z+Math.sin(a)*.42);stone.castShadow=true;env.add(stone);}const flame=new THREE.Mesh(new THREE.ConeGeometry(.24,.78,5),new THREE.MeshStandardMaterial({color:0xff8a24,emissive:0xff4b08,emissiveIntensity:1.8,roughness:.55}));flame.position.set(x,.42,z);flame.rotation.z=.12*side;env.add(flame);const glow=new THREE.PointLight(0xff963f,.9,5,2);glow.position.set(x,.9,z);env.add(glow);fireLights.push(glow);}
+ for(const side of [-1,1]){const x=side*5.65,z=-5.45;for(let k=0;k<7;k++){const a=k/7*Math.PI*2,stone=new THREE.Mesh(makeRockGeometry(.2,k+51),rockB);stone.position.set(x+Math.cos(a)*.42,.06,z+Math.sin(a)*.42);stone.castShadow=true;env.add(stone);}const flame=new THREE.Mesh(new THREE.ConeGeometry(.24,.78,5),new THREE.MeshStandardMaterial({color:0xff8a24,emissive:0xff4b08,emissiveIntensity:1.8,roughness:.55}));flame.position.set(x,.42,z);flame.rotation.z=.12*side;env.add(flame);const glow=new THREE.PointLight(0xff963f,.9,5,2);glow.position.set(x,.9,z);env.add(glow);fireLights.push(glow);}
  for(let i=0;i<8;i++){const a=i*.79,r=6.9;const fossil=new THREE.Mesh(new THREE.CylinderGeometry(.055,.075,.85,6),bone);fossil.position.set(Math.cos(a)*r,.08,Math.sin(a)*r);fossil.rotation.z=Math.PI/2;fossil.rotation.y=a;env.add(fossil);}
  // Sparse low-poly grass tufts soften the bare ground without crowding the board.
  const grassMats=[mat(0x53613a),mat(0x71804a),mat(0x394b31)];
@@ -95,7 +106,7 @@ function buildEnvironment(){
  // Small worn stones and shallow earth-colored patches frame both tribal camps.
  for(let i=0;i<18;i++){
    const a=i*2.17+.4,r=7.65+(i%4)*.48;
-   const pebble=new THREE.Mesh(new THREE.DodecahedronGeometry(.12+(i%3)*.035,0),i%2?rockA:rockB);
+   const pebble=new THREE.Mesh(makeRockGeometry(.12+(i%3)*.035,i+71),i%2?rockA:rockB);
    pebble.position.set(Math.cos(a)*r,.035,Math.sin(a)*r);
    pebble.scale.y=.38;pebble.rotation.y=a;env.add(pebble);
  }
