@@ -61,6 +61,10 @@ jobs:
           assert.match(html, /id="fullscreen"/, 'A fullscreen control must be available for the 3D board');
           assert.match(html, /sceneEl\.requestFullscreen\(\)/, 'The fullscreen control must request fullscreen on the chess scene');
           assert.match(html, /fullscreenchange/, 'The viewport must resize and update the fullscreen control after state changes');
+          assert.match(html, /id="exportPgn"/, 'A downloadable PGN export control must be available');
+          assert.match(html, /function exportPGN\\(\\)/, 'The PGN export handler must be defined');
+          assert.match(html, /\\$\\('exportPgn'\\)\\.onclick=exportPGN/, 'The PGN export control must invoke its handler');
+          assert.match(html, /copy\\.pgn\\(\\{maxWidth:80,newline:/, 'PGN export must use standard chess notation with readable line wrapping');
           assert.match(html, /group\.rotation\.y=white\?0:Math\.PI/, 'Each prehistoric army must face the opposing camp');
           assert.match(html, /function classicPieceMesh\(piece,sq\)/, 'Classic chess pieces must use their own 3D models');
           assert.match(html, /function setVisualStyle\(style\)/, 'Visual style must switch the board and environment together');
@@ -146,7 +150,15 @@ jobs:
           for (let i=0;i<4;i++) for (const san of ['Nf3','Nf6','Ng1','Ng8']) g.move(san);
           assert.equal(g.in_fivefold_repetition(), true, 'Fivefold repetition must be automatic');
           assert.equal(g.game_over(), true, 'Fivefold repetition must end the game');
-          console.log('Chess syntax and rule checks passed.');
+          const pgnGame = new Chess();
+          pgnGame.move('e4'); pgnGame.move('e5'); pgnGame.move('Nf3');
+          pgnGame.header('Event', 'SAHROUD Prehistoric Chess');
+          pgnGame.header('Result', '*');
+          const exportedPgn = pgnGame.pgn({ maxWidth: 80, newline: '\\n' });
+          assert.match(exportedPgn, /\\[Event "SAHROUD Prehistoric Chess"\\]/, 'PGN export must include game metadata');
+          assert.match(exportedPgn, /1\\. e4 e5 2\\. Nf3/, 'PGN export must preserve the complete move sequence');
+
+          console.log('Chess syntax, rule checks, and PGN export checks passed.');
           NODE
       - name: Checkout e-books (book branch)
         uses: actions/checkout@v4
