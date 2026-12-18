@@ -30,7 +30,7 @@ footer{text-align:center;padding:14px;color:#9eaa9f;font-size:11px}
  </div>
  <div id="scene" aria-label="صفحه شطرنج سه‌بعدی"></div>
  <div class="legend">چرخش: با کشیدن ماوس یا انگشت · بزرگ‌نمایی: چرخ ماوس یا دو انگشت · انتخاب مهره و سپس خانه مقصد</div>
- <div class="actions"><button id="undo">برگشت حرکت</button><button id="claimDraw" style="display:none">اعلام تساوی طبق قانون</button><button id="flip">چرخاندن ۱۸۰ درجه</button><button id="sound">🔊 صدا روشن</button></div>
+ <div class="actions"><button id="undo">برگشت حرکت</button><button id="exportPgn" type="button">ذخیره بازی (PGN)</button><button id="claimDraw" style="display:none">اعلام تساوی طبق قانون</button><button id="flip">چرخاندن ۱۸۰ درجه</button><button id="sound">🔊 صدا روشن</button></div>
 </section>
 <aside class="panel">
  <div id="status">در حال آماده‌سازی صفحه...</div>
@@ -456,6 +456,25 @@ function setVisualStyle(style){
 function paintLegalSquares(){for(const q of squares){q.material.emissive.setHex(0x000000);q.material.emissiveIntensity=0;}if(selected){const src=squares.find(q=>q.userData.square===selected);if(src){src.material.emissive.setHex(0x4aa86a);src.material.emissiveIntensity=.85;}for(const m of legal){const dst=squares.find(q=>q.userData.square===m.to);if(dst){dst.material.emissive.setHex(m.captured?0xb04435:0x75b95b);dst.material.emissiveIntensity=.8;}}}}
 function canClaimDraw(){const half=Number(game.fen().split(' ')[4]||0);return !game.game_over()&&(half>=100||game.in_threefold_repetition());}
 function refresh(preserve=null){renderPieces(preserve);paintLegalSquares();$('moves').textContent=game.history().map((m,i)=>(i%2===0?Math.floor(i/2)+1+'. ':'')+m.san).join('   ');$('moves').scrollTop=$('moves').scrollHeight;const half=Number(game.fen().split(' ')[4]||0),turn=game.turn()==='w'?'سفید':'سیاه';let result='';if(claimedDraw)result='بازی با درخواست بازیکن مساوی اعلام شد.';else if(game.in_checkmate())result='کیش و مات؛ '+(game.turn()==='w'?'سیاه':'سفید')+' پیروز شد.';else if(game.in_stalemate())result='پات؛ بازی مساوی شد.';else if(game.insufficient_material())result='مساوی خودکار؛ مهره کافی برای مات وجود ندارد.';else if(half>=150)result='مساوی خودکار؛ قانون ۷۵ حرکت.';else if(game.in_fivefold_repetition())result='مساوی خودکار؛ تکرار پنج‌باره وضعیت.';const turnLabel=mode==='local'?'نوبت بازیکن '+turn:(game.turn()===human?'نوبت شما':'نوبت رایانه')+' · مهره‌های '+turn;$('status').textContent=result||(turnLabel+(game.in_check()?' · شاه در کیش است':''));updateKingAura(game.in_check(),game.in_checkmate());const canClaim=!claimedDraw&&!game.game_over()&&canClaimDraw()&&(mode==='local'||game.turn()===human);$('claimDraw').style.display=canClaim?'inline-block':'none';$('undo').disabled=game.history().length===0;}
+function exportPGN(){
+ try{
+  const copy=new Chess();
+  for(const move of game.history())copy.move(move);
+  copy.header('Event','شطرنج عصر نخستین');
+  copy.header('Site','SAHROUD');
+  copy.header('White',mode==='ai'&&human==='b'?'رایانه':'سفید');
+  copy.header('Black',mode==='ai'&&human==='w'?'رایانه':'سیاه');
+  const result=claimedDraw?'1/2-1/2':game.in_checkmate()?(game.turn()==='w'?'0-1':'1-0'):game.game_over()?'1/2-1/2':'*';
+  copy.header('Result',result);
+  const pgn=copy.pgn({maxWidth:80,newline:'\\n'});
+  const blob=new Blob(['\\uFEFF',pgn],{type:'application/x-chess-pgn;charset=utf-8'});
+  const url=URL.createObjectURL(blob),link=document.createElement('a');
+  link.href=url;link.download='SAHROUD-Prehistoric-Chess.pgn';
+  document.body.appendChild(link);link.click();link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1500);
+  $('status').textContent='فایل PGN بازی آماده و برای ذخیره ارسال شد.';
+ }catch(error){console.error('PGN export failed:',error);$('status').textContent='ذخیره فایل PGN انجام نشد؛ دوباره تلاش کنید.';}
+}
 function squareAt(e){let rect=renderer.domElement.getBoundingClientRect();pointer.x=(e.clientX-rect.left)/rect.width*2-1;pointer.y=-(e.clientY-rect.top)/rect.height*2+1;raycaster.setFromCamera(pointer,camera);let hits=raycaster.intersectObjects(squares);return hits.length?hits[0].object.userData.square:null}
 function selectSquare(sq){if(!sq||busy||claimedDraw||game.game_over()||(mode==='ai'&&game.turn()!==human))return;let p=game.get(sq);if(selected){let moves=game.moves({square:selected,verbose:true}).filter(m=>m.to===sq);if(moves.length){if(moves.some(m=>m.flags.includes('p'))){promotion(moves);return;}makeMove({from:selected,to:sq});return;}}
 if(p&&p.color===game.turn()){selected=sq;legal=game.moves({square:sq,verbose:true});$('status').textContent='حرکت‌های مجاز '+(game.turn()==='w'?'سفید':'سیاه')+': '+legal.map(m=>m.to).join('، ');}else{selected=null;legal=[];}paintLegalSquares();}
@@ -599,7 +618,7 @@ async function botMove(){
   if(chosen&&game.fen()===positionBeforeThink)makeMove({from:chosen.from,to:chosen.to,promotion:chosen.promotion});
  }finally{if(thinkId===botThinkId)busy=false;}
 }
-$('styleToggle').onclick=()=>setVisualStyle(visualStyle==='classic'?'prehistoric':'classic');$('new').onclick=()=>{botThinkId++;busy=false;$('promotion').style.display='none';updateModeUI();human=$('human').value;game.reset();claimedDraw=false;selected=null;legal=[];busy=false;pieceAnimations=[];refresh();saveGame();if(mode==='ai'&&human==='b')setTimeout(botMove,350)};
+$('exportPgn').onclick=exportPGN;\n$('styleToggle').onclick=()=>setVisualStyle(visualStyle==='classic'?'prehistoric':'classic');$('new').onclick=()=>{botThinkId++;busy=false;$('promotion').style.display='none';updateModeUI();human=$('human').value;game.reset();claimedDraw=false;selected=null;legal=[];busy=false;pieceAnimations=[];refresh();saveGame();if(mode==='ai'&&human==='b')setTimeout(botMove,350)};
 $('claimDraw').onclick=()=>{if(canClaimDraw()&&(mode==='local'||game.turn()===human)){botThinkId++;busy=false;$('promotion').style.display='none';claimedDraw=true;selected=null;legal=[];refresh();saveGame();}};
 $('undo').onclick=()=>{botThinkId++;busy=false;pieceAnimations=[];cameraShake=null;shakeOffset={x:0,y:0,z:0};if(claimedDraw){claimedDraw=false;refresh();saveGame();return;}if(game.history().length){game.undo();if(mode==='ai'&&game.history().length&&game.turn()!==human)game.undo();claimedDraw=false;selected=null;legal=[];$('promotion').style.display='none';refresh();saveGame();}};
 $('mode').addEventListener('change',()=>{botThinkId++;busy=false;$('promotion').style.display='none';updateModeUI();game.reset();claimedDraw=false;human=$('human').value;selected=null;legal=[];pieceAnimations=[];refresh();saveGame();if(mode==='ai'&&human==='b')setTimeout(botMove,350)});
