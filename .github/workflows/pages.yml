@@ -43,6 +43,8 @@ jobs:
           const scripts = [...html.matchAll(/<script\b(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)];
           assert.ok(scripts.length, 'Inline game script is missing');
           assert.match(html, /canvas\.width=canvas\.height=384/, 'Procedural material textures must use the upgraded texture resolution');
+          assert.match(html, /const prehistoricSphereGeometry=\(\(\)=>\{/, 'Prehistoric sculpt parts must share one immutable sphere geometry');
+          assert.match(html, /add\(prehistoricSphereGeometry,mat,x,y,z\)/, 'Sculpted body details must reuse the shared sphere geometry');
           assert.match(html, /if\(kind==='skin'\)[\s\S]*?Subtle pores, tiny freckles/, 'Skin must include fine pore and freckle detail');
           assert.match(html, /else if\(kind==='leather'\)[\s\S]*?pebbled hide grain/, 'Leather must include natural grain and wrinkles');
           assert.match(html, /else if\(kind==='ivory'\)[\s\S]*?Growth-like striations/, 'Ivory and bone must include natural growth striations');
